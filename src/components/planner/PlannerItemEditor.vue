@@ -471,6 +471,7 @@ import {
 import PlannerSocketEditor from "./PlannerSocketEditor.vue";
 import { baseSupportsSockets, itemRequiredLevel } from "@/utils/planner-sockets";
 import { usePlannerStore } from "@/store/planner";
+import { restoreImportedAffixes } from "@/utils/planner-imported-affixes";
 import {
   createItemCatalog,
   applyItemRoll,
@@ -1016,6 +1017,7 @@ async function loadCatalog() {
   try {
     const module = await import("@/utils/planner-game-save");
     native.value = await module.loadGameSaveExporter();
+    restoreImportedAffixes(item.value, native.value);
     catalog.value = createItemCatalog(
       native.value,
       store.build,
@@ -1137,6 +1139,7 @@ function chooseCatalogItem(entry: CatalogItem) {
   const previous = item.value;
   if (entry.existing) {
     item.value = JSON.parse(JSON.stringify(entry.existing));
+    if (native.value) restoreImportedAffixes(item.value, native.value);
     roll.value = item.value.propertyRoll ?? 0;
   } else if (entry.word) {
     chooseWord(entry.word);

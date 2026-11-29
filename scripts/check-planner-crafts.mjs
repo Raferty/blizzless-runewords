@@ -95,7 +95,10 @@ try {
     assert(hasRequiredCraftAffixes(item));
     const invalid = complete({ ...item, affixes: [] }, "ms173");
     assert(!hasRequiredCraftAffixes(invalid));
-    assert.throws(() => parsePlannerItem(invalid), (err) => err.code === "property" && err.detail.includes("Apprentice"));
+    assert.throws(
+      () => parsePlannerItem(invalid),
+      (err) => err.code === "property" && err.detail.includes("Apprentice")
+    );
     const build = createBuild("sorceress");
     build.stash = [{ ...invalid, stashPosition: 0 }];
     await assert.rejects(
@@ -270,10 +273,17 @@ try {
             if (displayedExtras.has(stat)) continue;
             const onlyStat = {
               ...imported,
+              craftId: undefined,
+              affixes: undefined,
               bonuses: {},
               classBonuses: {},
               importedStats: { ...imported.importedStats, values: { [stat]: amount } },
             };
+            // Exercise the opaque fallback separately from a recovered recipe.
+            const { nativeStatsSignature } = await server.ssrLoadModule(
+              "/src/utils/planner-properties.ts"
+            );
+            onlyStat.importedStats.signature = nativeStatsSignature(onlyStat);
             for (const lang of ["en", "ru"]) {
               const lines = itemBonusLines(onlyStat, lang, native, 99);
               assert(
@@ -305,7 +315,9 @@ try {
             craft.id
           );
           if (["Unstoppable Ring", "Murderous Ring"].includes(craft.id)) {
-            const lines = itemBonusLines(imported, "en", native, 99);
+            const lines = imported.craftId
+              ? itemPropertyLines(native, imported, 99, "sorceress")
+              : itemBonusLines(imported, "en", native, 99);
             const label =
               craft.id === "Unstoppable Ring"
                 ? "Cannot Be Frozen"

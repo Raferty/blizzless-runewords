@@ -174,7 +174,8 @@ try {
           let restored = codec.importCharacter(bytes);
           assert.deepEqual(restored.gameSave, { mode, legacyExpansion });
           assert.equal(restored.hardcore, hardcore);
-          assert.equal(restored.equipment.amulet.classBonuses.paladin, 2);
+          assert.equal(restored.equipment.amulet.classBonuses.paladin, 0);
+          assert(restored.equipment.amulet.affixes.some((a) => a.id === "mp564"));
           assert.equal(restored.equipment.offHand.bonuses.coldResist, 80);
           assert(
             restored.stash.some(
@@ -201,12 +202,16 @@ try {
   const imported = codec.importCharacter(
     await codec.exportCharacter(build, options(build))
   );
-  imported.equipment.amulet.classBonuses.paladin = 1;
-  imported.equipment.amulet.bonuses.mana = 40;
+  imported.equipment.amulet.affixes.find((a) => a.id === "mp564").id = "mp563";
+  imported.equipment.amulet.propertyValues[2] = 19;
+  Object.assign(
+    imported.equipment.amulet,
+    codec.itemBonuses(imported.equipment.amulet, "paladin")
+  );
   imported.equipment.mainHand.propertyValues[2] = 2;
   const edited = snapshot(await codec.exportCharacter(imported, options(imported)));
   assert.equal(edited.equipment.neck.stats["item_addclassskills#3"], 1);
-  assert.equal(edited.equipment.neck.stats.maxmana, 40);
+  assert.equal(edited.equipment.neck.stats.maxmana, 19);
   assert.equal(edited.equipment.neck.stats.manarecoverybonus, 10);
   assert.equal(edited.equipment.rarm.stats["item_nonclassskill#388"], 2);
   assert.throws(() =>

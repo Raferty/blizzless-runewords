@@ -1,4 +1,5 @@
 import { GameSaveError } from "./planner-game-save-error";
+import { restoreImportedAffixes } from "./planner-imported-affixes";
 import {
   questFlagsForBuild,
   questFlagsStart,
@@ -858,7 +859,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       delete extra.item_numsockets;
       delete extra.item_ethereal;
       const affixIds =
-        itemQuality === "crafted"
+        itemQuality === "crafted" || itemQuality === "rare"
           ? [...(native.prefixCodes ?? []), ...(native.suffixCodes ?? [])].map((id) =>
               plannerAffixId(id)!
             )
@@ -868,6 +869,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         signature: nativeStatsSignature(item),
         values: Object.fromEntries(Object.entries(extra).filter(([, value]) => value)),
       };
+      restoreImportedAffixes(item, { gd, propertyStats: definitionStats });
       return item;
     };
     const slotByGame: Record<string, EquipmentSlot> = Object.fromEntries(
