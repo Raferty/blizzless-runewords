@@ -1,5 +1,10 @@
 import { GameSaveError } from "./planner-game-save-error";
 import {
+  questFlagsForBuild,
+  questFlagsStart,
+  questFlagsLength,
+} from "./planner-quest-flags";
+import {
   plannerRunewords,
   findPlannerRuneword,
   runeSequences,
@@ -361,6 +366,10 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         true
       ),
       died: !!(bytes[20] & 8),
+      questFlags: toHex(
+        bytes.subarray(questFlagsStart, questFlagsStart + questFlagsLength)
+      ),
+      progression: bytes[21],
       ...(profile.rawCorpse && profile.rawCorpse.length > 4
         ? { corpse: toHex(profile.rawCorpse) }
         : {}),
@@ -477,7 +486,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         // Magic/rare affixes and automods may contribute to the same saved stat.
         // Keep the remaining contribution in the imported item after restoring the base.
         const overlaps =
-          field === "automod" && (itemQuality === "magic" || itemQuality === "rare");
+          field === "automod" && ["magic", "rare", "crafted"].includes(itemQuality);
         const fits = (key: string, value: number) =>
           overlaps && value >= 0
             ? (remaining[key] ?? 0) >= value
@@ -506,7 +515,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           }
         }
         const mod = { id, values };
-        const stats = baseModifierStats({ ...baseItem, [field]: mod });
+        const stats = selectedBaseModifierStats({ ...baseItem, [field]: mod });
         if (!Object.entries(stats).every(([key, value]) => fits(key, value))) return;
         const totals = { ...native.stats };
         for (const [key, value] of Object.entries(stats)) {
@@ -521,6 +530,15 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       const superiorMod =
         superiorId !== undefined &&
         restoreModifier("superiorMod", `qm${String(superiorId).padStart(3, "0")}`);
+      if (!automod) {
+        // Some older exports omitted the auto-affix ID. Keep the mandatory base
+        // properties separate from preserved native totals, just like a selected
+        // automod, so another export cannot add them twice.
+        const stats = { ...native.stats };
+        for (const [key, value] of Object.entries(baseModifierStats(baseItem)))
+          stats[key] = Math.max(0, (stats[key] ?? 0) - value);
+        native = { ...native, stats };
+      }
       const bonuses: PlannerItem["bonuses"] = {};
       for (const [stat, key] of Object.entries(statBonuses)) {
         const value = native.stats[stat];
@@ -740,7 +758,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         })
       );
       if (Object.keys(socketIcons).length) item.socketIconIndices = socketIcons;
-      if (baseTypes.has("char") && itemQuality === "magic") {
+      if (itemQuality === "magic") {
         const ids = [prefixId, suffixId];
         let affixes = restoreMagicAffixes(item, ids, native.stats);
         // Older planner saves wrote zero-based IDs. Recover them only when both
@@ -1007,7 +1025,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     const superior = field === "superiorMod";
     const allowed = superior
       ? ["superior", "runeword"]
-      : ["normal", "superior", "runeword", "magic", "rare"];
+      : ["normal", "superior", "runeword", "magic", "rare", "crafted"];
     const isBase = allowed.includes(item.quality);
     if (!base || !isBase) return [];
     const category = ["shld", "scep", "wand", "staf", "bow", "boot", "glov", "belt"].find(
@@ -1039,7 +1057,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
                 (row.mod1code === "dur%" || row.mod2code === "dur%"))
             : row.group !== base.autoprefix ||
               !row.spawnable ||
-              (item.quality === "rare" && !row.rare) ||
+              (["rare", "crafted"].includes(item.quality) && !row.rare) ||
               Number(row.level ?? 0) > level ||
               (!!row.maxlevel && Number(row.maxlevel) < level) ||
               row.mod1code === "skilltab" ||
@@ -1066,6 +1084,44 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       }
     );
   }
+  function baseDefaultAutomod(item: PlannerItem): PlannerItem["automod"] {
+    const options = baseModifierOptions(item, "automod");
+    const row = options.length === 1 ? options[0] : undefined;
+    return row && row.ranges.every(({ min, max }) => min === max)
+      ? { id: row.id, values: row.ranges.map(({ max }) => max) }
+      : undefined;
+  }
+  function baseIntrinsicDefinition(item: PlannerItem): Definition {
+    const options = baseModifierOptions(item, "automod");
+    const definition: Definition = {};
+    const first = options[0];
+    if (!first) return definition;
+    // Crown/Royal/Vortex shields have several random automods, but all of them
+    // also carry the same fixed PDR. Selecting no random bonus must keep PDR.
+    for (let i = 1; i <= 3; i++) {
+      const code = first.definition[`prop${i}`];
+      const param = first.definition[`par${i}`];
+      const value = first.definition[`min${i}`];
+      if (!code || value !== first.definition[`max${i}`]) continue;
+      if (
+        !options.every((row) =>
+          [1, 2, 3].some(
+            (j) =>
+              row.definition[`prop${j}`] === code &&
+              row.definition[`par${j}`] === param &&
+              row.definition[`min${j}`] === value &&
+              row.definition[`max${j}`] === value
+          )
+        )
+      )
+        continue;
+      definition[`prop${i}`] = code;
+      definition[`par${i}`] = param;
+      definition[`min${i}`] = value;
+      definition[`max${i}`] = value;
+    }
+    return definition;
+  }
   function baseModifierRequiredLevel(item: PlannerItem) {
     const id = item.automod?.id;
     if (!id) return 1;
@@ -1074,7 +1130,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         ?.requiredLevel ?? 1
     );
   }
-  function baseModifierStats(item: PlannerItem, strict = false) {
+  function selectedBaseModifierStats(item: PlannerItem, strict = false) {
     const stats: Record<string, number> = {};
     for (const field of ["automod", "superiorMod"] as const) {
       const mod = item[field];
@@ -1100,6 +1156,16 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       ))
         stats[key] = (stats[key] ?? 0) + value;
     }
+    return stats;
+  }
+  function baseModifierStats(item: PlannerItem, strict = false) {
+    const resolved = { ...item, automod: item.automod ?? baseDefaultAutomod(item) };
+    const stats = selectedBaseModifierStats(resolved, strict);
+    if (!resolved.automod)
+      for (const [key, value] of Object.entries(
+        definitionStats(baseIntrinsicDefinition(item), item.baseCode ?? "", 1)
+      ))
+        stats[key] = (stats[key] ?? 0) + value;
     return stats;
   }
   function word(entry: GameSaveEntry) {
@@ -2207,7 +2273,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       for (const [key, value] of Object.entries(baseStats))
         item.stats[key] = (item.stats[key] ?? 0) + value;
       baseModifiers.set(item.itemId, {
-        auto: baseItem.automod,
+        auto: baseItem.automod ?? baseDefaultAutomod(baseItem),
         superior: baseItem.superiorMod,
       });
       if (baseStats.item_armor_percent && item.defense !== undefined) item.defense++;
@@ -2472,15 +2538,9 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     }
     const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     header.setUint32(8, bytes.length, true);
-    // Unlock act travel for a build-testing character without granting unselected
-    // stat/skill/life/resistance rewards. Quest blocks are 96 bytes in v105.
-    for (let difficulty = 0; difficulty < 3; difficulty++) {
-      const questStart = 413 + difficulty * 96;
-      for (const offset of [
-        0, 12, 14, 16, 28, 30, 32, 44, 46, 48, 52, 56, 68, 78, 80, 82,
-      ])
-        header.setUint16(questStart + offset, 1, true);
-    }
+    bytes.set(questFlagsForBuild(build), questFlagsStart);
+    if (build.nativeState?.progression !== undefined)
+      bytes[21] = build.nativeState.progression;
     // v105: quest data ends at 701; WS has an 8-byte header, followed by
     // three 24-byte blocks (2-byte prefix, 39 waypoint bits, padding).
     if (bytes[701] !== 0x57 || bytes[702] !== 0x53) throw new GameSaveError("validation");
@@ -2591,6 +2651,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     },
     skillDescriptions: data.skillDesc as Record<string, Definition>,
     baseModifierOptions,
+    baseDefaultAutomod,
+    baseIntrinsicDefinition,
     baseModifierRequiredLevel,
     baseModifierStats,
     baseModifierBonuses(item: PlannerItem) {

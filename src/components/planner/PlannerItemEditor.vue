@@ -649,7 +649,9 @@ const requiredItemLevel = computed(() =>
 );
 const hasBaseModifiers = computed(
   () =>
-    ["normal", "superior"].includes(item.value.quality) &&
+    ["normal", "superior", "runeword", "magic", "rare", "crafted"].includes(
+      item.value.quality
+    ) &&
     !!native.value &&
     (native.value.baseModifierOptions(item.value, "automod").length ||
       native.value.baseModifierOptions(item.value, "superiorMod").length)

@@ -392,8 +392,10 @@ function itemStats(
       };
   if (!preserved) {
     add(stats, affixStats(item));
-    add(stats, native.baseModifierStats(resolved));
   }
+  // Native import removes base modifiers from preserved totals. They remain
+  // independently editable and must also be counted for imported equipment.
+  add(stats, native.baseModifierStats(resolved));
   add(stats, baseSkillStats(item));
   const category = socketCategory(resolved);
   const inserts =

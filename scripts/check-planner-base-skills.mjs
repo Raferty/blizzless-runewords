@@ -189,6 +189,68 @@ try {
       p.parsePlannerItem({ ...item, baseCode: "crs", baseSkillTab: { tab: 0, value: 3 } })
     );
   }
+  // A magic class helm has both random affixes and native staffmods. Keep the
+  // skill-tab prefix separate so reimported combat calculations do not lose it.
+  const damage = await server.ssrLoadModule("/src/utils/planner-damage.ts");
+  let magicBuild = p.createBuild("barbarian");
+  magicBuild.level = 99;
+  magicBuild.charms = [];
+  magicBuild.attributes.strength = 100;
+  magicBuild.skills = { 132: 1, 143: 20 };
+  magicBuild.equipment = {
+    head: {
+      name: "Master's Savage Helmet of the Whale",
+      quality: "magic",
+      baseCode: "ba9",
+      itemLevel: 99,
+      requiredLevel: 45,
+      bonuses: {},
+      notes: "",
+      affixes: [
+        { id: "mp482", values: [0] },
+        { id: "ms319", values: [100] },
+      ],
+      baseSkills: { 143: 3, 149: 3, 154: 3 },
+      sockets: 2,
+      socketedItems: ["r32", "r13"],
+    },
+  };
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const bytes = await codec.exportCharacter(magicBuild, {
+      name: "JumperCheck",
+      choices: Object.fromEntries(
+        n
+          .gameSaveEntries(magicBuild)
+          .map((entry) => [entry.key, codec.defaultChoice(entry, magicBuild)])
+      ),
+      rolls: {},
+    });
+    const independent = await read(bytes, constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    const helm = independent.items.find((item) => item.type === "ba9");
+    assert(
+      helm.magic_attributes.some(
+        (stat) =>
+          stat.id === data.itemStatCost.item_addskill_tab.id &&
+          stat.values[0] === 0 &&
+          stat.values[1] === 4 &&
+          stat.values.at(-1) === 3
+      )
+    );
+    magicBuild = codec.importCharacter(bytes);
+    assert.deepEqual(magicBuild.equipment.head.affixes, [
+      { id: "mp482", values: [0] },
+      { id: "ms319", values: [100] },
+    ]);
+    assert.deepEqual(magicBuild.equipment.head.baseSkills, { 143: 3, 149: 3, 154: 3 });
+    assert.deepEqual(magicBuild.equipment.head.socketedItems, ["r32", "r13"]);
+    assert.equal(p.buildStats(magicBuild, codec).bonuses.life, 100);
+    assert.equal(p.buildStats(magicBuild, codec).bonuses.fhr, 20);
+    assert.equal(damage.skillCalculationContext(codec, magicBuild).rank(143), 26);
+    cases++;
+  }
   console.log(
     `Base skill mods: 8 classes / ${cases} independent native roundtrips, separate runeword/base blocks and validation passed.`
   );

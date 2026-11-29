@@ -140,6 +140,8 @@ export interface PlannerBuild {
     skillBindings: string;
     mapId: number;
     died: boolean;
+    questFlags?: string;
+    progression?: number;
     corpse?: string;
     golem?: string;
   };

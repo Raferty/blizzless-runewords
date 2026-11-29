@@ -825,6 +825,13 @@ export function parseBuild(value: unknown): PlannerBuild {
       died: state.died,
       mapId: integer(state.mapId, 0, 0xffffffff),
     };
+    if (state.questFlags !== undefined) {
+      const flags = string(state.questFlags, 576);
+      if (!/^[0-9a-f]{576}$/.test(flags)) throw new Error("quest flags");
+      build.nativeState.questFlags = flags;
+    }
+    if (state.progression !== undefined)
+      build.nativeState.progression = integer(state.progression, 0, 255);
     for (const key of ["corpse", "golem"] as const) {
       if (state[key] === undefined) continue;
       const hex = string(state[key], 2_000_000);

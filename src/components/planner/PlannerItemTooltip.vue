@@ -208,8 +208,18 @@ const baseSkillLines = computed(() => {
   return [
     ...definitionPropertyLines(game, baseSkillDefinition(props.item), 1, level),
     ...(["automod", "superiorMod"] as const).flatMap((field) => {
-      const mod = props.item[field];
-      if (!mod) return [];
+      const mod =
+        props.item[field] ??
+        (field === "automod" ? game.baseDefaultAutomod(props.item) : undefined);
+      if (!mod)
+        return field === "automod"
+          ? definitionPropertyLines(
+              game,
+              game.baseIntrinsicDefinition(props.item),
+              1,
+              level
+            )
+          : [];
       const option = game
         .baseModifierOptions(props.item, field)
         .find((row) => row.id === mod.id);

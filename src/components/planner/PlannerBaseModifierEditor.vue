@@ -1,18 +1,24 @@
 <template>
   <section v-if="automods.length" class="planner-item-properties">
-    <h3>{{ t("Автомод основы", "Auto Mod") }}</h3>
+    <h3>{{ t("Свойства основы", "Base properties") }}</h3>
     <div class="mod-row" :class="{ 'mod-row--selected': automod }">
       <UiSelect
+        v-if="!automaticAutomod"
         dropdown-class="planner-select-dropdown"
         :aria-label="t('Свойство автомода', 'Auto Mod')"
         :model-value="selectedAutomod?.key ?? ''"
         :options="[
-          { value: '', label: t('Без бонуса', 'None') },
+          {
+            value: '',
+            label: intrinsicLines.length
+              ? t('Только встроенные свойства', 'Base properties only')
+              : t('Без бонуса', 'None'),
+          },
           ...automods.map(({ key, label }) => ({ value: key, label })),
         ]"
         @update:model-value="selectAutomod"
       />
-      <div v-if="automod" class="mod-lines">
+      <div v-if="automod || fixedAutomodLines.length" class="mod-lines">
         <label v-for="code in automodProperties" :key="code">
           {{ propertyName(code) }} +
           <input
@@ -22,7 +28,7 @@
             :value="currentValue(automod, item.automod, code)"
             :min="valueOptions(selectedAutomod!.rows, code)[0]?.value"
             :max="valueOptions(selectedAutomod!.rows, code).at(-1)?.value"
-            @change="editRoll($event, 'automod', code, automod)"
+            @change="automod && editRoll($event, 'automod', code, automod)"
           />{{ code.endsWith("%") ? "%" : "" }}
         </label>
         <span v-for="line in fixedAutomodLines" :key="line">{{ line }}</span>
@@ -125,8 +131,19 @@ function apply(field: Field, row?: Row, code?: string, value?: number) {
 const automodRows = computed(() =>
   props.native.baseModifierOptions(props.item, "automod")
 );
+const automaticAutomod = computed(() => props.native.baseDefaultAutomod(props.item));
+const intrinsicLines = computed(() =>
+  definitionPropertyLines(
+    props.native,
+    props.native.baseIntrinsicDefinition(props.item),
+    1,
+    props.characterLevel
+  )
+);
 const automod = computed(() =>
-  automodRows.value.find((row) => row.id === props.item.automod?.id)
+  automodRows.value.find(
+    (row) => row.id === (props.item.automod ?? automaticAutomod.value)?.id
+  )
 );
 const automods = computed(() => {
   const families = new Map<string, Row[]>();
@@ -174,7 +191,7 @@ const automodProperties = computed(() =>
     : []
 );
 const fixedAutomodLines = computed(() => {
-  if (!automod.value) return [];
+  if (!automod.value) return intrinsicLines.value;
   const definition = { ...automod.value.definition };
   for (const index of automod.value.ranges.keys()) {
     if (automodProperties.value.includes(property(automod.value, index)))
