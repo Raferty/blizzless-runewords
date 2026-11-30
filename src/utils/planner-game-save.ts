@@ -1868,6 +1868,10 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     options: GameSaveOptions
   ): Promise<Uint8Array> {
     const build = parseBuild(input);
+    // Also repair drafts imported before socket-affix recovery was corrected.
+    // parseBuild owns these item copies; exporting must not mutate the draft.
+    for (const { item } of gameSaveEntries(build))
+      restoreImportedAffixes(item, { gd, propertyStats: definitionStats });
     if (!validCharacterName(options.name)) throw new GameSaveError("name");
     const gameMode =
       options.gameMode ?? build.gameSave?.mode ?? defaultGameSaveMode(build.classId);

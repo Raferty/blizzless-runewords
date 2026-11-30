@@ -48,7 +48,7 @@ const classes: ClassId[] = [
   "assassin",
   "warlock",
 ];
-const ignored = new Set(["item_numsockets", "item_ethereal"]);
+const ignored = new Set(["item_ethereal"]);
 const clean = (stats: Stats) =>
   Object.fromEntries(
     Object.entries(stats).filter(([key, value]) => value && !ignored.has(key))
@@ -101,12 +101,22 @@ export function restoreImportedAffixes(item: PlannerItem, native: Native): boole
     !imported ||
     imported.signature !== nativeStatsSignature(item) ||
     !["rare", "crafted"].includes(item.quality) ||
-    item.affixes?.length ||
     !imported.affixIds?.length
   )
     return false;
   const definitions = imported.affixIds.map((id) => affixById.get(id));
   if (definitions.some((row) => !row)) return false;
+  const previous = affixStats(item);
+  const socketAffix = definitions.some((row) =>
+    row!.mods.some((mod) => mod.low.item_numsockets || mod.high.item_numsockets)
+  );
+  if (
+    item.affixes?.length &&
+    (!socketAffix ||
+      previous.item_numsockets === (item.sockets ?? 0) ||
+      item.affixes.map((affix) => affix.id).join() !== imported.affixIds.join())
+  )
+    return false;
   const selected: PlannerAffix[] = definitions.map((row) => ({
     id: row!.id,
     values: row!.mods.map((mod) => (mod.variable ? mod.min : 0)),
@@ -118,9 +128,16 @@ export function restoreImportedAffixes(item: PlannerItem, native: Native): boole
   }
   const target = { ...imported.values };
   for (const [key, stat] of Object.entries(projected))
-    target[stat] = item.bonuses[key as keyof typeof projected] ?? 0;
+    target[stat] =
+      (item.bonuses[key as keyof typeof projected] ?? 0) + (previous[stat] ?? 0);
   for (const [index, classId] of classes.entries())
-    target[`item_addclassskills#${index}`] = item.classBonuses?.[classId] ?? 0;
+    target[`item_addclassskills#${index}`] =
+      (item.classBonuses?.[classId] ?? 0) +
+      (previous[`item_addclassskills#${index}`] ?? 0);
+  // Socket counts live in the item header, not the saved stat list. Match a
+  // socket affix to that count; an item without one may have a Larzuk socket.
+  if (socketAffix) target.item_numsockets = item.sockets ?? 0;
+  else delete target.item_numsockets;
   const random: Factor[] = definitions.flatMap((row, affix) =>
     row!.mods.map((mod, index) => {
       const min = mod.variable ? mod.min : 0,
@@ -219,10 +236,12 @@ export function restoreImportedAffixes(item: PlannerItem, native: Native): boole
     const stats = affixStats(item);
     for (const [key, stat] of Object.entries(projected)) {
       const field = key as keyof typeof projected;
-      if (stats[stat]) item.bonuses[field] = (item.bonuses[field] ?? 0) - stats[stat];
+      const change = (stats[stat] ?? 0) - (previous[stat] ?? 0);
+      if (change) item.bonuses[field] = (item.bonuses[field] ?? 0) - change;
     }
     for (const [index, classId] of classes.entries()) {
-      const value = stats[`item_addclassskills#${index}`];
+      const stat = `item_addclassskills#${index}`;
+      const value = (stats[stat] ?? 0) - (previous[stat] ?? 0);
       if (value && item.classBonuses)
         item.classBonuses[classId] = (item.classBonuses[classId] ?? 0) - value;
     }

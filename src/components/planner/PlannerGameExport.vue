@@ -321,8 +321,8 @@ async function download() {
         "Warlock requires Reign of the Warlock mode.",
       ],
       base: [
-        "Выберите подходящие основы для всех предметов.",
-        "Choose compatible bases for every item.",
+        "Проверьте основу, число сокетов и вставки предмета.",
+        "Check the item base, socket count and inserts.",
       ],
       statRange: [
         "Бонус не помещается в .d2s. Выберите минимальный ролл или уменьшите значение в планнере.",
@@ -346,6 +346,8 @@ async function download() {
       ],
     };
     error.value = t(...(messages[code] ?? messages.validation));
+    if (code === "base" && cause instanceof GameSaveError && cause.detail)
+      error.value += ` (${cause.detail})`;
   } finally {
     writing.value = false;
   }

@@ -33,12 +33,18 @@ try {
   });
   function raw(bytes) {
     const { profile, items } = codec.readCharacter(bytes);
-    const i = items[profile.items.lrin ?? profile.items.neck];
+    const i = items[profile.items.lrin ?? profile.items.neck ?? profile.items.rarm];
     return {
       stats: Object.fromEntries(Object.entries(i.stats).filter(([, value]) => value)),
       prefixes: i.prefixCodes,
       suffixes: i.suffixCodes,
       quality: i.quality,
+      base: i.base,
+      sockets: i.sockets,
+      inserts: i.socketedItems.map((id) => ({
+        base: items[id].base,
+        stats: items[id].stats,
+      })),
     };
   }
   const fixtures = [
@@ -49,9 +55,13 @@ try {
     ["blood_amulet", "amu", ["mp578", "mp330", "ms376", "ms317"], { 1: 7, 2: 30, 3: 13 }],
     ["Sudden Amulet", "amu", ["mp578", "mp330", "ms376", "ms243"], { 2: 421 }],
     [undefined, "rin", ["mp242", "mp332", "ms381", "ms356"], {}],
+    ["Solar Weapon", "fla", ["mp580", "mp417", "mp419", "ms381"], {}, 1],
+    ["Solar Weapon", "fla", ["mp580", "mp417", "mp419", "ms381"], {}, 2],
+    [undefined, "fla", ["mp580", "mp417", "mp419", "ms381"], {}, 2],
+    ["Solar Weapon", "fla", ["mp580", "mp417", "mp242", "ms381"], {}, 1],
   ];
   let cycles = 0;
-  for (const [craftId, base, ids, values] of fixtures) {
+  for (const [craftId, base, ids, values, sockets = 0] of fixtures) {
     const item = craftId
       ? crafts.createCraftedItem(codec, craftId, base, 96, "barbarian")
       : {
@@ -70,6 +80,12 @@ try {
           ? Math.max(a.affixById.get(affix.id).mods[i].min, v - 1)
           : 0
       );
+    if (sockets) {
+      item.sockets = sockets;
+      item.socketedItems = Array.from({ length: sockets }, () => "r03");
+      const mechanic = item.affixes.find((a) => a.id === "mp419");
+      if (mechanic) mechanic.values[0] = sockets;
+    }
     if (craftId) {
       item.propertyValues = values;
       Object.assign(item, codec.itemBonuses(item, "barbarian"));
@@ -77,7 +93,7 @@ try {
     const build = p.createBuild("barbarian");
     build.level = 96;
     build.charms = [];
-    const slot = base === "amu" ? "amulet" : "ringLeft";
+    const slot = base === "amu" ? "amulet" : base === "rin" ? "ringLeft" : "mainHand";
     build.equipment[slot] = item;
     let bytes = await codec.exportCharacter(build, options(build));
     const expected = raw(bytes),
@@ -91,6 +107,8 @@ try {
         value.affixes.map((a) => a.id),
         ids
       );
+      if (sockets && ids.includes("mp419"))
+        assert.equal(value.affixes.find((a) => a.id === "mp419").values[0], sockets);
       assert.deepEqual(advancedBuildStats(restored, codec, "en").stats, summary);
       bytes = await codec.exportCharacter(
         p.parseBuild(JSON.parse(JSON.stringify(restored))),
@@ -138,9 +156,36 @@ try {
       assert.equal(changed.stats.item_cannotbefrozen, 1);
       assert.equal(changed.stats.item_fastermovevelocity, 13);
     }
+    if (craftId === "Solar Weapon" && sockets === 2) {
+      const damaged = structuredClone(restored);
+      const weapon = damaged.equipment[slot];
+      weapon.affixes.find((a) => a.id === "mp419").values[0] = 1;
+      weapon.importedStats.signature = nativeStatsSignature(weapon);
+      const untouched = JSON.stringify(damaged);
+      assert.deepEqual(
+        raw(await codec.exportCharacter(damaged, options(damaged))),
+        expected,
+        "Export repairs an already recovered one-socket draft with two inserts"
+      );
+      assert.equal(JSON.stringify(damaged), untouched, "Export leaves the draft intact");
+      assert(restoreImportedAffixes(weapon, codec), "Editor repairs the same old draft");
+      assert.equal(weapon.affixes.find((a) => a.id === "mp419").values[0], 2);
+      assert.deepEqual(advancedBuildStats(damaged, codec, "en").stats, summary);
+      assert.equal(
+        restoreImportedAffixes(weapon, codec),
+        false,
+        "Recovery is idempotent"
+      );
+      weapon.affixes.find((a) => a.id === "mp419").values[0] = 1;
+      await assert.rejects(
+        codec.exportCharacter(damaged, options(damaged)),
+        (error) => error.code === "base",
+        "A deliberate user edit must not be silently restored"
+      );
+    }
   }
   console.log(
-    `Imported affixes: ${fixtures.length} crafted/rare fixtures, ${cycles} native/JSON cycles, overlapping recipe rolls, legacy editor recovery and real ring edits passed.`
+    `Imported affixes: ${fixtures.length} crafted/rare fixtures, ${cycles} native/JSON cycles, socket rolls/inserts, legacy draft repair, overlapping recipe rolls and real ring edits passed.`
   );
 } finally {
   await server.close();
