@@ -23,6 +23,9 @@ try {
   const { evaluateSkillFormula } = await server.ssrLoadModule(
     "/src/utils/planner-skill-formula.ts"
   );
+  const { plannerRunewords } = await server.ssrLoadModule(
+    "/src/utils/planner-runeword-recipes.ts"
+  );
   const native = createGameSaveExporter(
     JSON.parse(await readFile("public/data/planner-save/data.json")),
     JSON.parse(await readFile("public/data/planner-save/strings.json"))
@@ -176,6 +179,48 @@ try {
   assert(row(pal, 97).max > 0);
   pal.equipment.mainHand = item("ssd");
   assert(row(pal, 0).max > 0);
+
+  const smiter = createBuild("paladin");
+  smiter.level = 99;
+  smiter.attributes.dexterity = 150;
+  smiter.skills = { 97: 1, 117: 11, 122: 20 };
+  smiter.equipment.mainHand = item("7cr", { ias: 40 });
+  smiter.equipment.offHand = item("buc");
+  const unchilledSmite = row(smiter, 97, { auraId: 122 });
+  assert.equal(unchilledSmite.frames, 6);
+  smiter.mercenary = {
+    type: "rogue-cold",
+    level: 98,
+    equipment: {
+      mainHand: {
+        ...item("amb"),
+        name: "Ice",
+        quality: "runeword",
+        runewordId: plannerRunewords.find((word) => word.name.en === "Ice").id,
+        sockets: 4,
+      },
+    },
+  };
+  assert.equal(
+    combatItemStats(native, smiter.mercenary.equipment.mainHand, "amazon")[
+      "item_aura#114"
+    ],
+    18
+  );
+  const alliedIceSmite = row(smiter, 97, { auraId: 122 });
+  assert.equal(
+    alliedIceSmite.frames,
+    unchilledSmite.frames,
+    "allied Holy Freeze does not slow Smite"
+  );
+  assert.deepEqual(damage(alliedIceSmite), damage(unchilledSmite));
+  assert.equal(alliedIceSmite.dps, unchilledSmite.dps);
+  smiter.skills[114] = 18;
+  assert.equal(
+    row(smiter, 97, { auraId: 114 }).frames,
+    row(smiter, 97, { auraId: null }).frames,
+    "own Holy Freeze does not slow its wearer"
+  );
 
   // All eight classes, every learned skill: safe formulas, stable output and no mutation.
   for (const character of plannerClasses) {

@@ -1,8 +1,9 @@
-import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
+import type { ComputedRef, CSSProperties, ShallowRef } from "vue";
 import { usePlannerStore } from "@/store/planner";
 import type { PlannerBuild, PlannerItem } from "@/types/planner";
 import {
-  canMoveItem,
+  createItemMovePlanner,
   inventoryItemSize,
   moveItem,
   sourceItem,
@@ -20,11 +21,16 @@ const dragging = shallowRef<{
   offset: [number, number];
 }>();
 export const plannerItemDragging = computed(() => !!dragging.value);
+export interface ItemDropIndicator {
+  preview: ShallowRef<{ x: number; y: number; valid: boolean } | undefined>;
+  style: ComputedRef<CSSProperties | undefined>;
+}
 
 export function usePlannerItemDrag(owner: ItemDestination["owner"]) {
   const store = usePlannerStore();
   const grid = owner === "inventory" ? { columns: 10, rows: 4 } : stashSize;
-  const preview = ref<{ x: number; y: number; valid: boolean }>();
+  const preview = shallowRef<{ x: number; y: number; valid: boolean }>();
+  const planMove = computed(() => createItemMovePlanner(store.build));
   const active = computed(() => {
     const session = dragging.value;
     return session &&
@@ -96,7 +102,7 @@ export function usePlannerItemDrag(owner: ItemDestination["owner"]) {
       y,
       valid:
         inside &&
-        canMoveItem(store.build, session.source, {
+        !!planMove.value(session.source, {
           owner,
           position: y * grid.columns + x,
         }),
@@ -105,7 +111,14 @@ export function usePlannerItemDrag(owner: ItemDestination["owner"]) {
   function over(event: DragEvent) {
     if (!active.value) return;
     event.preventDefault();
-    preview.value = locate(event);
+    const next = locate(event),
+      previous = preview.value;
+    if (
+      next?.x !== previous?.x ||
+      next?.y !== previous?.y ||
+      next?.valid !== previous?.valid
+    )
+      preview.value = next;
     if (event.dataTransfer)
       event.dataTransfer.dropEffect = preview.value?.valid ? "move" : "none";
   }
@@ -127,7 +140,7 @@ export function usePlannerItemDrag(owner: ItemDestination["owner"]) {
       });
     end();
   }
-  const previewStyle = computed(() => {
+  const previewStyle = computed<CSSProperties | undefined>(() => {
     if (!preview.value || !active.value) return undefined;
     const { x, y } = preview.value;
     const [width, height] = active.value.size;
@@ -152,5 +165,7 @@ export function usePlannerItemDrag(owner: ItemDestination["owner"]) {
     if (!value) preview.value = undefined;
   });
   onBeforeUnmount(end);
-  return { start, end, over, leave, drop, preview, previewStyle, isSource };
+  // Keep the refs behind a stable object: only the indicator renders on hover.
+  const indicator: ItemDropIndicator = { preview, style: previewStyle };
+  return { start, end, over, leave, drop, preview, previewStyle, indicator, isSource };
 }

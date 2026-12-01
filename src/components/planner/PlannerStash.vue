@@ -70,13 +70,7 @@
           @dragstart="start($event, { owner: 'stash', index: entry.index })"
           @dragend="end"
         />
-        <div
-          v-if="preview"
-          class="planner-drop-preview"
-          :class="{ 'planner-drop-preview--invalid': !preview.valid }"
-          :style="previewStyle"
-          aria-hidden="true"
-        />
+        <PlannerDropIndicator :state="indicator" />
       </div>
       <template v-if="layout.unplaced.length">
         <p class="planner-help">
@@ -185,6 +179,7 @@ import { stashItemLimit } from "@/shared/planner";
 import { computed, onMounted, shallowRef, ref } from "vue";
 import PlannerPanel from "./PlannerPanel.vue";
 import PlannerItemSlot from "./PlannerItemSlot.vue";
+import PlannerDropIndicator from "./PlannerDropIndicator.vue";
 import UiIcon from "@/components/ui/UiIcon.vue";
 import { usePlannerStore } from "@/store/planner";
 import { useText } from "@/composables/useText";
@@ -233,7 +228,7 @@ function addSupplyKit(items: PlannerItem[]) {
       `Added ${items.length} items.`
     );
 }
-const { start, end, over, leave, drop, preview, previewStyle, isSource } =
+const { start, end, over, leave, drop, indicator, isSource } =
   usePlannerItemDrag("stash");
 const layout = computed(() => {
   const { occupied, positions } = stashItemLayout(store.build);

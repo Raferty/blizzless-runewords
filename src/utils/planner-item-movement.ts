@@ -56,37 +56,90 @@ export function canMoveItem(
   source: ItemSource,
   target: ItemDestination
 ) {
-  const item = sourceItem(build, source);
-  if (!item) return false;
-  if (target.owner === "inventory") {
-    const size = inventoryItemSize(item);
-    return (
-      !!size &&
-      charmFits(
-        build.charms,
-        target.position,
-        size[1],
-        source.owner === "inventory" ? source.id : undefined,
-        size[0]
-      )
-    );
-  }
-  if (source.owner !== "stash" && build.stash.length >= stashItemLimit) return false;
-  const size = plannerItemDimensions(item) ?? inventoryItemSize(item);
-  const cells = size && gridItemCells(target.position, size[0], size[1]);
-  if (!cells) return false;
-  const { occupied, positions } = stashItemLayout(build);
-  if (source.owner === "stash") {
-    const current = positions[source.index];
-    if (current) {
-      gridItemCells(
-        current.y * stashSize.columns + current.x,
-        size![0],
-        size![1]
-      )!.forEach((cell) => occupied.delete(cell));
+  return !!createItemMovePlanner(build)(source, target);
+}
+
+interface GridEntry {
+  item: PlannerItem;
+  source: ItemSource;
+  index: number;
+  size?: [number, number];
+  position?: number;
+}
+const inventorySize = { columns: 10, rows: 4 };
+const sourceKey = (source: ItemSource) =>
+  source.owner === "inventory" ? `inventory:${source.id}` : `stash:${source.index}`;
+
+/** Index the visible grids once; hover checks only visit the two item rectangles. */
+export function createItemMovePlanner(build: PlannerBuild) {
+  const { positions } = stashItemLayout(build);
+  const stashCount = build.stash.length;
+  const entries = new Map<string, GridEntry>();
+  const grids = {
+    inventory: new Map<number, GridEntry>(),
+    stash: new Map<number, GridEntry>(),
+  };
+  const add = (entry: GridEntry) => {
+    entries.set(sourceKey(entry.source), entry);
+    if (entry.position === undefined || !entry.size) return;
+    const size = entry.source.owner === "stash" ? stashSize : inventorySize;
+    for (const cell of gridItemCells(entry.position, ...entry.size, size) ?? [])
+      grids[entry.source.owner].set(cell, entry);
+  };
+  build.charms.forEach((item, index) =>
+    add({
+      item,
+      index,
+      source: { owner: "inventory", id: item.id },
+      size: inventoryItemSize(item),
+      position: item.position,
+    })
+  );
+  build.stash.forEach((item, index) => {
+    const point = positions[index];
+    add({
+      item,
+      index,
+      source: { owner: "stash", index },
+      size: plannerItemDimensions(item) ?? inventoryItemSize(item),
+      position: point && point.y * stashSize.columns + point.x,
+    });
+  });
+  return (source: ItemSource, target: ItemDestination) => {
+    const from = entries.get(sourceKey(source));
+    if (!from?.size) return;
+    const size = target.owner === "stash" ? stashSize : inventorySize;
+    const cells = gridItemCells(target.position, ...from.size, size);
+    if (!cells) return;
+    const collisions = new Set<GridEntry>();
+    for (const cell of cells) {
+      const entry = grids[target.owner].get(cell);
+      if (entry && entry !== from) collisions.add(entry);
     }
-  }
-  return cells.every((cell) => !occupied.has(cell));
+    if (collisions.size > 1) return;
+    const swap = collisions.values().next().value as GridEntry | undefined;
+    if (!swap) {
+      if (
+        source.owner !== "stash" &&
+        target.owner === "stash" &&
+        stashCount >= stashItemLimit
+      )
+        return;
+      return { from, target, swap: undefined };
+    }
+    if (from.position === undefined || !swap.size) return;
+    const originSize = source.owner === "stash" ? stashSize : inventorySize;
+    const reciprocal = gridItemCells(from.position, ...swap.size, originSize);
+    if (!reciprocal) return;
+    for (const cell of reciprocal) {
+      const entry = grids[source.owner].get(cell);
+      if (entry && entry !== from && entry !== swap) return;
+    }
+    // Both final rectangles must be disjoint, even if they partly overlap old cells.
+    if (source.owner === target.owner && reciprocal.some((cell) => cells.includes(cell)))
+      return;
+    return { from, target, swap };
+  };
 }
 
 export function moveItem(
@@ -94,12 +147,38 @@ export function moveItem(
   source: ItemSource,
   target: ItemDestination
 ) {
-  if (!canMoveItem(build, source, target)) return false;
-  const item = sourceItem(build, source)!;
+  // Revalidate at drop time; a hover snapshot must never authorize a stale move.
+  const plan = createItemMovePlanner(build)(source, target);
+  if (!plan) return false;
+  const { from, swap } = plan;
+  if (source.owner === target.owner && from.position === target.position) return true;
   if (source.owner === "inventory" && target.owner === "inventory") {
-    build.charms.find((entry) => entry.id === source.id)!.position = target.position;
+    build.charms[from.index]!.position = target.position;
+    if (swap) build.charms[swap.index]!.position = from.position!;
     return true;
   }
+  const toInventory = (entry: GridEntry, position: number) => {
+    const moved = parsePlannerItem(entry.item);
+    delete moved.stashPosition;
+    return { ...moved, id: crypto.randomUUID(), position, height: entry.size![1] };
+  };
+  const toStash = (entry: GridEntry, position: number) => ({
+    ...parsePlannerItem(entry.item),
+    stashPosition: position,
+  });
+  // Prepare conversions before touching either collection.
+  const incoming =
+    source.owner !== target.owner
+      ? target.owner === "inventory"
+        ? toInventory(from, target.position)
+        : toStash(from, target.position)
+      : undefined;
+  const displaced =
+    swap && source.owner !== target.owner
+      ? source.owner === "inventory"
+        ? toInventory(swap, from.position!)
+        : toStash(swap, from.position!)
+      : undefined;
   // Freeze the visible layout before changing the list; other items stay put.
   const { positions } = stashItemLayout(build);
   build.stash.forEach((entry, index) => {
@@ -107,24 +186,27 @@ export function moveItem(
     if (position) entry.stashPosition = position.y * stashSize.columns + position.x;
   });
   if (source.owner === "stash" && target.owner === "stash") {
-    item.stashPosition = target.position;
+    from.item.stashPosition = target.position;
+    if (swap) swap.item.stashPosition = from.position;
     return true;
   }
-  const moved = parsePlannerItem(item);
-  delete moved.stashPosition;
   if (target.owner === "inventory") {
-    build.charms.push({
-      ...moved,
-      id: crypto.randomUUID(),
-      position: target.position,
-      height: inventoryItemSize(item)![1],
-    });
+    if (swap) {
+      build.charms[swap.index] = incoming as PlannerBuild["charms"][number];
+      build.stash[from.index] = displaced!;
+    } else {
+      build.charms.push(incoming as PlannerBuild["charms"][number]);
+      build.stash.splice(from.index, 1);
+    }
   } else {
-    build.stash.push({ ...moved, stashPosition: target.position });
+    if (swap) {
+      build.stash[swap.index] = incoming!;
+      build.charms[from.index] = displaced as PlannerBuild["charms"][number];
+    } else {
+      build.stash.push(incoming!);
+      build.charms.splice(from.index, 1);
+    }
   }
-  if (source.owner === "inventory")
-    build.charms = build.charms.filter((entry) => entry.id !== source.id);
-  else build.stash.splice(source.index, 1);
   return true;
 }
 

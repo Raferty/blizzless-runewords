@@ -92,13 +92,7 @@
             @dragstart="start($event, { owner: 'inventory', id: charm.id })"
             @dragend="end"
           />
-          <div
-            v-if="preview"
-            class="planner-drop-preview"
-            :class="{ 'planner-drop-preview--invalid': !preview.valid }"
-            :style="previewStyle"
-            aria-hidden="true"
-          />
+          <PlannerDropIndicator :state="indicator" />
         </div>
       </div>
       <div class="planner-gold">
@@ -131,6 +125,7 @@
 import UiIcon from "@/components/ui/UiIcon.vue";
 import { computed } from "vue";
 import PlannerItemSlot from "./PlannerItemSlot.vue";
+import PlannerDropIndicator from "./PlannerDropIndicator.vue";
 import { usePlannerStore } from "@/store/planner";
 import { useText } from "@/composables/useText";
 import { equipmentSlots } from "@/shared/planner";
@@ -168,7 +163,7 @@ function setGold(event: Event) {
     : 0;
   input.value = String(store.build.gold);
 }
-const { start, end, over, leave, drop, preview, previewStyle, isSource } =
+const { start, end, over, leave, drop, indicator, isSource } =
   usePlannerItemDrag("inventory");
 const activeSlot = (key: EquipmentSlot): EquipmentSlot =>
   store.build.weaponSet && key === "mainHand"

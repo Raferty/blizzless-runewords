@@ -511,6 +511,8 @@ export function calculateBuildDamage(
   for (const [id, level] of auraLevels) {
     const row = skills[id];
     if (!row) continue;
+    // Holy Freeze's attack-rate penalty targets enemies, not its wearer or allies.
+    if (row.auratargetstate === "holywindcold") continue;
     for (let i = 1; i <= 6; i++) {
       if (row[`aurastat${i}`] === "damagepercent") {
         const bonus = formula(id, row[`aurastatcalc${i}`], level);
