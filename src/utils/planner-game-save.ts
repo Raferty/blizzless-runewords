@@ -1170,7 +1170,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         stats[key] = (stats[key] ?? 0) + value;
     return stats;
   }
-  function word(entry: GameSaveEntry) {
+  function resolveWord(entry: GameSaveEntry) {
     const known = findPlannerRuneword(entry.item);
     const names = known ? runewordNames(known) : [entry.item.name];
     const matches = Object.entries(gd.runes).filter(([, def]) =>
@@ -1193,6 +1193,36 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         includes(String((def as unknown as Definition)[`itype${i}`] ?? ""))
       )
     );
+  }
+  // choices() checks hundreds of bases for the same item. Resolve the native
+  // runeword once, while still noticing edits to its identity or base kind.
+  const resolvedWords = new WeakMap<
+    PlannerItem,
+    {
+      id: PlannerItem["runewordId"];
+      name: string;
+      kind: PlannerItem["baseKind"];
+      value: ReturnType<typeof resolveWord>;
+    }
+  >();
+  function word(entry: GameSaveEntry) {
+    const item = entry.item;
+    const cached = resolvedWords.get(item);
+    if (
+      cached &&
+      cached.id === item.runewordId &&
+      cached.name === item.name &&
+      cached.kind === item.baseKind
+    )
+      return cached.value;
+    const value = resolveWord(entry);
+    resolvedWords.set(item, {
+      id: item.runewordId,
+      name: item.name,
+      kind: item.baseKind,
+      value,
+    });
+    return value;
   }
   function handsFit(heroClass: ClassId, main?: string, off?: string) {
     if (!off) return true;

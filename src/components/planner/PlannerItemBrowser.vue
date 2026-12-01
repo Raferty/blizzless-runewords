@@ -139,7 +139,7 @@ import {
 } from "@/utils/planner-item-catalog";
 const props = defineProps<{
   items: CatalogItem[];
-  existing: CatalogItem[];
+  existing: () => CatalogItem[];
   bases: Map<string, ItemBase>;
   level: number;
 }>();
@@ -219,7 +219,7 @@ const filtered = computed(() => {
   const search = query.value.toLocaleLowerCase().trim().split(/\s+/).filter(Boolean);
   return (
     quality.value === "existing"
-      ? props.existing
+      ? props.existing()
       : quality.value === "uber"
         ? uberItems.value
         : props.items

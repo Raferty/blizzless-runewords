@@ -304,6 +304,50 @@ export interface CatalogItem {
   existing?: PlannerItem;
 }
 export type ItemContext = Omit<GameSaveEntry, "item">;
+type ItemCatalog = ReturnType<typeof createItemCatalog>;
+const catalogs = new WeakMap<
+  GameSaveExporter,
+  Map<string, { words: RunewordTableItem[]; catalog: ItemCatalog }>
+>();
+
+export function getItemCatalog(
+  native: GameSaveExporter,
+  build: PlannerBuild,
+  context: ItemContext,
+  words: RunewordTableItem[]
+): ItemCatalog {
+  let cache = catalogs.get(native);
+  if (!cache) catalogs.set(native, (cache = new Map()));
+  // Base eligibility depends on class, mercenary and paired weapons, not on
+  // attributes, hero level or live stash contents. Never cache existing items.
+  const key = JSON.stringify([
+    context.owner,
+    context.slot,
+    context.height,
+    context.position,
+    build.classId,
+    build.mercenary.type,
+    ...(["mainHand", "offHand", "swapMain", "swapOff"] as const).map(
+      (slot) => build.equipment[slot]?.baseCode
+    ),
+  ]);
+  const cached = cache.get(key);
+  if (
+    cached &&
+    cached.words.length === words.length &&
+    cached.words.every((word, i) => word === words[i])
+  ) {
+    cache.delete(key);
+    cache.set(key, cached);
+    return cached.catalog;
+  }
+  const catalog = createItemCatalog(native, build, context, words);
+  cache.delete(key);
+  cache.set(key, { words: [...words], catalog });
+  if (cache.size > 24) cache.delete(cache.keys().next().value!);
+  return catalog;
+}
+
 export function createItemCatalog(
   native: GameSaveExporter,
   build: PlannerBuild,

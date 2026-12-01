@@ -49,11 +49,11 @@
         role="tabpanel"
         :aria-labelledby="uid + '-' + tab"
       >
-        <template v-if="tab === 'select'">
+        <template v-if="!catalog || tab === 'select'">
           <PlannerItemBrowser
             v-if="catalog"
             :items="catalog.items"
-            :existing="existingItems"
+            :existing="getExistingItems"
             :bases="catalog.bases"
             :level="store.build.level"
             @choose="chooseCatalogItem"
@@ -430,7 +430,13 @@
         ><button
           type="submit"
           class="planner-primary"
-          :disabled="!item.name.trim() || !inventoryFits || !craftAffixesComplete"
+          :disabled="
+            !catalog ||
+            !native ||
+            !item.name.trim() ||
+            !inventoryFits ||
+            !craftAffixesComplete
+          "
         >
           {{ t("Применить", "Apply") }}
         </button>
@@ -443,7 +449,7 @@ import PlannerBaseModifierEditor from "./PlannerBaseModifierEditor.vue";
 import PlannerBaseSkillEditor from "./PlannerBaseSkillEditor.vue";
 import { retainBaseSkills, inheritRunewordBase } from "@/utils/planner-base-skills";
 import { normalizeClassCharm } from "@/utils/planner-properties";
-import { computed, onMounted, ref, shallowRef, useId, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from "vue";
 import PlannerItemBrowser from "./PlannerItemBrowser.vue";
 import PlannerIcon from "./PlannerIcon.vue";
 import UiIcon from "@/components/ui/UiIcon.vue";
@@ -473,7 +479,7 @@ import { baseSupportsSockets, itemRequiredLevel } from "@/utils/planner-sockets"
 import { usePlannerStore } from "@/store/planner";
 import { restoreImportedAffixes } from "@/utils/planner-imported-affixes";
 import {
-  createItemCatalog,
+  getItemCatalog,
   applyItemRoll,
   assembleSocketedRuneword,
   itemRollState,
@@ -552,7 +558,7 @@ const store = usePlannerStore();
 const baseUrl = import.meta.env.BASE_URL;
 const tab = ref(props.initial ? "edit" : "select");
 const native = shallowRef<GameSaveExporter>();
-const catalog = shallowRef<ReturnType<typeof createItemCatalog>>();
+const catalog = shallowRef<ReturnType<typeof getItemCatalog>>();
 const loadError = ref("");
 const roll = ref<0 | 1>(props.initial ? (props.initial.propertyRoll ?? 0) : 1);
 const rollState = computed(() =>
@@ -1012,13 +1018,18 @@ const existingItems = computed(() =>
       entry.bases.some((code) => catalog.value?.availableBases.has(code))
     )
 );
+function getExistingItems() {
+  return existingItems.value;
+}
+let disposed = false;
 async function loadCatalog() {
   loadError.value = "";
   try {
     const module = await import("@/utils/planner-game-save");
     native.value = await module.loadGameSaveExporter();
+    if (disposed) return;
     restoreImportedAffixes(item.value, native.value);
-    catalog.value = createItemCatalog(
+    catalog.value = getItemCatalog(
       native.value,
       store.build,
       { key: "editor", owner: props.owner, slot: props.itemSlot, height: height.value },
@@ -1195,9 +1206,27 @@ function chooseCatalogItem(entry: CatalogItem) {
   if (props.charmMode && selectedBase.value) height.value = selectedBase.value.height;
   tab.value = "edit";
 }
-onMounted(loadCatalog);
+let loadFrame = 0;
+let loadTimer: ReturnType<typeof setTimeout> | undefined;
+onMounted(() => {
+  // Let the dialog paint before the first catalog is prepared.
+  loadFrame = requestAnimationFrame(() => {
+    loadTimer = setTimeout(loadCatalog, 0);
+  });
+});
+onBeforeUnmount(() => {
+  disposed = true;
+  cancelAnimationFrame(loadFrame);
+  clearTimeout(loadTimer);
+});
 function save() {
-  if (!item.value.name.trim() || !inventoryFits.value || !craftAffixesComplete.value)
+  if (
+    !catalog.value ||
+    !native.value ||
+    !item.value.name.trim() ||
+    !inventoryFits.value ||
+    !craftAffixesComplete.value
+  )
     return;
   clearUnsupportedSockets();
   recognizeRuneword();
