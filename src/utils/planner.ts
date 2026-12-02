@@ -1,4 +1,5 @@
 import { MissingCraftSuffixError } from "./planner-game-save-error";
+import { socketRewardsFromFlags } from "./planner-quest-flags";
 import { itemRequirements } from "./planner-item-requirements";
 import { findPlannerRuneword, runeSequences } from "./planner-runeword-recipes";
 import materialSlots from "@/shared/planner-material-slots.json";
@@ -67,6 +68,7 @@ export function createBuild(classId: ClassId = "sorceress"): PlannerBuild {
         Object.fromEntries(waypoints.map(({ key }) => [key, true])),
       ])
     ) as PlannerBuild["waypoints"],
+    socketRewards: socketRewardsFromFlags(),
     quests: Object.fromEntries(
       difficulties.map(({ value }) => [
         value,
@@ -870,6 +872,17 @@ export function parseBuild(value: unknown): PlannerBuild {
     }
   }
   const rawQuests = record(raw.quests);
+  if (raw.socketRewards === undefined) {
+    // Older native imports own their reward state; older planner-only builds
+    // receive the same unused sockets as a newly created test character.
+    build.socketRewards = socketRewardsFromFlags(build.nativeState?.questFlags);
+  } else {
+    const rewards = record(raw.socketRewards);
+    for (const { value } of difficulties) {
+      if (typeof rewards[value] !== "boolean") throw new Error("socket reward");
+      build.socketRewards[value] = rewards[value];
+    }
+  }
   for (const { value: difficulty } of difficulties) {
     const quest = record(rawQuests[difficulty]);
     for (const key of Object.keys(

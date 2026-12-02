@@ -235,6 +235,7 @@
                   @change="toggleQuest(difficulty.value, quest.key, $event)"
               /></label>
             </div>
+            <PlannerSocketRewards />
           </div>
           <div class="planner-quest-totals">
             <p>
@@ -291,6 +292,7 @@
                 />
               </label>
             </div>
+            <PlannerSocketRewards />
           </div>
         </PlannerPanel>
         <PlannerWaypoints v-if="section === 'overview'" />
@@ -634,6 +636,7 @@ import PlannerStash from "./planner/PlannerStash.vue";
 import PlannerPanel from "./planner/PlannerPanel.vue";
 import PlannerSkillPanel from "./planner/PlannerSkillPanel.vue";
 import PlannerWaypoints from "./planner/PlannerWaypoints.vue";
+import PlannerSocketRewards from "./planner/PlannerSocketRewards.vue";
 import PlannerIcon from "./planner/PlannerIcon.vue";
 import UiIcon from "./ui/UiIcon.vue";
 import PlannerItemEditor from "./planner/PlannerItemEditor.vue";

@@ -4,6 +4,7 @@ import {
   questFlagsForBuild,
   questFlagsStart,
   questFlagsLength,
+  socketRewardsFromFlags,
 } from "./planner-quest-flags";
 import {
   plannerRunewords,
@@ -341,7 +342,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         radament: flags.radamentslair,
         izual: flags.thefallenangel,
         lamEsen: flags.lamessenstome,
-        anya: flags.prisonofice,
+        // A rescued Anya is not proof that Malah's resistance scroll was used.
+        anya: !!(bytes[questFlagsStart + index * 96 + 74]! & 0x80),
         goldenBird: flags.thegoldenbird,
       };
       for (const { key, bit } of waypoints)
@@ -378,6 +380,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         ? { golem: toHex(profile.rawGolem) }
         : {}),
     };
+    build.socketRewards = socketRewardsFromFlags(build.nativeState.questFlags);
     build.hardcore = !!(bytes[20] & 4);
     if (bytes[248] === 2 || bytes[248] === 3)
       build.gameSave = {

@@ -235,11 +235,16 @@ export function skillCalculationContext(
     const oskill = Math.min(ownClass ? 3 : 99, stats[`item_nonclassskill#${id}`] ?? 0);
     if (!hard && !single && !oskill) return 0;
     const tree = metadata.get(id)?.tree;
+    const element = (
+      { fire: 1, ltng: 2, mag: 3, cold: 4, pois: 5 } as Record<string, number>
+    )[String(skills[id]?.etype)];
+    const elemental = element ? (stats[`item_elemskill#${element}`] ?? 0) : 0;
     return Math.max(
       0,
       hard +
         single +
         oskill +
+        elemental +
         (stats.item_allskills ?? 0) +
         (ownClass ? (stats[`item_addclassskills#${classIndex}`] ?? 0) : 0) +
         (ownClass && tree !== undefined

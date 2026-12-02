@@ -2,6 +2,20 @@ import type { PlannerBuild } from "@/types/planner";
 
 export const questFlagsStart = 413;
 export const questFlagsLength = 3 * 96;
+const larzukOffset = 70;
+
+export function socketRewardsFromFlags(flags?: string): PlannerBuild["socketRewards"] {
+  return Object.fromEntries(
+    ["normal", "nightmare", "hell"].map((difficulty, index) => {
+      const offset = (index * 96 + larzukOffset) * 2;
+      const word = flags
+        ? parseInt(flags.slice(offset, offset + 2), 16) |
+          (parseInt(flags.slice(offset + 2, offset + 4), 16) << 8)
+        : 2;
+      return [difficulty, Boolean(word & 2) && !(word & 1)];
+    })
+  ) as PlannerBuild["socketRewards"];
+}
 
 const campaignQuests = [
   2, 4, 6, 8, 10, 12, 18, 20, 22, 24, 26, 28, 34, 36, 38, 40, 42, 44, 50, 52, 54, 70, 72,
@@ -20,7 +34,7 @@ const rewards = [
 // New planner heroes are endgame test characters. Imported saves keep all their
 // intermediate/quest-specific flags; only an explicitly changed reward is synced.
 export function questFlagsForBuild(
-  build: Pick<PlannerBuild, "quests" | "nativeState">
+  build: Pick<PlannerBuild, "quests" | "nativeState" | "socketRewards">
 ): Uint8Array {
   const preserved = build.nativeState?.questFlags;
   const bytes = preserved
@@ -40,7 +54,7 @@ export function questFlagsForBuild(
     for (const [key, offset] of rewards) {
       const selected = build.quests[difficulty as keyof PlannerBuild["quests"]][key];
       const old = view.getUint16(start + offset, true);
-      if (preserved && Boolean(old & 1) === selected) continue;
+      if (preserved && Boolean(old & (key === "anya" ? 0x80 : 1)) === selected) continue;
       const next = selected
         ? (old | 0x1001 | (key === "anya" ? 0x80 : 0)) & ~2
         : preserved
@@ -49,9 +63,19 @@ export function questFlagsForBuild(
       view.setUint16(start + offset, next, true);
     }
     // Anya's resistance reward is applied by the game from the consumed-scroll
-    // bit, independently of the quest-complete bit used by the planner reader.
+    // bit, independently of the quest's reward-granted bit.
     if (!preserved && build.quests[difficulty as keyof PlannerBuild["quests"]].anya)
       view.setUint16(start + 74, view.getUint16(start + 74, true) | 0x80, true);
+    // Shenk is defeated independently of redeeming Larzuk's socket reward.
+    // Preserve untouched imported quests, including an unfinished Shenk quest.
+    const available = build.socketRewards[difficulty as keyof PlannerBuild["quests"]];
+    const old = view.getUint16(start + larzukOffset, true);
+    if (!preserved || available !== (Boolean(old & 2) && !(old & 1)))
+      view.setUint16(
+        start + larzukOffset,
+        available ? (old | 0x1002) & ~1 : (old | 0x1001) & ~2,
+        true
+      );
   }
   return bytes;
 }

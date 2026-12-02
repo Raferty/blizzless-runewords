@@ -18,8 +18,13 @@ try {
   const { createGameSaveExporter } = await server.ssrLoadModule(
     "/src/utils/planner-game-save.ts"
   );
-  const { calculateBuildDamage, animationFrames, skillDamageByLevel, combatItemStats } =
-    await server.ssrLoadModule("/src/utils/planner-damage.ts");
+  const {
+    calculateBuildDamage,
+    animationFrames,
+    skillDamageByLevel,
+    combatItemStats,
+    skillCalculationContext,
+  } = await server.ssrLoadModule("/src/utils/planner-damage.ts");
   const { evaluateSkillFormula } = await server.ssrLoadModule(
     "/src/utils/planner-skill-formula.ts"
   );
@@ -77,6 +82,34 @@ try {
   const row = (build, id, options) =>
     calculateBuildDamage(native, build, options).rows.find((r) => r.id === id);
   const damage = (result) => [result.min, result.max];
+  const ancientJewel = createBuild("paladin");
+  ancientJewel.level = 99;
+  ancientJewel.skills = { 97: 1, 110: 20, 118: 20, 125: 20 };
+  ancientJewel.equipment.head = {
+    ...item("cap"),
+    sockets: 1,
+    socketedItems: ["unique392"],
+    propertyRoll: 1,
+  };
+  const beforeAncient = skillCalculationContext(native, ancientJewel);
+  const beforeShock = row(ancientJewel, 118);
+  ancientJewel.equipment.head.socketedItems = ["unique494"];
+  const afterAncient = skillCalculationContext(native, ancientJewel);
+  assert.equal(afterAncient.stats["item_elemskill#2"], 1);
+  assert.equal(afterAncient.rank(118), 21, "Thunder raises learned Holy Shock");
+  assert.equal(afterAncient.rank(97), 1, "Thunder does not raise physical Smite");
+  assert.equal(
+    afterAncient.rank(121),
+    0,
+    "elemental bonus does not grant unlearned skills"
+  );
+  assert.equal(row(ancientJewel, 118).level, 21);
+  assert(row(ancientJewel, 118).max > beforeShock.max);
+  assert.equal(
+    afterAncient.formula(118, native.gd.skills[118].edmgsympercalc),
+    beforeAncient.formula(118, native.gd.skills[118].edmgsympercalc),
+    "elemental soft levels do not add hard-point synergies"
+  );
   const context = {
     variable: (name) => ({ lvl: 7, par1: 3 })[name] ?? 0,
     reference: (kind, name, field) =>

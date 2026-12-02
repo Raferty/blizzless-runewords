@@ -148,6 +148,7 @@ export interface PlannerBuild {
   storedItems?: { location: "cube" | "belt"; position: number; hex: string }[];
   weaponSet: 0 | 1;
   waypoints: Record<Difficulty, Record<WaypointId, boolean>>;
+  socketRewards: Record<Difficulty, boolean>;
   quests: Record<
     Difficulty,
     {
