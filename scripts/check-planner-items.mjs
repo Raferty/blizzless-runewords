@@ -482,8 +482,8 @@ try {
   )[0];
   assert.equal(
     catalogSetBonuses(native, horazon, 0).item.at(-1).count,
-    6,
-    "Keep the actual table threshold even for the five-piece Horazon set"
+    4,
+    "Current Blizzless table removed the obsolete six-piece Horazon bonus"
   );
   assert(aldur);
   assert.equal(native.catalogBonuses(aldur.catalogId, "set", 0).bonuses.ias, 30);

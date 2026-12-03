@@ -8,10 +8,10 @@ import { nativeStatsSignature, itemSkillClass } from "./planner-properties";
 import { plannerClasses, plannerSkills } from "@/shared/planner";
 import { plannerItemIdentity } from "./planner-item-art";
 import { socketCategory } from "./planner-sockets";
+import { setBonusStats } from "./planner-set-bonuses";
 
 type Stats = Record<string, number>;
 type Definition = Record<string, string | number | undefined>;
-type SetDefinition = Definition & { id: number; set: string };
 type GroupId = "general" | "resources" | "offense" | "defense" | "skills" | "effects";
 export interface AdvancedStatRow {
   key: string;
@@ -416,86 +416,6 @@ function itemStats(
   return stats;
 }
 
-function setStats(
-  native: GameSaveExporter,
-  items: PlannerItem[],
-  classId: PlannerBuild["classId"]
-) {
-  const result: Stats = {};
-  const compile = (row: Definition, columns: string[][], roll: 0 | 1 = 1) => {
-    const definition: Definition = {};
-    columns.forEach(([code, min, max, param], index) => {
-      definition[`prop${index + 1}`] = row[code];
-      definition[`min${index + 1}`] = row[min];
-      definition[`max${index + 1}`] = row[max];
-      definition[`par${index + 1}`] = row[param];
-    });
-    add(result, native.propertyStats(definition, "", roll, undefined, classId));
-  };
-  const sets = new Map<string, { item: PlannerItem; def: SetDefinition }[]>();
-  for (const item of items) {
-    const def = (
-      item.quality === "set" && item.catalogId
-        ? native.gd.setItems[item.catalogId]
-        : undefined
-    ) as SetDefinition | undefined;
-    if (!def) continue;
-    const entries = sets.get(def.set) ?? [];
-    entries.push({ item, def });
-    sets.set(def.set, entries);
-  }
-  for (const [name, entries] of sets) {
-    const members = (
-      Object.values(native.gd.setItems) as unknown as SetDefinition[]
-    ).filter((item) => item.set === name);
-    const equipped = new Set(entries.map(({ def }) => def.id));
-    for (const { item, def } of entries) {
-      const companions = members
-        .filter((member) => member.id !== def.id)
-        .sort((a, b) => a.id - b.id);
-      for (let i = 1; i <= 5; i++) {
-        const active =
-          def.addfunc === 1
-            ? equipped.has(companions[i - 1]?.id)
-            : !!def.addfunc && equipped.size >= i + 1;
-        if (active)
-          compile(
-            def,
-            ["a", "b"].map((suffix) => [
-              `aprop${i}${suffix}`,
-              `amin${i}${suffix}`,
-              `amax${i}${suffix}`,
-              `apar${i}${suffix}`,
-            ]),
-            item.propertyRoll ?? 1
-          );
-      }
-    }
-    const set = native.gd.sets[name] as unknown as Definition;
-    for (let n = 2; n <= equipped.size; n++)
-      compile(
-        set,
-        ["a", "b"].map((suffix) => [
-          `pcode${n}${suffix}`,
-          `pmin${n}${suffix}`,
-          `pmax${n}${suffix}`,
-          `pparam${n}${suffix}`,
-        ])
-      );
-    if (equipped.size === members.length)
-      compile(
-        set,
-        Array.from({ length: 8 }, (_, i) => [
-          `fcode${i + 1}`,
-          `fmin${i + 1}`,
-          `fmax${i + 1}`,
-          `fparam${i + 1}`,
-        ])
-      );
-  }
-  return result;
-}
-
 export function advancedBuildStats(
   build: PlannerBuild,
   native: GameSaveExporter,
@@ -528,6 +448,7 @@ export function advancedBuildStats(
           Math.floor((amount * build.level) / 2 ** (def.opparam ?? 0));
     }
   };
+  const setBonuses = { ...summary.setBonuses };
   for (const [index, item] of summary.items.entries()) {
     let stats: Stats;
     try {
@@ -540,6 +461,14 @@ export function advancedBuildStats(
     const values = summary.itemBonuses.get(item)!;
     for (const [key, stat] of Object.entries(projections))
       stats[stat] = values[key as keyof typeof projections];
+    const weapon = !!native.gd.weapons[plannerItemIdentity(item).baseCode ?? ""];
+    if (weapon && item.quality === "set") {
+      const conditional = setBonusStats(native, summary.items, build.classId, item);
+      for (const stat of ["item_mindamage_percent", "item_maxdamage_percent"]) {
+        stats[stat] = (stats[stat] ?? 0) + (conditional[stat] ?? 0);
+        setBonuses[stat] = (setBonuses[stat] ?? 0) - (conditional[stat] ?? 0);
+      }
+    }
     levelStats(stats, true);
     if (stats.poisonlength && (stats.poisonmindam || stats.poisonmaxdam)) {
       const frames = stats.poisonlength;
@@ -551,7 +480,6 @@ export function advancedBuildStats(
     }
     if (stats.item_mindamage_percent === stats.item_maxdamage_percent)
       delete stats.item_mindamage_percent;
-    const weapon = !!native.gd.weapons[plannerItemIdentity(item).baseCode ?? ""];
     for (const [key, amount] of Object.entries(stats)) {
       const stat = key.split("#")[0];
       const local = localStats.has(stat) && (!stat.includes("damage_percent") || weapon);
@@ -568,11 +496,10 @@ export function advancedBuildStats(
     }
     add(totals, stats);
   }
-  const setBonuses = setStats(native, summary.items, build.classId);
   levelStats(setBonuses);
   add(totals, setBonuses);
   const ownClass = `item_addclassskills#${plannerClasses.findIndex((c) => c.id === build.classId)}`;
-  totals[ownClass] = summary.classSkills + (setBonuses[ownClass] ?? 0);
+  totals[ownClass] = summary.classSkills;
   const result = groups.map(([id, ru, en]) => ({
     id,
     label: lang === "ru" ? ru : en,

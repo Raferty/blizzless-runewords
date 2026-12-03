@@ -38,16 +38,20 @@
       "size": 123152
     },
     "sets": {
-      "sha256": "853d789f4b0e28ffab430b98460a95b4a94246ae03aefad8b3c20941880b73f4",
-      "size": 7312
+      "sha256": "67f842a228bda5d0f0bedc75ecb8f89133b41c26067adad5fbbf254f2c7ce232",
+      "size": 7323,
+      "verifiedManifestVersion": 1795999263528,
+      "verifiedDate": "2026-12-03"
     },
     "runes": {
       "sha256": "ee99dbc8248010efbea6ef7ddf7dc65435a5fb512db4ea490f9d4f751928c228",
       "size": 32679
     },
     "setItems": {
-      "sha256": "e0564da215b2d4c2240f4ddf2ee89bd43902e90b81632b05f72f56115457f2c4",
-      "size": 32018
+      "sha256": "ecdf7586b04043486a37045ab1391c5d713567b564e7e295d7c59f1367236ae9",
+      "size": 32016,
+      "verifiedManifestVersion": 1795999263528,
+      "verifiedDate": "2026-12-03"
     },
     "magicPrefix": {
       "sha256": "ba61fa1ce24fa8fbcc0964a3095cb0156bda5e72311fbbc2d9066fbb3f7d11ec",

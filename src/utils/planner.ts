@@ -1,3 +1,5 @@
+import { setBonusStats, projectedBonusStats } from "./planner-set-bonuses";
+import { combatItemStats } from "./planner-damage";
 import { MissingCraftSuffixError } from "./planner-game-save-error";
 import { socketRewardsFromFlags } from "./planner-quest-flags";
 import { itemRequirements } from "./planner-item-requirements";
@@ -416,6 +418,30 @@ function equippedItemBonuses(build: PlannerBuild, native?: GameSaveExporter) {
     return [{ item, requirements, bonuses, inserts, affixes }];
   });
   const equipped: typeof pending = [];
+  const setAttributes = (entries: typeof equipped) => {
+    const stats = native
+      ? setBonusStats(
+          native,
+          entries.map(({ item }) => item),
+          build.classId
+        )
+      : {};
+    return {
+      strength:
+        (stats.strength ?? 0) +
+        Math.floor(((stats.item_strength_perlevel ?? 0) * build.level) / 8),
+      dexterity:
+        (stats.dexterity ?? 0) +
+        Math.floor(((stats.item_dexterity_perlevel ?? 0) * build.level) / 8),
+    };
+  };
+  let setSupport = { strength: 0, dexterity: 0 };
+  const refreshSetSupport = () => {
+    const next = setAttributes(equipped);
+    current.strength += next.strength - setSupport.strength;
+    current.dexterity += next.dexterity - setSupport.dexterity;
+    setSupport = next;
+  };
   // Start with unaided attributes so that items cannot unlock one another in a cycle.
   while (pending.length) {
     const index = pending.findIndex(({ requirements }) =>
@@ -426,18 +452,30 @@ function equippedItemBonuses(build: PlannerBuild, native?: GameSaveExporter) {
     equipped.push(entry);
     current.strength += entry.bonuses.strength;
     current.dexterity += entry.bonuses.dexterity;
+    if (entry.item.quality === "set") refreshSetSupport();
   }
   // Attribute penalties can invalidate an earlier item and anything it supported.
   while (equipped.length) {
-    const index = equipped.findIndex(({ requirements, bonuses }) =>
-      requirements.attributes.some(
-        ({ key, required }) => current[key] - bonuses[key] < required
-      )
-    );
+    const index = equipped.findIndex(({ item, requirements, bonuses }) => {
+      const remaining =
+        item.quality === "set"
+          ? setAttributes(equipped.filter((entry) => entry.item !== item))
+          : setSupport;
+      return requirements.attributes.some(
+        ({ key, required }) =>
+          current[key] -
+            bonuses[key] -
+            (key === "strength" || key === "dexterity"
+              ? setSupport[key] - remaining[key]
+              : 0) <
+          required
+      );
+    });
     if (index < 0) break;
     const [removed] = equipped.splice(index, 1);
     current.strength -= removed.bonuses.strength;
     current.dexterity -= removed.bonuses.dexterity;
+    if (removed.item.quality === "set") refreshSetSupport();
   }
   return equipped;
 }
@@ -448,6 +486,20 @@ export function buildStats(build: PlannerBuild, native?: GameSaveExporter) {
   const equipped = equippedItemBonuses(build, native);
   const items = equipped.map(({ item }) => item);
   const character = plannerClasses.find((c) => c.id === build.classId)!;
+  const setBonuses = native ? setBonusStats(native, items, build.classId) : {};
+  const setLevelBonuses: Bonuses = {};
+  for (const [stat, key] of Object.entries({
+    item_strength_perlevel: "strength",
+    item_dexterity_perlevel: "dexterity",
+    item_vitality_perlevel: "vitality",
+    item_energy_perlevel: "energy",
+    item_hp_perlevel: "life",
+    item_mana_perlevel: "mana",
+    item_find_magic_perlevel: "magicFind",
+  } as const))
+    if (setBonuses[stat])
+      setLevelBonuses[key] = Math.floor((setBonuses[stat] * build.level) / 8);
+  const classIndex = plannerClasses.findIndex((c) => c.id === build.classId);
   const caps = native
     ? items.map((item) => native.itemResistanceCaps(item, build.classId))
     : [];
@@ -456,7 +508,9 @@ export function buildStats(build: PlannerBuild, native?: GameSaveExporter) {
   const bonuses = Object.fromEntries(
     bonusFields.map(({ key }) => [
       key,
-      equipped.reduce((sum, entry) => sum + entry.bonuses[key], 0),
+      equipped.reduce((sum, entry) => sum + entry.bonuses[key], 0) +
+        (setBonuses[projectedBonusStats[key]] ?? 0) +
+        (setLevelBonuses[key] ?? 0),
     ])
   ) as Required<Bonuses>;
   const classSkills = items.reduce(
@@ -469,7 +523,7 @@ export function buildStats(build: PlannerBuild, native?: GameSaveExporter) {
         : (item.classBonuses?.[build.classId] ?? 0)) +
       (insertBonuses[index].classBonuses[build.classId] ?? 0) +
       mods[index].classBonuses[build.classId],
-    0
+    setBonuses[`item_addclassskills#${classIndex}`] ?? 0
   );
   const stats = Object.fromEntries(
     attributes.map(({ key }) => [
@@ -480,42 +534,75 @@ export function buildStats(build: PlannerBuild, native?: GameSaveExporter) {
   const questLife = Object.values(build.quests).filter((q) => q.goldenBird).length * 20;
   const questResist = Object.values(build.quests).filter((q) => q.anya).length * 10;
   const penalty = difficulties.find((d) => d.value === build.difficulty)!.penalty;
+  const nativeSkillBonuses: Record<string, number> = {};
+  const nativeSkillStats = { ...setBonuses };
+  if (native) {
+    for (const item of items)
+      for (const [key, value] of Object.entries(
+        combatItemStats(native, item, build.classId)
+      ))
+        nativeSkillStats[key] = (nativeSkillStats[key] ?? 0) + value;
+    const elements: Record<string, number> = {
+      fire: 1,
+      ltng: 2,
+      mag: 3,
+      cold: 4,
+      pois: 5,
+    };
+    for (const skill of plannerSkills.filter(
+      (skill) => skill.classId === build.classId
+    )) {
+      const element = elements[String(native.gd.skills[String(skill.id)]?.etype)];
+      nativeSkillBonuses[skill.id] =
+        (nativeSkillStats[`item_singleskill#${skill.id}`] ?? 0) +
+        Math.min(3, nativeSkillStats[`item_nonclassskill#${skill.id}`] ?? 0) +
+        (element ? (nativeSkillStats[`item_elemskill#${element}`] ?? 0) : 0);
+    }
+  }
   return {
     items,
+    setBonuses,
     itemBonuses: new Map(equipped.map(({ item, bonuses }) => [item, bonuses])),
     attributes: stats,
     bonuses,
     classSkills,
-    treeBonuses: [0, 1, 2].map(
-      (tree) =>
-        mods.reduce((sum, mod) => sum + mod.treeBonuses[build.classId][tree], 0) +
-        items.reduce(
-          (sum, item) =>
-            sum +
-            (baseSkillStats(item)[
-              `item_addskill_tab#${plannerClasses.findIndex((c) => c.id === build.classId) * 3 + tree}`
-            ] || 0),
-          0
+    treeBonuses: native
+      ? [0, 1, 2].map(
+          (tree) => nativeSkillStats[`item_addskill_tab#${classIndex * 3 + tree}`] ?? 0
         )
-    ),
+      : [0, 1, 2].map(
+          (tree) =>
+            (setBonuses[`item_addskill_tab#${classIndex * 3 + tree}`] ?? 0) +
+            mods.reduce((sum, mod) => sum + mod.treeBonuses[build.classId][tree], 0) +
+            items.reduce(
+              (sum, item) =>
+                sum +
+                (baseSkillStats(item)[
+                  `item_addskill_tab#${plannerClasses.findIndex((c) => c.id === build.classId) * 3 + tree}`
+                ] || 0),
+              0
+            )
+        ),
     skillBonus: bonuses.allSkills + classSkills,
-    socketSkillBonuses: insertBonuses.reduce<Record<string, number>>(
-      (result, insert) => {
-        for (const [id, value] of Object.entries(insert.skillBonuses ?? {}))
-          result[id] = (result[id] ?? 0) + value;
-        return result;
-      },
-      Object.fromEntries(
-        items
-          .flatMap((item) => Object.entries(item.baseSkills || {}))
-          .reduce<[string, number][]>((result, [id, value]) => {
-            const old = result.find((row) => row[0] === id);
-            if (old) old[1] += value;
-            else result.push([id, value]);
+    socketSkillBonuses: native
+      ? nativeSkillBonuses
+      : insertBonuses.reduce<Record<string, number>>(
+          (result, insert) => {
+            for (const [id, value] of Object.entries(insert.skillBonuses ?? {}))
+              result[id] = (result[id] ?? 0) + value;
             return result;
-          }, [])
-      )
-    ),
+          },
+          Object.fromEntries(
+            items
+              .flatMap((item) => Object.entries(item.baseSkills || {}))
+              .reduce<[string, number][]>((result, [id, value]) => {
+                const old = result.find((row) => row[0] === id);
+                if (old) old[1] += value;
+                else result.push([id, value]);
+                return result;
+              }, [])
+          )
+        ),
     life: Math.floor(
       character.life +
         (build.level - 1) * character.lifePerLevel +
@@ -541,7 +628,10 @@ export function buildStats(build: PlannerBuild, native?: GameSaveExporter) {
           : 0;
       const cap = Math.min(
         95,
-        75 + passive + caps.reduce((sum, item) => sum + (item[maximum] ?? 0), 0)
+        75 +
+          passive +
+          (setBonuses[maximum] ?? 0) +
+          caps.reduce((sum, item) => sum + (item[maximum] ?? 0), 0)
       );
       const uncapped = bonuses[key] + questResist + penalty;
       return { key, cap, uncapped, value: Math.max(-100, Math.min(cap, uncapped)) };

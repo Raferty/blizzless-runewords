@@ -8,11 +8,11 @@ import { read } from "@d2runewizard/d2s";
 import { constants as defaults } from "@d2runewizard/d2s/lib/data/versions/105_constant_data.js";
 
 const data = JSON.parse(await readFile("public/data/planner-save/data.json"));
-// Launcher tables captured November 18 (sets) and November 20 (uniques).
+// Launcher tables captured December 3 (sets) and November 20 (uniques).
 const hashes = {
   runes: "1dd06c6a49404da9ba0eb660732f4e171d4ecff6c8d8f2ac168d4909c0a037e7",
   uniqueItems: "c2509c81fd0655ba0e015adfea9934db28aa85b272d7391b4db3f530372733eb",
-  setItems: "cb0f07f436d1b9a28b55c560e7f98d6768603150d7ab93d00d06c668e2572008",
+  setItems: "ecdf7586b04043486a37045ab1391c5d713567b564e7e295d7c59f1367236ae9",
 };
 async function table(name) {
   const bytes = gunzipSync(

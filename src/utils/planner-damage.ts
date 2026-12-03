@@ -4,6 +4,7 @@ import { plannerSkills } from "@/shared/planner";
 import type { ClassId, PlannerBuild, PlannerItem, PlannerSkill } from "@/types/planner";
 import type { GameSaveExporter } from "./planner-game-save";
 import { buildStats } from "./planner";
+import { setBonusStats } from "./planner-set-bonuses";
 import { affixStats } from "./planner-affixes";
 import { plannerItemIdentity } from "./planner-item-art";
 import { socketCategory } from "./planner-sockets";
@@ -225,6 +226,16 @@ export function skillCalculationContext(
       warnings.push(item.name);
     }
   }
+  merge(stats, summary.setBonuses);
+  for (const [item, raw] of itemStats)
+    if (
+      item.quality === "set" &&
+      native.gd.weapons[plannerItemIdentity(item).baseCode ?? ""]
+    ) {
+      const conditional = setBonusStats(native, items, build.classId, item);
+      for (const stat of ["item_mindamage_percent", "item_maxdamage_percent"])
+        raw[stat] = (raw[stat] ?? 0) + (conditional[stat] ?? 0);
+    }
   Object.assign(stats, summary.attributes, { level: build.level });
   const classIndex = classIds.indexOf(build.classId);
   const rank = (id: number) => {
