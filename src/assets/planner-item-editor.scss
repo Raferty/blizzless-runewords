@@ -291,7 +291,12 @@
   font-weight: 500;
 }
 .planner-item-identity h2 small {
-  font-size: inherit;
+  display: block;
+  margin-top: 4px;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.4;
+  color: #aaa;
 }
 .planner-item-tools {
   display: flex;

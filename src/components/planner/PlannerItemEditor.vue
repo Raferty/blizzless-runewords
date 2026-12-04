@@ -93,7 +93,7 @@
             <div class="planner-item-identity">
               <h2 :data-quality="item.quality">
                 {{ item.name || t("Новый предмет", "New item") }}
-                <small v-if="baseSubtitle">{{ baseSubtitle }}</small>
+                <small v-if="baseSubtitle">({{ baseSubtitle }})</small>
               </h2>
               <div class="planner-item-tools">
                 <button type="button" @click="tab = 'select'">

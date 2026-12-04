@@ -13,9 +13,7 @@
       <h3 :data-quality="item.quality">
         {{ shard?.name || word?.name[lang] || item.name }}
       </h3>
-      <p v-if="!shard && baseName" class="planner-item-tooltip-base">
-        {{ baseName }}
-      </p>
+      <p v-if="!shard && baseName" class="planner-item-tooltip-base">({{ baseName }})</p>
       <p v-if="word" class="planner-item-tooltip-rune-order">
         ‘{{ runes.map((rune) => rune?.name[lang]).join(" · ") }}’
       </p>

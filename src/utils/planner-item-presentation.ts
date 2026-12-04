@@ -18,7 +18,7 @@ export function itemBaseSubtitle(itemName: string, baseName: string) {
       .replace(/[^\p{L}\p{N}]+/gu, " ")
       .trim();
   const base = normalize(baseName);
-  return base && !` ${normalize(itemName)} `.includes(` ${base} `) ? baseName : "";
+  return base && normalize(itemName) !== base ? baseName : "";
 }
 
 const shardNames: Record<(typeof worldstoneShardCodes)[number], Record<Lang, string>> = {
