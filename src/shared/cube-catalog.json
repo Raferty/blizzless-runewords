@@ -210,8 +210,8 @@
           "key": "weapon",
           "count": 1,
           "notes": {
-            "ru": "+35–45 к минимальному урону, +20% скорости атаки, +50% усиленного урона. Приоритетные аффиксы: Vicious и of Readiness.",
-            "en": "+35–45 Minimum Damage, +20% Increased Attack Speed, +50% Enhanced Damage. Preferred affixes: Vicious and of Readiness."
+            "ru": "+35–45 к минимальному урону, +20% скорости атаки, +50–60% усиленного урона. Приоритетные аффиксы: Vicious и of Readiness.",
+            "en": "+35–45 Minimum Damage, +20% Increased Attack Speed, +50–60% Enhanced Damage. Preferred affixes: Vicious and of Readiness."
           }
         }
       ]
@@ -3841,8 +3841,8 @@
           "key": "weapon",
           "count": 1,
           "notes": {
-            "ru": "+135% усиленного урона; приоритетный префикс Vicious",
-            "en": "+135% Enhanced Damage; preferred prefix: Vicious"
+            "ru": "+110% усиленного урона; приоритетный префикс Vicious",
+            "en": "+110% Enhanced Damage; preferred prefix: Vicious"
           }
         }
       ]
@@ -5939,10 +5939,10 @@
   ],
   "missingImages": [],
   "nativeRecipeSource": {
-    "url": "https://blizzless.info/api/launcher-mods/blobs/9c433e140eb6f93aab839502bc0da847542686cb492c2ca7bb49a79e145e1fc6",
-    "sha256": "9c433e140eb6f93aab839502bc0da847542686cb492c2ca7bb49a79e145e1fc6",
-    "manifestVersion": 1795131992295,
-    "checkedAt": "2026-11-20",
+    "url": "https://blizzless.info/api/launcher-mods/blobs/ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
+    "sha256": "ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
+    "manifestVersion": 1795999263528,
+    "checkedAt": "2026-12-04",
     "rows": {
       "upgrade_unique_normal_armor": [170],
       "upgrade_unique_exceptional_armor": [172],

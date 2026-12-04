@@ -38,8 +38,8 @@ const locationAfter =
             return;
         }
 ` + locationBefore;
-// Preserve the base modifier IDs even when a runeword masks the base quality.
-const baseModifiers = [
+// Preserve base modifier IDs and correct the packed proc parameter decoding.
+const itemParserPatches = [
   [
     "mods.push(`am${mkid(reader.bits(11))}`);",
     "item.autoAffixId = reader.bits(11); mods.push(`am${mkid(item.autoAffixId)}`);",
@@ -52,9 +52,13 @@ const baseModifiers = [
     "if (runeword)\n                parseStats();",
     "if (runeword) { item.baseStats = { ...stats }; parseStats(); }",
   ],
+  [
+    "            param2 = value;\n            value = param & 63;\n            param = param >> 6;",
+    "            // Planner: the parameter packs skill level and ID; value is proc chance.\n            param2 = param & 63;\n            param = param >> 6;",
+  ],
 ];
 const source = await readFile(file, "utf8");
-const unpatched = baseModifiers
+const unpatched = itemParserPatches
   .reduce((text, [before, after]) => text.replace(after, before), source)
   .replace(locationAfter, locationBefore)
   .replace(after, before)
@@ -64,7 +68,7 @@ const unpatched = baseModifiers
   .replace(legacyRegisterAfter, registerBefore);
 if (createHash("sha256").update(unpatched).digest("hex") !== original)
   throw Error("d2r-saver item parser changed; review the planner reader patches");
-const patched = baseModifiers
+const patched = itemParserPatches
   .reduce((text, [before, after]) => text.replace(before, after), unpatched)
   .replace(locationBefore, locationAfter)
   .replace(before, after)
@@ -75,12 +79,52 @@ if (source !== patched) {
   console.log("Patched d2r-saver 0.2.0 item reader");
 }
 
+// Mod/unique roll matching must use the same skill/level -> chance convention.
+const propertyFile = new URL(
+  "../node_modules/d2r-saver/dist/items/item.js",
+  import.meta.url
+);
+const propertyPatches = [
+  [
+    "addStat(stat, `${param}#${min}#x`, calcMax);",
+    "addStat(stat, `${param}#${calcMax}`, min);",
+  ],
+  [
+    "                    addStat(stat, `${param}#${min}`, max);\n                }\n                break;\n            case 12:",
+    "                    addStat(stat, `${param}#${max}`, min);\n                }\n                break;\n            case 12:",
+  ],
+];
+const propertySource = await readFile(propertyFile, "utf8");
+const unpatchedProperty = propertyPatches.reduce(
+  (text, [before, after]) => text.replace(after, before),
+  propertySource
+);
+if (
+  createHash("sha256").update(unpatchedProperty).digest("hex") !==
+  "df6ca914c9ace629cbd56e135a99a2cfb5480d6b5e0924a1955e05d13b30c8e1"
+)
+  throw Error("d2r-saver properties changed; review proc matching");
+const patchedProperty = propertyPatches.reduce(
+  (text, [before, after]) => text.replace(before, after),
+  unpatchedProperty
+);
+if (patchedProperty !== propertySource) await writeFile(propertyFile, patchedProperty);
+
 // Each corpse has its own 12-byte descriptor immediately before its item list.
-const readerFile = new URL("../node_modules/d2r-saver/dist/formats/d2s-reader.js", import.meta.url);
+const readerFile = new URL(
+  "../node_modules/d2r-saver/dist/formats/d2s-reader.js",
+  import.meta.url
+);
 const readerSource = await readFile(readerFile, "utf8");
-const oldLoop = "        reader.skip(corpses * 12);\n        for (let i = 0; i < corpses; ++i) {";
-const newLoop = "        for (let i = 0; i < corpses; ++i) {\n            reader.skip(12);";
+const oldLoop =
+  "        reader.skip(corpses * 12);\n        for (let i = 0; i < corpses; ++i) {";
+const newLoop =
+  "        for (let i = 0; i < corpses; ++i) {\n            reader.skip(12);";
 const originalReader = readerSource.replace(newLoop, oldLoop);
-if (createHash("sha256").update(originalReader).digest("hex") !== "817a52c8d5e4687ca3551e77d4655949b6b017ecc8eba9d82a5e0d6f1ffada6c")
+if (
+  createHash("sha256").update(originalReader).digest("hex") !==
+  "817a52c8d5e4687ca3551e77d4655949b6b017ecc8eba9d82a5e0d6f1ffada6c"
+)
   throw Error("d2r-saver character reader changed; review corpse decoding");
-if (readerSource.includes(oldLoop)) await writeFile(readerFile, readerSource.replace(oldLoop, newLoop));
+if (readerSource.includes(oldLoop))
+  await writeFile(readerFile, readerSource.replace(oldLoop, newLoop));

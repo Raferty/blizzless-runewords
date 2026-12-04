@@ -1,5 +1,5 @@
 {
-  "gameDataSha256": "e295dcd02e05e4216bd62f11adc8523d582141237818e23650e66f4cb2072ddd",
+  "gameDataSha256": "4f189311ebc2c1adff843ab122df643df4b7f975ce97b86ecb855772f11a2ab1",
   "affixes": [
     {
       "id": "mp118",
@@ -9432,7 +9432,7 @@
       "requiredLevel": 15,
       "maxLevel": 0,
       "types": ["phlm", "weap", "amul"],
-      "exclude": ["miss", "rod", "knif"],
+      "exclude": ["miss", "rod"],
       "classSpecific": "bar",
       "mods": [
         {
@@ -9460,7 +9460,7 @@
       "requiredLevel": 30,
       "maxLevel": 0,
       "types": ["phlm", "weap", "amul"],
-      "exclude": ["miss", "rod", "knif"],
+      "exclude": ["miss", "rod"],
       "classSpecific": "bar",
       "mods": [
         {
@@ -9488,7 +9488,7 @@
       "requiredLevel": 45,
       "maxLevel": 0,
       "types": ["phlm", "weap", "amul"],
-      "exclude": ["miss", "rod", "knif"],
+      "exclude": ["miss", "rod"],
       "classSpecific": "bar",
       "mods": [
         {
@@ -14663,7 +14663,7 @@
     {
       "id": "mp721",
       "kind": "prefix",
-      "name": "TaintedAffix",
+      "name": "Tainted",
       "group": 125,
       "rare": true,
       "level": 40,

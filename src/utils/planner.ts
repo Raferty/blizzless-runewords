@@ -793,9 +793,6 @@ export function parsePlannerItem(value: unknown): PlannerItem {
     for (const [key, value] of Object.entries(record(item.propertyValues))) {
       if (!/^(?:[1-9]|1[0-2])$/.test(key)) throw new Error("property index");
       const roll = integer(value, -100000, 100000);
-      // Older shared builds could store 50–60 on the now-fixed +50% damage line.
-      if (result.craftId === "weapon" && key === "3" && roll >= 50 && roll <= 60)
-        continue;
       result.propertyValues[key] = roll;
     }
   }

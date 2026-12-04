@@ -44,6 +44,7 @@ import type {
 } from "@/types/planner";
 
 import {
+  affixById,
   affixStats,
   magicItemName,
   parseAffixes,
@@ -819,7 +820,27 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
               item.propertyChoices
             )
           : {};
-        for (const [key, value] of Object.entries(affixStats(item)))
+        const randomSkillStats = affixStats(item);
+        if (
+          !item.affixes?.length &&
+          (itemQuality === "rare" || itemQuality === "crafted")
+        )
+          for (const id of [
+            ...(native.prefixCodes ?? []),
+            ...(native.suffixCodes ?? []),
+          ]) {
+            const affix = affixById.get(plannerAffixId(id)!);
+            for (const mod of affix?.mods ?? [])
+              for (const [key, value] of Object.entries(mod.low))
+                if (
+                  /^item_(?:singleskill|addskill_tab)#/.test(key) &&
+                  value === mod.high[key]
+                )
+                  randomSkillStats[key] = (randomSkillStats[key] ?? 0) + value;
+          }
+        // Rare/crafted affixes are restored below. Their encoded fixed skill
+        // bonuses must not be mistaken for an Amazon base's native skill tab.
+        for (const [key, value] of Object.entries(randomSkillStats))
           fixed[key] = (fixed[key] || 0) + value;
         const staff: Record<string, number> = {};
         for (const skill of baseSkillOptions(item)) {
@@ -838,21 +859,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         }
       }
       const extra = Object.fromEntries(
-        Object.entries(native.stats).flatMap(([stat, value]) => {
-          if (isProjectedStat(stat)) return [];
-          // The native reader exposes event procs as skill/chance -> level;
-          // the property compiler and binary writer use skill/level -> chance.
-          const proc =
-            /^(item_skillon(?:attack|kill|death|hit|levelup|gethit))#(\d+)#(\d+)$/.exec(
-              stat
-            );
-          return [
-            [
-              proc ? `${proc[1]}#${proc[2]}#${value}` : stat,
-              proc ? Number(proc[3]) : value,
-            ],
-          ];
-        })
+        Object.entries(native.stats).filter(([stat]) => !isProjectedStat(stat))
       );
       for (const [key, value] of Object.entries(baseSkillStats(item)))
         extra[key] = (extra[key] || 0) - value;

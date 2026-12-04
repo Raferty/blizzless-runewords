@@ -3,7 +3,7 @@ import { createHash } from "node:crypto";
 import { augmentCubeUpgrades } from "./cube-upgrade-recipes.mjs";
 
 export const nativeCubeSha256 =
-  "9c433e140eb6f93aab839502bc0da847542686cb492c2ca7bb49a79e145e1fc6";
+  "ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8";
 export const nativeCubeUrl =
   "https://blizzless.info/api/launcher-mods/blobs/" + nativeCubeSha256;
 const localized = (ru, en) => ({ ru, en });
@@ -486,8 +486,8 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
       part(
         "weapon",
         1,
-        "+135% усиленного урона; приоритетный префикс Vicious",
-        "+135% Enhanced Damage; preferred prefix: Vicious"
+        "+110% усиленного урона; приоритетный префикс Vicious",
+        "+110% Enhanced Damage; preferred prefix: Vicious"
       ),
     ],
     "Вместо джевела подходит распылённый джевел.",
@@ -506,7 +506,7 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
         "usetype,crf,pre=188,eth",
         "usetype,crf,pre=188",
       ],
-      { "mod 1": "dmg%", "mod 1 min": "135", "mod 1 max": "135" }
+      { "mod 1": "dmg%", "mod 1 min": "110", "mod 1 max": "110" }
     ),
     true
   );
@@ -530,8 +530,8 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
     part("Jewel"),
   ];
   missile.result[0].notes = localized(
-    "+35–45 к минимальному урону, +20% скорости атаки, +50% усиленного урона. Приоритетные аффиксы: Vicious и of Readiness.",
-    "+35–45 Minimum Damage, +20% Increased Attack Speed, +50% Enhanced Damage. Preferred affixes: Vicious and of Readiness."
+    "+35–45 к минимальному урону, +20% скорости атаки, +50–60% усиленного урона. Приоритетные аффиксы: Vicious и of Readiness.",
+    "+35–45 Minimum Damage, +20% Increased Attack Speed, +50–60% Enhanced Damage. Preferred affixes: Vicious and of Readiness."
   );
   const andy = catalog.recipes.find((entry) => entry.key === "andy");
   provenance.andy = check([2755], ["usk,mag", "cr3,qty=4"], "Andariel's Visage", {
@@ -590,8 +590,8 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
   catalog.nativeRecipeSource = {
     url: nativeCubeUrl,
     sha256: nativeCubeSha256,
-    manifestVersion: 1795131992295,
-    checkedAt: "2026-11-20",
+    manifestVersion: 1795999263528,
+    checkedAt: "2026-12-04",
     rows: provenance,
   };
   return catalog;

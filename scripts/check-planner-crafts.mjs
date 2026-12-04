@@ -116,11 +116,14 @@ try {
     }
   }
   const missile = createCraftedItem(native, "weapon", "amf", 90, "amazon");
-  const oldMissile = parsePlannerItem({ ...missile, propertyValues: { 1: 40, 3: 60 } });
-  assert.deepEqual(oldMissile.propertyValues, { 1: 40 });
+  const oldMissile = parsePlannerItem({
+    ...missile,
+    propertyValues: { 1: 40, 3: 60 },
+  });
+  assert.deepEqual(oldMissile.propertyValues, { 1: 40, 3: 60 });
   assert(
     itemPropertyLines(native, oldMissile, 90, "amazon").some((line) =>
-      line.includes("50% Enhanced Damage")
+      line.includes("60% Enhanced Damage")
     )
   );
   for (const patch of [

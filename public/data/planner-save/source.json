@@ -54,8 +54,10 @@
       "verifiedDate": "2026-12-03"
     },
     "magicPrefix": {
-      "sha256": "ba61fa1ce24fa8fbcc0964a3095cb0156bda5e72311fbbc2d9066fbb3f7d11ec",
-      "size": 61252
+      "sha256": "5221314d70be9d40f7f44f6acc1dbc31da051a31669aa88a2926fc5addeaf3e3",
+      "size": 61244,
+      "verifiedManifestVersion": 1795999263528,
+      "verifiedDate": "2026-12-04"
     },
     "magicSuffix": {
       "sha256": "b05f548ecd3deb1ce407f9cb753828021783cb74c6d28555dbf1b8bc0c8daf82",
@@ -143,6 +145,15 @@
         "monstats": "cbd17fe08e35f5fe5ad6261748ed791b4753780a18e7b1638f6ba8a3a0a21c1f",
         "runes": "1dd06c6a49404da9ba0eb660732f4e171d4ecff6c8d8f2ac168d4909c0a037e7"
       }
+    },
+    "affixNames": {
+      "checkedAt": "2026-12-04",
+      "manifestVersion": 1795999263528,
+      "source": "https://blizzless.info/api/launcher-mods/blobs/cbb5d38b344e89b9daa2b0e926d1ecb255419f91e0d90a15e3ee5a59c48388c2",
+      "sha256": "cbb5d38b344e89b9daa2b0e926d1ecb255419f91e0d90a15e3ee5a59c48388c2",
+      "keys": [
+        "TaintedAffix"
+      ]
     }
   }
 }

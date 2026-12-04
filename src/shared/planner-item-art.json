@@ -186,7 +186,7 @@
       "images/planner/items/misc/charm/charm_large3.webp"
     ]
   },
-  "gameDataSha256": "e295dcd02e05e4216bd62f11adc8523d582141237818e23650e66f4cb2072ddd",
+  "gameDataSha256": "4f189311ebc2c1adff843ab122df643df4b7f975ce97b86ecb855772f11a2ab1",
   "bases": {
     "hax": "images/planner/items/weapon/axe/hand_axe.webp",
     "axe": "images/planner/items/weapon/axe/axe.webp",

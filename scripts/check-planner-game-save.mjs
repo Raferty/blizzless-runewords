@@ -69,7 +69,11 @@ try {
     assert.equal(read.header.status.expansion, true);
     assert.equal(
       bytes[248],
-      (options.gameMode ?? build.gameSave?.mode ?? native.defaultGameSaveMode(build.classId)) === "rotw" ? 3 : 2
+      (options.gameMode ??
+        build.gameSave?.mode ??
+        native.defaultGameSaveMode(build.classId)) === "rotw"
+        ? 3
+        : 2
     );
     assert.equal(read.attributes.gold, build.gold);
     assert.equal(
@@ -187,8 +191,14 @@ try {
     );
     const { RUNEWORDS } = await server.ssrLoadModule("/src/shared/runewords.ts");
     const pureBlack = {
-      name: "Flail", baseCode: "fla", baseKind: "weapon", quality: "normal",
-      requiredLevel: 1, sockets: 3, bonuses: {}, notes: "",
+      name: "Flail",
+      baseCode: "fla",
+      baseKind: "weapon",
+      quality: "normal",
+      requiredLevel: 1,
+      sockets: 3,
+      bonuses: {},
+      notes: "",
       socketedItems: ["r10", "r16", "04r"],
     };
     assert(assembleSocketedRuneword(codec, pureBlack, build, RUNEWORDS));
@@ -335,6 +345,85 @@ try {
         allowed.includes(codec.gd.items[item.type].type) || allowed.includes("misc")
       );
     }
+  }
+  {
+    const { createCraftedItem } = await server.ssrLoadModule(
+      "/src/utils/planner-crafts.ts"
+    );
+    const item = createCraftedItem(codec, "weapon", "9ts", 99, "sorceress");
+    item.affixes = [
+      { id: "mp392", values: [21] },
+      { id: "mp410", values: [11] },
+      { id: "mp417", values: [5] },
+      { id: "ms418", values: [0] },
+    ];
+    Object.assign(item, codec.itemBonuses(item, "sorceress"));
+    const build = planner.createBuild("sorceress");
+    build.level = 99;
+    build.stash = [item];
+    const options = {
+      ...opts,
+      gameMode: "expansion",
+      choices: { "stash.0": "9ts" },
+    };
+    const { bytes, read, raw } = await verify(build, options);
+    const id = data.itemStatCost.item_skillonattack.id;
+    const proc = (item) => item.magic_attributes.find((stat) => stat.id === id);
+    assert.deepEqual(proc(read.items[0]).values, [3, 36, 5]);
+    assert.equal(raw.items[raw.profile.stash[0]].stats["item_skillonattack#36#3"], 5);
+    const restored = codec.importCharacter(bytes);
+    assert.deepEqual(restored.stash[0].affixes, item.affixes);
+    restored.stash[0].affixes.find((row) => row.id === "mp392").values[0] = 22;
+    const edited = await verify(restored, options);
+    assert.deepEqual(proc(edited.read.items[0]).values, [3, 36, 5]);
+    assert.equal(edited.raw.items[edited.raw.profile.stash[0]].stats.lightresist, 22);
+    // Two levels of the same skill and chance must stay separate during decoding.
+    const repeated = structuredClone(read);
+    repeated.items[0].magic_attributes.push({ id, values: [8, 36, 5] });
+    const combined = codec.readCharacter(
+      await writeIndependent(repeated, constants, { extendedStash: true })
+    );
+    const combinedStats = combined.items[combined.profile.stash[0]].stats;
+    assert.equal(combinedStats["item_skillonattack#36#3"], 5);
+    assert.equal(combinedStats["item_skillonattack#36#8"], 5);
+  }
+  {
+    const { createCraftedItem } = await server.ssrLoadModule(
+      "/src/utils/planner-crafts.ts"
+    );
+    const { affixById, newAffix, canAddAffix } = await server.ssrLoadModule(
+      "/src/utils/planner-affixes.ts"
+    );
+    for (const [base, recipe, prefix, tab] of [
+      ["am1", "battle_hardened_weapon", "mp432", 0],
+      ["am3", "Solar Weapon", "mp438", 2],
+      ["am5", "weapon", "mp438", 2],
+    ])
+      for (const intrinsic of [0, 1, 3]) {
+        const item = createCraftedItem(codec, recipe, base, 99, "amazon");
+        item.affixes = [newAffix(affixById.get(prefix))];
+        for (const kind of ["prefix", "prefix", "suffix"]) {
+          const next = [...affixById.values()].find(
+            (affix) => affix.kind === kind && canAddAffix(affix, item)
+          );
+          assert(next);
+          item.affixes.push(newAffix(next));
+        }
+        if (intrinsic) item.baseSkillTab = { tab, value: intrinsic };
+        Object.assign(item, codec.itemBonuses(item, "amazon"));
+        const build = planner.createBuild("amazon");
+        build.level = 99;
+        build.stash = [item];
+        const options = { ...opts, choices: { "stash.0": base } };
+        const { bytes, raw } = await verify(build, options);
+        const restored = codec.importCharacter(bytes).stash[0];
+        assert.deepEqual(restored.affixes, item.affixes);
+        assert.deepEqual(restored.baseSkillTab, item.baseSkillTab);
+        assert.equal(
+          raw.items[raw.profile.stash[0]].stats[`item_addskill_tab#${tab}`],
+          1 + intrinsic
+        );
+      }
   }
   {
     const build = planner.createBuild("paladin");

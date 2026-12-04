@@ -1,8 +1,8 @@
 {
   "source": {
-    "url": "https://blizzless.info/api/launcher-mods/blobs/9c433e140eb6f93aab839502bc0da847542686cb492c2ca7bb49a79e145e1fc6",
-    "sha256": "9c433e140eb6f93aab839502bc0da847542686cb492c2ca7bb49a79e145e1fc6",
-    "gameDataSha256": "e295dcd02e05e4216bd62f11adc8523d582141237818e23650e66f4cb2072ddd"
+    "url": "https://blizzless.info/api/launcher-mods/blobs/ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
+    "sha256": "ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
+    "gameDataSha256": "4f189311ebc2c1adff843ab122df643df4b7f975ce97b86ecb855772f11a2ab1"
   },
   "templates": [
     {
@@ -26,7 +26,7 @@
             "prop3": "dmg%",
             "par3": "",
             "min3": 50,
-            "max3": 50
+            "max3": 60
           },
           "preferredAffixes": ["mp187", "ms165"],
           "levels": {
@@ -86,7 +86,7 @@
             "prop3": "dmg%",
             "par3": "",
             "min3": 50,
-            "max3": 50
+            "max3": 60
           },
           "preferredAffixes": ["mp187", "ms165"],
           "levels": {
@@ -4034,8 +4034,8 @@
           "definition": {
             "prop1": "dmg%",
             "par1": "",
-            "min1": 135,
-            "max1": 135
+            "min1": 110,
+            "max1": 110
           },
           "preferredAffixes": ["mp187"],
           "levels": {
@@ -4300,8 +4300,8 @@
           "definition": {
             "prop1": "dmg%",
             "par1": "",
-            "min1": 135,
-            "max1": 135
+            "min1": 110,
+            "max1": 110
           },
           "preferredAffixes": ["mp187"],
           "levels": {
