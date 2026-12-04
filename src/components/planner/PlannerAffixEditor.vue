@@ -12,7 +12,7 @@
         >{{ t("Префиксы", "Prefixes") }} {{ counts.prefix }}/{{ limit }} ·
         {{ t("Суффиксы", "Suffixes") }} {{ counts.suffix }}/{{ limit }}</span
       >
-      <span v-if="item.quality === 'crafted'" class="planner-muted"
+      <span v-if="affixCountLimit(item) === 4" class="planner-muted"
         >{{ t("Всего", "Total") }} {{ item.affixes?.length ?? 0 }}/4</span
       >
     </header>
@@ -70,7 +70,7 @@
       :aria-controls="uid + '-picker'"
       :disabled="
         (counts.prefix >= limit && counts.suffix >= limit) ||
-        (item.quality === 'crafted' && (item.affixes?.length ?? 0) >= 4)
+        (item.affixes?.length ?? 0) >= affixCountLimit(item)
       "
       @click="toggle"
     >
@@ -128,6 +128,7 @@ import {
   itemAffixes,
   affixById,
   canAddAffix,
+  affixCountLimit,
   newAffix,
   affixDefinition,
   type ItemAffix,

@@ -25,7 +25,16 @@ import type {
   PlannerItem,
   PlannerSkill,
 } from "@/types/planner";
-import { affixBonuses, parseAffixes, affixSockets } from "./planner-affixes";
+import {
+  affixBonuses,
+  affixById,
+  newAffix,
+  parseAffixes,
+  affixSockets,
+  affixSocketLimit,
+  editableQuality,
+  isKnownItemBase,
+} from "./planner-affixes";
 import type { GameSaveExporter } from "./planner-game-save";
 import { waypoints } from "@/shared/planner-waypoints";
 import {
@@ -39,6 +48,7 @@ import {
   propertyClasses,
   isClassCharm,
   itemSkillClass,
+  nativeStatsSignature,
 } from "./planner-properties";
 import {
   parseBaseSkills,
@@ -687,7 +697,11 @@ export function parsePlannerItem(value: unknown): PlannerItem {
     !["weapon", "armor", "shield"].includes(String(item.baseKind))
   )
     throw new Error("base kind");
-  if (item.baseCode !== undefined && !/^[a-z0-9]{3}$/.test(String(item.baseCode)))
+  if (
+    item.baseCode !== undefined &&
+    (!/^[a-z0-9]{3}$/.test(String(item.baseCode)) ||
+      !isKnownItemBase(String(item.baseCode)))
+  )
     throw new Error("base code");
   if (item.catalogId !== undefined && !/^(?:unique|set)\d+$/.test(String(item.catalogId)))
     throw new Error("catalog id");
@@ -852,6 +866,27 @@ export function parsePlannerItem(value: unknown): PlannerItem {
       signature: string(imported.signature, 10000),
       values: stats,
     };
+  }
+  if (result.baseCode && editableQuality(result.quality)) {
+    let limit = affixSocketLimit(result);
+    const imported = result.importedStats;
+    if (
+      imported?.affixIds?.length &&
+      imported.signature === nativeStatsSignature(result)
+    ) {
+      // Older imports may need socket-roll recovery by the native exporter.
+      // Only a legal encoded affix pool can defer its current roll's limit.
+      try {
+        const affixes = parseAffixes(
+          imported.affixIds.map((id) => newAffix(affixById.get(id)!)),
+          result
+        );
+        limit = Math.max(limit, affixSocketLimit({ ...result, affixes }));
+      } catch {
+        // An unknown/incompatible pool grants no extra socket capacity.
+      }
+    }
+    if ((result.sockets ?? 0) > limit) throw new Error("affix sockets");
   }
   if (result.runewordRunes) {
     const word = findPlannerRuneword(result);

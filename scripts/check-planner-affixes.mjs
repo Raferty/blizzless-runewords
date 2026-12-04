@@ -44,6 +44,51 @@ try {
   );
   assert.equal(data.magicPrefix.mp667.itype2, undefined, "No inherited item types");
   const native = createGameSaveExporter(data, locale);
+  // Socket-affix values are encoded in the item header, not magic_attributes.
+  for (const [baseCode, prefix, sockets] of [
+    ["spl", "mp419", 1],
+    ["crs", "mp420", 3],
+    ["crs", "mp421", 4],
+    ["xkp", "mp420", 2],
+  ]) {
+    const item = {
+      name: native.gd.items[baseCode].name,
+      baseCode,
+      quality: "magic",
+      itemLevel: 99,
+      requiredLevel: 1,
+      sockets,
+      bonuses: {},
+      notes: "",
+      affixes: [a.newAffix(a.affixById.get(prefix))],
+    };
+    item.affixes[0].values = a.affixById
+      .get(prefix)
+      .mods.map((mod) => (mod.variable ? sockets : 0));
+    const suffix = a.itemAffixes.find(
+      (row) => row.kind === "suffix" && a.canAddAffix(row, item)
+    );
+    assert(suffix);
+    item.affixes.push(a.newAffix(suffix));
+    item.name = a.magicItemName(item, item.name);
+    const build = p.createBuild("barbarian");
+    Object.assign(build, { level: 99, charms: [], equipment: {}, stash: [item] });
+    const options = { name: "SocketAffix", choices: { "stash.0": baseCode }, rolls: {} };
+    let bytes = await native.exportCharacter(build, options);
+    const raw = native.readCharacter(bytes);
+    assert.equal(raw.items[raw.profile.stash[0]].sockets, sockets);
+    assert.equal(raw.items[raw.profile.stash[0]].stats.item_numsockets, undefined);
+    for (let cycle = 0; cycle < 2; cycle++) {
+      const restored = native.importCharacter(bytes);
+      assert.deepEqual(restored.stash[0].affixes, item.affixes);
+      assert.equal(restored.stash[0].name, item.name);
+      assert.equal(restored.stash[0].sockets, sockets);
+      bytes = await native.exportCharacter(
+        p.parseBuild(JSON.parse(JSON.stringify(restored))),
+        options
+      );
+    }
+  }
   const base = {
     name: "Bone Visage",
     quality: "magic",
@@ -116,6 +161,140 @@ try {
     }
   assert.equal(p.parsePlannerItem(six).affixes.length, 6);
   assert(!a.itemAffixes.some((f) => a.canAddAffix(f, six)));
+  // Blizzless permits Grandmaster's on Rare: flat ED is 300 + 200, not vanilla 450.
+  const cruel = a.affixById.get("mp193"),
+    grandmaster = a.affixById.get("mp264");
+  assert(cruel.rare && grandmaster.rare);
+  for (const [quality, affixes, expected] of [
+    ["magic", [a.newAffix(cruel)], 300],
+    ["rare", [a.newAffix(cruel), a.newAffix(grandmaster)], 500],
+  ]) {
+    const item = { ...base, baseCode: "crs", quality, affixes };
+    assert.equal(a.affixStats(p.parsePlannerItem(item)).item_maxdamage_percent, expected);
+    assert.equal(a.affixStats(item).item_mindamage_percent, expected);
+    const invalid = structuredClone(item);
+    invalid.affixes[0].values[0] = 301;
+    assert.throws(() => p.parsePlannerItem(invalid));
+  }
+  assert.throws(() =>
+    p.parsePlannerItem({
+      ...base,
+      baseCode: "crs",
+      affixes: [a.newAffix(cruel), a.newAffix(grandmaster)],
+    })
+  );
+  assert.throws(() =>
+    p.parsePlannerItem({
+      ...base,
+      baseCode: "crs",
+      quality: "rare",
+      affixes: [a.newAffix(cruel), a.newAffix(a.affixById.get("mp668"))],
+    })
+  );
+  for (const [baseCode, stat, magicMax, rareMax] of [
+    ["jew", "damagepercent", 40, 30],
+    ["jew", "item_fasterattackrate", 15, 0],
+    ["uth", "maxhp", 100, 60],
+    ["uth", "item_armor_percent", 200, 200],
+    ["rin", "dexterity", 20, 15],
+    ["lgl", "item_addskill_tab#2", 3, 2],
+  ])
+    for (const [quality, expected] of [
+      ["magic", magicMax],
+      ["rare", rareMax],
+    ]) {
+      const pool = a.itemAffixes.filter((f) =>
+        a.affixFits(f, { ...base, baseCode, quality })
+      );
+      assert.equal(
+        Math.max(
+          0,
+          ...pool.map(
+            (f) =>
+              a.affixStats({
+                ...base,
+                baseCode,
+                quality,
+                affixes: [a.newAffix(f)],
+              })[stat] ?? 0
+          )
+        ),
+        expected,
+        `${quality}/${baseCode}/${stat} maximum single affix`
+      );
+    }
+  const jewel = { ...base, baseCode: "jew", quality: "rare", affixes: [] };
+  assert.equal(a.affixCountLimit(jewel), 4);
+  for (const kind of ["prefix", "prefix", "suffix", "suffix"]) {
+    const next = a.itemAffixes.find((f) => f.kind === kind && a.canAddAffix(f, jewel));
+    assert(next);
+    jewel.affixes.push(a.newAffix(next));
+  }
+  assert.equal(p.parsePlannerItem(jewel).affixes.length, 4);
+  assert(!a.itemAffixes.some((f) => a.canAddAffix(f, jewel)));
+  const fifth = a.itemAffixes.find(
+    (f) =>
+      a.affixFits(f, jewel) &&
+      !jewel.affixes.some(({ id }) => {
+        const selected = a.affixById.get(id);
+        return selected.kind === f.kind && selected.group === f.group;
+      })
+  );
+  assert(fifth);
+  assert.throws(() =>
+    p.parsePlannerItem({ ...jewel, affixes: [...jewel.affixes, a.newAffix(fifth)] })
+  );
+  for (const [quality, count] of [
+    ["magic", 2],
+    ["rare", 1],
+  ]) {
+    const item = { ...base, quality, sockets: count, affixes: [] };
+    assert.equal(a.affixSocketLimit(item), count);
+    assert.equal(p.parsePlannerItem(item).sockets, count);
+    assert.throws(() => p.parsePlannerItem({ ...item, sockets: count + 1 }));
+  }
+  const thresholdBuild = p.createBuild("barbarian");
+  Object.assign(thresholdBuild, { charms: [], equipment: {}, level: 99 });
+  const thresholdOptions = {
+    name: "Thresholds",
+    gameMode: "rotw",
+    choices: { "stash.0": "crs" },
+    rolls: {},
+  };
+  for (const [quality, prefixIds, sockets, ed] of [
+    ["magic", ["mp193"], 2, 300],
+    ["rare", ["mp193", "mp264", "mp419"], 2, 500],
+    ["magic", ["mp421"], 4, 0],
+  ]) {
+    const item = {
+      ...base,
+      baseCode: "crs",
+      name: quality === "rare" ? native.randomRareName("crs") : "Crystal Sword",
+      quality,
+      sockets,
+      affixes: prefixIds.map((id) => a.newAffix(a.affixById.get(id))),
+    };
+    thresholdBuild.stash = [item];
+    const bytes = await native.exportCharacter(thresholdBuild, thresholdOptions);
+    const restored = native.importCharacter(bytes).stash[0];
+    assert.equal(a.affixStats(restored).item_maxdamage_percent ?? 0, ed);
+    assert.equal(restored.sockets, sockets);
+    await assert.rejects(
+      native.exportCharacter(
+        { ...thresholdBuild, stash: [{ ...item, sockets: sockets + 1 }] },
+        thresholdOptions
+      ),
+      (error) => error.code === "base" || error.message === "affix sockets"
+    );
+    if (a.affixSockets(item))
+      await assert.rejects(
+        native.exportCharacter(
+          { ...thresholdBuild, stash: [{ ...item, sockets: 0 }] },
+          thresholdOptions
+        ),
+        (error) => error.code === "base" || error.message === "affix sockets"
+      );
+  }
   const build = p.createBuild("paladin");
   build.equipment.head = magic;
   const blank = p.createBuild("paladin");

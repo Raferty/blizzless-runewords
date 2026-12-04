@@ -179,7 +179,7 @@ try {
       weapon.affixes.find((a) => a.id === "mp419").values[0] = 1;
       await assert.rejects(
         codec.exportCharacter(damaged, options(damaged)),
-        (error) => error.code === "base",
+        (error) => error.code === "base" || error.message === "affix sockets",
         "A deliberate user edit must not be silently restored"
       );
     }

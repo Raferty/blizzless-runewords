@@ -147,6 +147,72 @@ try {
     const damaged = bytes.slice();
     damaged[12] ^= 1;
     await assert.rejects(codec.importGameFile(damaged), /validation/);
+    function checksum(bytes) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      view.setUint32(8, bytes.length, true);
+      view.setUint32(12, native.saveChecksum(bytes), true);
+      return bytes;
+    }
+    // Checksummed structural damage must be rejected before replacing a draft.
+    for (const [offset, value] of [
+      [24, 255],
+      [248, 255],
+    ]) {
+      const invalid = converted.slice();
+      invalid[offset] = value;
+      await assert.rejects(codec.importGameFile(checksum(invalid)), /validation/);
+    }
+    await assert.rejects(
+      codec.importGameFile(checksum(converted.slice(0, converted.length - 16))),
+      /validation/
+    );
+    const overlapping = await readIndependent(converted, constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    overlapping.items.push(structuredClone(overlapping.items[0]));
+    await assert.rejects(
+      codec.importGameFile(
+        await writeIndependent(overlapping, constants, {
+          disableItemEnhancements: true,
+          extendedStash: true,
+        })
+      ),
+      /validation/
+    );
+    const catalogBuild = planner.createBuild("paladin");
+    catalogBuild.stash = [
+      {
+        name: "Cap",
+        baseCode: "cap",
+        quality: "normal",
+        itemLevel: 99,
+        requiredLevel: 1,
+        notes: "",
+        bonuses: {},
+      },
+    ];
+    const { read: catalogFixture } = await verify(catalogBuild, {
+      ...opts,
+      choices: { "stash.0": "cap" },
+    });
+    for (const [quality, field, id] of [
+      [4, "magic_prefix", 2047],
+      [5, "set_id", 4095],
+      [7, "unique_id", 4095],
+    ]) {
+      const invalid = structuredClone(catalogFixture);
+      Object.assign(invalid.items[0], { quality, [field]: id });
+      await assert.rejects(
+        codec.importGameFile(
+          await writeIndependent(invalid, constants, {
+            disableItemEnhancements: true,
+            extendedStash: true,
+          })
+        ),
+        /validation/
+      );
+    }
   }
   {
     const build = planner.createBuild("paladin");
@@ -257,6 +323,7 @@ try {
       const magic = {
         ...shield,
         quality,
+        sockets: quality === "magic" ? 2 : 1,
         automod: { id: "am074", values: [109, 52, 10] },
       };
       assert.equal(codec.baseModifierOptions(magic, "superiorMod").length, 0);
@@ -272,7 +339,12 @@ try {
         magic.automod
       );
     }
-    const stacked = { ...shield, quality: "magic", bonuses: { fireResist: 10 } };
+    const stacked = {
+      ...shield,
+      quality: "magic",
+      sockets: 2,
+      bonuses: { fireResist: 10 },
+    };
     build.equipment.offHand = stacked;
     const saved = await verify(build, options);
     const restoredMagic = codec.importCharacter(saved.bytes).equipment.offHand;

@@ -505,6 +505,7 @@ try {
   invalid((b) => (b.version = 2));
   invalid((b) => (b.classId = "unknown"));
   invalid((b) => (b.level = 100));
+  invalid((b) => (b.charms[0].baseCode = "zzz"));
   const fullStash = createBuild("paladin");
   fullStash.stash = Array.from({ length: 208 }, (_, stashPosition) => ({
     name: "El",

@@ -46,6 +46,9 @@ import type {
 import {
   affixById,
   affixStats,
+  affixSockets,
+  affixSocketLimit,
+  editableQuality,
   magicItemName,
   parseAffixes,
   restoreMagicAffixes,
@@ -468,6 +471,14 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       const itemQuality = quality[native.quality] ?? "normal";
       const prefixId = plannerAffixId(native.magicPrefixCode);
       const suffixId = plannerAffixId(native.magicSuffixCode);
+      for (const id of [
+        prefixId,
+        suffixId,
+        ...(native.prefixCodes ?? []).map(plannerAffixId),
+        ...(native.suffixCodes ?? []).map(plannerAffixId),
+      ])
+        if (id && !(id.startsWith("mp") ? gd.magicPrefix[id] : gd.magicSuffix[id]))
+          throw new GameSaveError("validation", "Unknown affix " + id);
       const prefixKey = prefixId
         ? (gd.magicPrefix[prefixId] as unknown as Definition | undefined)?.name
         : undefined;
@@ -972,7 +983,11 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       header.getUint32(12, true) !== saveChecksum(bytes)
     )
       throw new GameSaveError("validation");
-    if (version === 105) return { build: importCharacter(bytes) };
+    if (version === 105) {
+      if (bytes[248] !== 2 && bytes[248] !== 3)
+        throw new GameSaveError("validation", "game mode");
+      return { build: importCharacter(bytes) };
+    }
     // Both layouts use Blizzless stat IDs. The binary codec switches header
     // offsets, quantity bits and item trailers according to header.version.
     const config = { disableItemEnhancements: true, extendedStash: true };
@@ -2173,10 +2188,10 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         )
           throw new GameSaveError("base", entry.item.name);
       }
-      if (entry.item.quality === "crafted")
+      if (editableQuality(entry.item.quality))
         maxSockets = Math.min(
           maxSockets,
-          Math.max(1, affixStats(entry.item).item_numsockets ?? 0)
+          affixSocketLimit({ ...entry.item, baseCode: choice.base })
         );
       if (entry.item.quality === "runeword") {
         const rw = word(entry);
@@ -2269,7 +2284,11 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         if (entry.item.sockets !== undefined) {
           item.sockets = entry.item.sockets;
           item.socketed = item.sockets > 0;
-          if (item.sockets > maxSockets) throw new GameSaveError("base", entry.item.name);
+          if (
+            item.sockets > maxSockets ||
+            item.sockets < affixSockets({ ...entry.item, baseCode: choice.base })
+          )
+            throw new GameSaveError("base", entry.item.name);
         }
         item.socketedItems = (entry.item.socketedItems ?? []).filter(
           (code): code is string => code !== null

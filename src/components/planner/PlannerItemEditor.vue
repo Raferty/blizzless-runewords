@@ -472,6 +472,7 @@ import {
   canBeRare,
   retainCompatibleAffixes,
   affixSockets,
+  affixSocketLimit,
   affixById,
 } from "@/utils/planner-affixes";
 import PlannerSocketEditor from "./PlannerSocketEditor.vue";
@@ -703,7 +704,11 @@ function updateMagicName() {
 function updateAffixes(value: PlannerAffix[]) {
   item.value.affixes = value;
   updateMagicName();
-  item.value.sockets = Math.max(item.value.sockets ?? 0, affixSockets(item.value));
+  if (editableQuality(item.value.quality))
+    item.value.sockets = Math.min(
+      affixSocketLimit(item.value),
+      Math.max(item.value.sockets ?? 0, affixSockets(item.value))
+    );
 }
 function reconcileAffixes() {
   retainBaseSkills(item.value);
@@ -715,8 +720,8 @@ function reconcileAffixes() {
       "Несовместимые свойства удалены после изменения основы, качества или уровня.",
       "Incompatible mods were removed after changing the base, quality or item level."
     );
-    updateAffixes(next);
   }
+  updateAffixes(next);
 }
 function changeQuality(value: string) {
   if (
@@ -924,11 +929,8 @@ const maxSockets = computed(() =>
     : Math.min(
         6,
         Math.max(
-          item.value.quality === "crafted"
-            ? Math.min(
-                selectedBase.value?.maxSockets ?? 0,
-                Math.max(1, affixSockets(item.value))
-              )
+          editableQuality(item.value.quality)
+            ? affixSocketLimit(item.value)
             : (selectedBase.value?.maxSockets ?? 0),
           native.value &&
             item.value.catalogId &&

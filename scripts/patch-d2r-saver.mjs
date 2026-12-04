@@ -56,6 +56,21 @@ const itemParserPatches = [
     "            param2 = value;\n            value = param & 63;\n            param = param >> 6;",
     "            // Planner: the parameter packs skill level and ID; value is proc chance.\n            param2 = param & 63;\n            param = param >> 6;",
   ],
+  [
+    "            // has already been consumed correctly via socketed-item recursion above.\n            return;",
+    "            // has already been consumed correctly via socketed-item recursion above.\n            throw Error('unknown unique, set or runeword');",
+  ],
+  [
+    "    function emitLocation(id, location, bodyloc, storage, invrow, invcol, item, handler) {",
+    `    function emitLocation(id, location, bodyloc, storage, invrow, invcol, item, handler) {
+        const grid = (location === 0 || location === 4)
+            ? ({ 1: [10, 4], 4: [3, 4], 5: [stashColumns, gd.info?.stash?.rows || 13] })[storage]
+            : undefined;
+        const base = gd.items[item.base] || {};
+        if (grid && (invcol + (base.invwidth || 1) > grid[0] ||
+            invrow + (base.invheight || 1) > grid[1]))
+            throw Error('item outside storage');`,
+  ],
 ];
 const source = await readFile(file, "utf8");
 const unpatched = itemParserPatches
@@ -120,11 +135,86 @@ const oldLoop =
   "        reader.skip(corpses * 12);\n        for (let i = 0; i < corpses; ++i) {";
 const newLoop =
   "        for (let i = 0; i < corpses; ++i) {\n            reader.skip(12);";
-const originalReader = readerSource.replace(newLoop, oldLoop);
+const readerLocationBefore =
+  "        ctx.parseItemList((id, location, slot) => {\n            if (location === 'body')";
+const readerLocationAfter = `        const occupied = new Set();
+        ctx.parseItemList((id, location, slot, item) => {
+            const grids = { inventory: [10, 4], cube: [3, 4],
+                stash: [gd.info?.stash?.columns || 16, gd.info?.stash?.rows || 13], belt: [4, 4] };
+            const grid = grids[location];
+            const base = gd.items[item.base] || {};
+            const width = grid ? (base.invwidth || 1) : 1;
+            const height = grid ? (base.invheight || 1) : 1;
+            const x = grid ? slot % grid[0] : slot;
+            const y = grid ? Math.floor(slot / grid[0]) : 0;
+            if (slot < 0 || (grid && (x + width > grid[0] || y + height > grid[1])))
+                throw Error('item outside storage');
+            for (let row = 0; row < height; row++) for (let col = 0; col < width; col++) {
+                const key = location + ':' + (grid ? (y + row) * grid[0] + x + col : slot);
+                if (occupied.has(key)) throw Error('overlapping item location');
+                occupied.add(key);
+            }
+            if (location === 'body')`;
+const listErrorBefore = "    return {\n        profile: result,";
+const listErrorAfter =
+  "    if (ctx.error) warnings.push(ctx.error);\n    return {\n        profile: result,";
+const originalReader = readerSource
+  .replace(listErrorAfter, listErrorBefore)
+  .replace(readerLocationAfter, readerLocationBefore)
+  .replace(newLoop, oldLoop);
 if (
   createHash("sha256").update(originalReader).digest("hex") !==
   "817a52c8d5e4687ca3551e77d4655949b6b017ecc8eba9d82a5e0d6f1ffada6c"
 )
   throw Error("d2r-saver character reader changed; review corpse decoding");
-if (readerSource.includes(oldLoop))
-  await writeFile(readerFile, readerSource.replace(oldLoop, newLoop));
+const patchedReader = originalReader
+  .replace(oldLoop, newLoop)
+  .replace(readerLocationBefore, readerLocationAfter)
+  .replace(listErrorBefore, listErrorAfter);
+if (readerSource !== patchedReader) await writeFile(readerFile, patchedReader);
+
+// Never synthesize zero bits past EOF: a truncated stat list would otherwise loop forever.
+const binaryFile = new URL(
+  "../node_modules/d2r-saver/dist/core/binary-reader.js",
+  import.meta.url
+);
+const binaryPatches = [
+  [
+    "    // ─── Byte-aligned reads",
+    `    ensureBits(count) {
+        if (!Number.isInteger(count) || count < 0 || this.bitpos < 0 ||
+            this.bitpos + count > this.buffer.byteLength * 8)
+            throw Error('unexpected end of save data');
+    }
+    // ─── Byte-aligned reads`,
+  ],
+  ...[
+    ["read8()", 8],
+    ["read16()", 16],
+    ["read32()", 32],
+    ["string(length)", "length * 8"],
+    ["utf8(length)", "length * 8"],
+    ["skip(bytes)", "bytes * 8"],
+    ["bits(count)", "count"],
+    ["bit()", 1],
+    ["skipbits(count)", "count"],
+  ].map(([method, count]) => [
+    `    ${method} {`,
+    `    ${method} {\n        this.ensureBits(${count});`,
+  ]),
+];
+const binarySource = await readFile(binaryFile, "utf8");
+const originalBinary = binaryPatches.reduce(
+  (text, [before, after]) => text.replace(after, before),
+  binarySource
+);
+if (
+  createHash("sha256").update(originalBinary).digest("hex") !==
+  "71f7b2d39a52fb8f308dacbc602f065afdd08ba98b1411bb9819c90a526e2306"
+)
+  throw Error("d2r-saver binary reader changed; review bounds checks");
+const patchedBinary = binaryPatches.reduce(
+  (text, [before, after]) => text.replace(before, after),
+  originalBinary
+);
+if (binarySource !== patchedBinary) await writeFile(binaryFile, patchedBinary);

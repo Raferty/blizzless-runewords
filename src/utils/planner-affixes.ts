@@ -37,9 +37,18 @@ interface AffixBase {
 export const itemAffixes = data.affixes as ItemAffix[];
 export const affixById = new Map(itemAffixes.map((affix) => [affix.id, affix]));
 const bases = data.bases as Record<string, AffixBase>;
+export const isKnownItemBase = (code: string) =>
+  Object.prototype.hasOwnProperty.call(bases, code);
 export const canBeRare = (code: string) => !!bases[code]?.rare;
 export const editableQuality = (quality: PlannerItem["quality"]) =>
   quality === "magic" || quality === "rare" || quality === "crafted";
+export function affixCountLimit(item: PlannerItem) {
+  if (item.quality === "magic") return 2;
+  if (item.quality === "crafted") return 4;
+  if (item.quality === "rare")
+    return bases[item.baseCode ?? ""]?.types.includes("jewl") ? 4 : 6;
+  return 0;
+}
 export function magicItemName(item: PlannerItem, baseName: string) {
   const selected = (item.affixes ?? []).map((row) => affixById.get(row.id));
   return [
@@ -83,7 +92,7 @@ export function canAddAffix(affix: ItemAffix, item: PlannerItem) {
   const selected = (item.affixes ?? []).map((a) => affixById.get(a.id)!);
   return (
     affixFits(affix, item) &&
-    (item.quality !== "crafted" || selected.length < 4) &&
+    selected.length < affixCountLimit(item) &&
     selected.filter((a) => a.kind === affix.kind).length <
       (item.quality === "magic" ? 1 : 3) &&
     !selected.some((a) => a.kind === affix.kind && a.group === affix.group)
@@ -176,7 +185,15 @@ export function restoreMagicAffixes(
     const max = mod.variable ? mod.max : 0;
     for (let roll = min; roll <= max; roll++) {
       const next = { ...remaining };
-      const contributions = affixModStats(mod, roll);
+      const contributions = affixModStats(mod, roll).map(
+        ([stat, value]) =>
+          [
+            stat,
+            stat === "item_numsockets"
+              ? Math.min(value, bases[item.baseCode ?? ""]?.maxSockets ?? 0)
+              : value,
+          ] as const
+      );
       for (const [stat, value] of contributions) next[stat] = (next[stat] ?? 0) - value;
       if (contributions.some(([stat]) => lastMod.get(stat) === index && next[stat] !== 0))
         continue;
@@ -187,7 +204,8 @@ export function restoreMagicAffixes(
     }
     return false;
   }
-  return match(0, savedStats) ? rows : [];
+  // Socket-affix values are stored in the item header, not its stat list.
+  return match(0, { ...savedStats, item_numsockets: item.sockets ?? 0 }) ? rows : [];
 }
 const bonusStats = {
   strength: "strength",
@@ -263,6 +281,14 @@ export function affixSockets(item: PlannerItem) {
   return Math.min(
     bases[item.baseCode ?? ""]?.maxSockets ?? 0,
     affixStats(item).item_numsockets ?? 0
+  );
+}
+// Socket quests/recipes allow two on Magic and one on Rare/Crafted.
+// A socket affix can raise this limit, subject to the physical base capacity.
+export function affixSocketLimit(item: PlannerItem) {
+  return Math.min(
+    bases[item.baseCode ?? ""]?.maxSockets ?? 0,
+    Math.max(item.quality === "magic" ? 2 : 1, affixSockets(item))
   );
 }
 export function affixDefinition(affix: ItemAffix, values?: number[]) {
