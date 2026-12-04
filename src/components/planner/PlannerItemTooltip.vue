@@ -13,10 +13,7 @@
       <h3 :data-quality="item.quality">
         {{ shard?.name || word?.name[lang] || item.name }}
       </h3>
-      <p
-        v-if="!shard && baseName && baseName !== item.name"
-        class="planner-item-tooltip-base"
-      >
+      <p v-if="!shard && baseName" class="planner-item-tooltip-base">
         {{ baseName }}
       </p>
       <p v-if="word" class="planner-item-tooltip-rune-order">
@@ -93,6 +90,7 @@ import { usePlannerStore } from "@/store/planner";
 import { useText } from "@/composables/useText";
 import { isContainerBase, plannerItemIdentity, isTome } from "@/utils/planner-item-art";
 import {
+  itemBaseSubtitle,
   itemBonusLines,
   itemRuneword,
   itemRunewordLines,
@@ -173,7 +171,10 @@ const baseLines = computed(() => {
 const baseName = computed(() => {
   if (isContainerBase(identity.value.baseCode)) return "";
   const base = native.value?.gd.items[identity.value.baseCode || ""];
-  return base ? native.value?.gd.locale.strings[base.namestr] || base.name : "";
+  return itemBaseSubtitle(
+    word.value?.name[lang.value] || props.item.name,
+    base ? native.value?.gd.locale.strings[base.namestr] || base.name : ""
+  );
 });
 const word = computed(() => itemRuneword(props.item, words.sortedRunewords));
 const runes = computed(() => itemSockets(props.item, words.sortedRunewords));

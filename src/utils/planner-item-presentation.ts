@@ -10,6 +10,17 @@ import { socketInsertVisual } from "./planner-sockets";
 
 import { isWorldstoneShard, type worldstoneShardCodes } from "./planner-item-art";
 
+export function itemBaseSubtitle(itemName: string, baseName: string) {
+  const normalize = (name: string) =>
+    name
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim();
+  const base = normalize(baseName);
+  return base && !` ${normalize(itemName)} `.includes(` ${base} `) ? baseName : "";
+}
+
 const shardNames: Record<(typeof worldstoneShardCodes)[number], Record<Lang, string>> = {
   xa1: { en: "Western Worldstone Shard", ru: "Западный осколок камня мироздания" },
   xa2: { en: "Eastern Worldstone Shard", ru: "Восточный осколок камня мироздания" },

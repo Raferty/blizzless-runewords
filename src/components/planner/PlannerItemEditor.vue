@@ -93,15 +93,7 @@
             <div class="planner-item-identity">
               <h2 :data-quality="item.quality">
                 {{ item.name || t("Новый предмет", "New item") }}
-                <small
-                  v-if="
-                    selectedBase &&
-                    !item.craftId &&
-                    !isContainerBase(selectedBase.code) &&
-                    item.name !== selectedBase.name
-                  "
-                  >{{ selectedBase.name }}</small
-                >
+                <small v-if="baseSubtitle">{{ baseSubtitle }}</small>
               </h2>
               <div class="planner-item-tools">
                 <button type="button" @click="tab = 'select'">
@@ -506,7 +498,7 @@ import {
   isStackableBase,
   charmSkinImages,
 } from "@/utils/planner-item-art";
-import { itemRuneword } from "@/utils/planner-item-presentation";
+import { itemRuneword, itemBaseSubtitle } from "@/utils/planner-item-presentation";
 import { fitsStashCell } from "@/utils/planner-item-movement";
 import type { ClassId, EquipmentSlot, PlannerItem, PlannerAffix } from "@/types/planner";
 import { runewordBonuses, runewordTemplates } from "@/utils/planner-runewords";
@@ -876,6 +868,11 @@ watch(
   }
 );
 const selectedBase = computed(() => catalog.value?.bases.get(item.value.baseCode ?? ""));
+const baseSubtitle = computed(() =>
+  selectedBase.value && !item.value.craftId && !isContainerBase(selectedBase.value.code)
+    ? itemBaseSubtitle(item.value.name, selectedBase.value.name)
+    : ""
+);
 const isCharm = computed(() => selectedBase.value?.category === "char");
 const charmSkins = computed(() => charmSkinImages(item.value));
 watch(
