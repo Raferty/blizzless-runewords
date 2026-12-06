@@ -256,8 +256,11 @@
             class="planner-template-controls"
           >
             <button type="button" :aria-pressed="rollState.min" @click="setRoll(0)">
-              {{ t("Мин. ролл", "Min roll") }}</button
-            ><button type="button" :aria-pressed="rollState.max" @click="setRoll(1)">
+              {{ t("Мин. ролл", "Min roll") }}</button><button
+              type="button"
+              :aria-pressed="rollState.max"
+              @click="setRoll(1)"
+            >
               {{ t("Макс. ролл", "Max roll") }}
             </button>
           </div>
@@ -392,6 +395,7 @@
             :readonly="item.quality === 'runeword'"
             :native="native"
             :character-level="store.build.level"
+            :colossal-outside-item="colossalOutsideItem"
             @update:model-value="updateSocketInserts"
             @values="item.socketPropertyValues = $event"
             @icons="item.socketIconIndices = $event"
@@ -407,6 +411,14 @@
               )
             }}: {{ requiredItemLevel }}
           </p>
+          <p v-if="colossalConflict" class="planner-error" role="alert">
+            {{
+              t(
+                "Можно надеть только один Colossal Jewel любого вида. Уберите лишнюю вставку или перенесите другую вещь в сундук.",
+                "Only one Colossal Jewel of any type can be equipped. Remove an extra insert or unequip the other item."
+              )
+            }}
+          </p>
           <p v-if="!inventoryFits" class="planner-error">
             {{
               t(
@@ -418,8 +430,8 @@
         </div>
       </div>
       <footer v-if="tab === 'edit'" class="planner-item-actions">
-        <button type="button" @click="$emit('close')">{{ t("Отмена", "Cancel") }}</button
-        ><button
+        <button type="button" @click="$emit('close')">
+          {{ t("Отмена", "Cancel") }}</button><button
           type="submit"
           class="planner-primary"
           :disabled="
@@ -427,6 +439,7 @@
             !native ||
             !item.name.trim() ||
             !inventoryFits ||
+            colossalConflict ||
             !craftAffixesComplete
           "
         >
@@ -500,6 +513,11 @@ import {
 } from "@/utils/planner-item-art";
 import { itemRuneword, itemBaseSubtitle } from "@/utils/planner-item-presentation";
 import { fitsStashCell } from "@/utils/planner-item-movement";
+import {
+  canEquipColossalItem,
+  colossalJewelCount,
+  equippedColossalCount,
+} from "@/utils/planner-sockets";
 import type { ClassId, EquipmentSlot, PlannerItem, PlannerAffix } from "@/types/planner";
 import { runewordBonuses, runewordTemplates } from "@/utils/planner-runewords";
 import type { RunewordTableItem } from "@/types";
@@ -573,6 +591,16 @@ const item = ref<PlannerItem>(
       }
 );
 item.value.itemLevel ??= 99;
+const colossalOutsideItem = computed(() =>
+  (props.owner === "hero" || props.owner === "mercenary") && props.itemSlot
+    ? equippedColossalCount(store.build, props.owner, props.itemSlot)
+    : 0
+);
+const colossalConflict = computed(() =>
+  (props.owner === "hero" || props.owner === "mercenary") && props.itemSlot
+    ? !canEquipColossalItem(store.build, props.owner, props.itemSlot, item.value)
+    : colossalJewelCount(item.value) > 1
+);
 const inventoryFits = computed(() =>
   props.stashPosition !== undefined
     ? fitsStashCell(store.build, item.value, props.stashPosition)
@@ -1224,6 +1252,7 @@ function save() {
     !native.value ||
     !item.value.name.trim() ||
     !inventoryFits.value ||
+    colossalConflict.value ||
     !craftAffixesComplete.value
   )
     return;

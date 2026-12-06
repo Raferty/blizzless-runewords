@@ -9,6 +9,11 @@ import {
 import { stageStashItems } from "@/utils/planner-stash";
 import { decodeSharedBuild } from "@/utils/planner-share";
 import {
+  canEquipColossalItem,
+  colossalJewelConflicts,
+  type ColossalOwner,
+} from "@/utils/planner-sockets";
+import {
   attributeBudget,
   addDefaultInventory,
   buildAtLevel,
@@ -24,6 +29,7 @@ import {
 } from "@/utils/planner";
 import type {
   Attribute,
+  EquipmentSlot,
   ClassId,
   PlannerBuild,
   PlannerSkill,
@@ -98,6 +104,20 @@ export const usePlannerStore = defineStore("planner", () => {
     plannerClasses.find((c) => c.id === build.value.classId)!
   );
   const mercenaryLevelLimit = computed(() => mercenaryLevelCap(build.value.level));
+  const colossalConflicts = computed(() => colossalJewelConflicts(build.value));
+  function equipItem(owner: ColossalOwner, slot: EquipmentSlot, item: PlannerItem) {
+    if (!canEquipColossalItem(build.value, owner, slot, item)) {
+      message.value = "colossalLimit";
+      return false;
+    }
+    if (owner === "hero") build.value.equipment[slot] = item;
+    else {
+      if (!["head", "armor", "mainHand", "offHand"].includes(slot)) return false;
+      build.value.mercenary.equipment[slot as "head" | "armor" | "mainHand" | "offHand"] =
+        item;
+    }
+    return true;
+  }
   function setMercenaryLevel(level: number) {
     if (Number.isInteger(level) && level >= 1)
       build.value.mercenary.level = Math.min(level, mercenaryLevelLimit.value);
@@ -234,6 +254,8 @@ export const usePlannerStore = defineStore("planner", () => {
     build,
     character,
     mercenaryLevelLimit,
+    colossalConflicts,
+    equipItem,
     drafts,
     saved,
     message,

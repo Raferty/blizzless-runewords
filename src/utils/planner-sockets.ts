@@ -2,7 +2,13 @@ import { baseSkillRequiredLevel } from "./planner-base-skills";
 import { affixRequiredLevel } from "./planner-affixes";
 import data from "@/shared/planner-sockets.json";
 import { plannerItemIdentity, plannerItemImage } from "./planner-item-art";
-import type { Bonuses, ClassId, PlannerItem } from "@/types/planner";
+import type {
+  Bonuses,
+  ClassId,
+  EquipmentSlot,
+  PlannerBuild,
+  PlannerItem,
+} from "@/types/planner";
 
 export type SocketCategory = "weapon" | "helm" | "shield";
 // Jewelry cannot be socketed, even when misc.txt reserves socket bits for it.
@@ -61,6 +67,57 @@ export const magicSocketJewels: Record<
 };
 export const socketInserts = data.items as SocketInsert[];
 export const socketInsertByCode = new Map(socketInserts.map((item) => [item.code, item]));
+export const isColossalJewel = (code: string | null | undefined) =>
+  !!code && socketInsertByCode.get(code)?.baseCode === "cjw";
+export function colossalJewelCount(item?: PlannerItem) {
+  return item?.quality === "runeword"
+    ? 0
+    : (item?.socketedItems ?? []).filter(isColossalJewel).length;
+}
+export type ColossalOwner = "hero" | "mercenary";
+export function equippedColossalCount(
+  build: PlannerBuild,
+  owner: ColossalOwner,
+  excludeSlot?: EquipmentSlot
+) {
+  const equipment = owner === "hero" ? build.equipment : build.mercenary.equipment;
+  // Both weapon sets belong to the same character. Backpack/stash gear is spare.
+  return Object.entries(equipment).reduce(
+    (count, [slot, item]) =>
+      count + (slot === excludeSlot ? 0 : colossalJewelCount(item)),
+    0
+  );
+}
+export function colossalJewelConflicts(build: PlannerBuild) {
+  return (["hero", "mercenary"] as const).filter(
+    (owner) => equippedColossalCount(build, owner) > 1
+  );
+}
+export function canEquipColossalItem(
+  build: PlannerBuild,
+  owner: ColossalOwner,
+  slot: EquipmentSlot,
+  item: PlannerItem
+) {
+  const previous = equippedColossalCount(build, owner);
+  const next = equippedColossalCount(build, owner, slot) + colossalJewelCount(item);
+  // Keep old imports editable: removing one of several conflicts is a valid repair.
+  return next <= 1 || next < previous;
+}
+export function canSelectSocketInsert(
+  inserts: (string | null)[],
+  index: number,
+  code: string | null,
+  colossalOutsideItem = 0
+) {
+  return (
+    !isColossalJewel(code) ||
+    (colossalOutsideItem === 0 &&
+      !inserts.some(
+        (current, position) => position !== index && isColossalJewel(current)
+      ))
+  );
+}
 export function socketInsertVisual(code: string, iconIndex?: number) {
   const insert = socketInsertByCode.get(code);
   return insert &&

@@ -66,6 +66,7 @@ import {
   magicSocketJewels,
   parseSocketIconIndices,
   socketInsertByCode,
+  colossalJewelConflicts,
 } from "./planner-sockets";
 import {
   craftDefinition,
@@ -1923,6 +1924,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     options: GameSaveOptions
   ): Promise<Uint8Array> {
     const build = parseBuild(input);
+    if (colossalJewelConflicts(build).length) throw new GameSaveError("colossalLimit");
     // Also repair drafts imported before socket-affix recovery was corrected.
     // parseBuild owns these item copies; exporting must not mutate the draft.
     for (const { item } of gameSaveEntries(build))

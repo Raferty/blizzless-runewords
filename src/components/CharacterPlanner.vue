@@ -28,8 +28,9 @@
         </div>
         <div class="planner-build-buttons">
           <button class="planner-primary" @click="store.saveBuild">
-            {{ t("Сохранить", "Save build") }}</button
-          ><button @click="libraryOpen = true">
+            {{ t("Сохранить", "Save build") }}</button><button
+            @click="libraryOpen = true"
+          >
             {{ t("Мои сборки", "My builds") }}
             <small>{{ store.saved.length }}</small></button
           ><button @click="shareOpen = true">
@@ -65,6 +66,14 @@
         <UiIcon name="close" />
       </button>
     </div>
+    <p v-if="store.colossalConflicts.length" class="planner-error" role="alert">
+      {{
+        t(
+          "В экипировке больше одного Colossal Jewel. У героя и наёмника свой лимит: один камень любого вида, включая вторую пару оружия. Уберите лишние вставки или перенесите вещи в сундук, чтобы экспортировать .d2s.",
+          "More than one Colossal Jewel is equipped. The hero and mercenary each have a separate limit of one jewel of any type, including alternate weapons. Remove extra inserts or unequip items before exporting .d2s."
+        )
+      }}
+    </p>
     <p v-if="!store.storageAvailable" class="planner-error">
       {{
         t(
@@ -200,8 +209,9 @@
               <h3>{{ t("Прогресс персонажа", "Character progress") }}</h3>
             </div>
             <button @click="setAllQuests(true)">
-              {{ t("Все пройдены", "Complete all") }}</button
-            ><button @click="setAllQuests(false)">
+              {{ t("Все пройдены", "Complete all") }}</button><button
+              @click="setAllQuests(false)"
+            >
               {{ t("Снять все", "Clear all") }}
             </button>
           </div>
@@ -215,10 +225,11 @@
           </p>
           <div class="planner-quest-table">
             <div class="planner-quest-row planner-quest-row--heading">
-              <span>{{ t("Задание", "Quest") }}</span
-              ><span v-for="difficulty in difficulties" :key="difficulty.value">{{
-                t(difficulty.ru, difficulty.en)
-              }}</span>
+              <span>{{ t("Задание", "Quest") }}</span><span
+                v-for="difficulty in difficulties"
+                :key="difficulty.value"
+                >{{ t(difficulty.ru, difficulty.en) }}</span
+              >
             </div>
             <div v-for="quest in quests" :key="quest.key" class="planner-quest-row">
               <span
@@ -386,8 +397,9 @@
           "Игровые данные Blizzless 1.3.2 · 8 классов · 240 навыков · Серверные бонусы рунных слов",
           "Blizzless 1.3.2 game data · 8 classes · 240 skills · Server runeword bonuses"
         )
-      }}</span
-      ><span>{{ t("Автосохранение в этом браузере", "Autosaved in this browser") }}</span>
+      }}</span><span>{{
+        t("Автосохранение в этом браузере", "Autosaved in this browser")
+      }}</span>
     </div>
     <TheFooter />
     <PlannerBuildShare v-if="shareOpen" :build="store.build" @close="shareOpen = false" />
@@ -509,8 +521,9 @@
             :name="plannerClasses.find((c) => c.id === entry.build.classId)!.icon"
           />
           <div>
-            <strong>{{ entry.build.name || t("Без названия", "Untitled build") }}</strong
-            ><small
+            <strong>{{
+              entry.build.name || t("Без названия", "Untitled build")
+            }}</strong><small
               >{{
                 plannerClasses.find((c) => c.id === entry.build.classId)!.name[lang]
               }}
@@ -523,8 +536,7 @@
               libraryOpen = false;
             "
           >
-            {{ t("Открыть", "Load") }}</button
-          ><button
+            {{ t("Открыть", "Load") }}</button><button
             :aria-label="t('Удалить сохранённую сборку', 'Delete saved build')"
             @click="store.saved = store.saved.filter((s) => s.id !== entry.id)"
           >
@@ -594,8 +606,10 @@
             :data-quality="item.quality"
             @click="editStash(index)"
           >
-            {{ item.name }}</button
-          ><button :disabled="!canEquipFromStash(item)" @click="equipFromStash(index)">
+            {{ item.name }}</button><button
+            :disabled="!canEquipFromStash(item)"
+            @click="equipFromStash(index)"
+          >
             {{ t("Надеть", "Equip") }}</button
           ><button
             :aria-label="t('Удалить предмет из сундука', 'Remove stash item')"
@@ -666,6 +680,7 @@ import PlannerMaterialActions from "./planner/PlannerMaterialActions.vue";
 import PlannerMaterials from "./planner/PlannerMaterials.vue";
 import { plannerItemIdentity } from "@/utils/planner-item-art";
 import { fitsStashCell } from "@/utils/planner-item-movement";
+import { canEquipColossalItem } from "@/utils/planner-sockets";
 import { usePlannerGameData } from "@/composables/usePlannerGameData";
 import { assembleSocketedRuneword } from "@/utils/planner-item-catalog";
 import { gameSaveEntries, loadGameSaveExporter } from "@/utils/planner-game-save";
@@ -841,10 +856,16 @@ function closeStash() {
 function saveItem(item: PlannerItem, height: number) {
   const current = editor.value;
   if (!current) return;
-  if (current.kind === "equipment") store.build.equipment[current.slot] = item;
-  else if (current.kind === "mercenary")
-    store.build.mercenary.equipment[current.slot] = item;
-  else if (current.kind === "stash") {
+  if (current.kind === "equipment" || current.kind === "mercenary") {
+    if (
+      !store.equipItem(
+        current.kind === "equipment" ? "hero" : "mercenary",
+        current.slot,
+        item
+      )
+    )
+      return;
+  } else if (current.kind === "stash") {
     if (current.index < 0) {
       if (store.build.stash.length >= stashItemLimit) return;
       if (
@@ -897,6 +918,7 @@ function removeItem() {
   editor.value = null;
 }
 function canEquipFromStash(item: PlannerItem) {
+  if (!canEquipColossalItem(store.build, "hero", stashTarget.value, item)) return false;
   const base = plannerItemIdentity(item).baseCode;
   const native = nativeGame.value;
   if (!native) return false;
@@ -908,7 +930,7 @@ function canEquipFromStash(item: PlannerItem) {
 function equipFromStash(index: number) {
   if (!canEquipFromStash(store.build.stash[index])) return;
   const old = store.build.equipment[stashTarget.value];
-  store.build.equipment[stashTarget.value] = store.build.stash[index];
+  if (!store.equipItem("hero", stashTarget.value, store.build.stash[index])) return;
   if (old) store.build.stash[index] = old;
   else store.build.stash.splice(index, 1);
 }
@@ -1055,6 +1077,10 @@ const formatDate = (value: string) => {
 };
 const messageText = computed(() => {
   const messages: Record<string, [string, string]> = {
+    colossalLimit: [
+      "Можно надеть только один Colossal Jewel любого вида.",
+      "Only one Colossal Jewel of any type can be equipped.",
+    ],
     saved: [
       "Снимок сборки сохранён в этом браузере.",
       "Build snapshot saved in this browser.",

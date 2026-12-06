@@ -157,6 +157,14 @@
         </p>
       </details>
       <p v-if="error" class="planner-error" role="alert">{{ error }}</p>
+      <p v-if="store.colossalConflicts.length" class="planner-error" role="alert">
+        {{
+          t(
+            "Можно надеть только один Colossal Jewel любого вида. Уберите лишние вставки у героя или наёмника перед экспортом.",
+            "Only one Colossal Jewel of any type can be equipped. Remove extra inserts from the hero or mercenary before exporting."
+          )
+        }}
+      </p>
       <p v-if="downloaded" role="status">
         {{ t("Сохранён файл", "Saved file") }} {{ downloaded }}
       </p>
@@ -233,6 +241,7 @@ const ready = computed(
   () =>
     native.value &&
     !writing.value &&
+    !store.colossalConflicts.length &&
     validCharacterName(name.value) &&
     rows.value.every((row) =>
       row.options.some((option) => option.value === choices.value[row.entry.key])
@@ -315,6 +324,10 @@ async function download() {
   } catch (cause) {
     const code = cause instanceof GameSaveError ? cause.code : "validation";
     const messages: Record<string, [string, string]> = {
+      colossalLimit: [
+        "Можно надеть только один Colossal Jewel любого вида.",
+        "Only one Colossal Jewel of any type can be equipped.",
+      ],
       name: ["Проверьте имя персонажа.", "Check the character name."],
       gameMode: [
         "Для варлока нужен режим Reign of the Warlock.",

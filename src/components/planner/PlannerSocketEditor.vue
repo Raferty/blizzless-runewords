@@ -59,6 +59,14 @@
             {{ t(filter.ru, filter.en) }}
           </button>
         </div>
+        <p v-if="colossalInContext" class="planner-muted">
+          {{
+            t(
+              "Можно надеть только один Colossal Jewel любого вида.",
+              "Only one Colossal Jewel of any type can be equipped."
+            )
+          }}
+        </p>
         <div class="planner-socket-options">
           <button
             v-for="insert in options"
@@ -66,6 +74,15 @@
             type="button"
             :data-kind="insert.group"
             :aria-pressed="modelValue[index - 1] === insert.code"
+            :disabled="!canChoose(index, insert.code)"
+            :title="
+              !canChoose(index, insert.code)
+                ? t(
+                    'Уже выбран Colossal Jewel. Сначала уберите его.',
+                    'A Colossal Jewel is already selected. Remove it first.'
+                  )
+                : undefined
+            "
             @click="choose(index, insert.code)"
           >
             <img :src="base + insert.image_url.slice(1)" alt="" />
@@ -124,6 +141,8 @@ import {
   socketInsertVisual,
   socketCategory,
   socketInsertItem,
+  isColossalJewel,
+  canSelectSocketInsert,
 } from "@/utils/planner-sockets";
 import { socketSummaryLines } from "@/utils/planner-item-catalog";
 import type { GameSaveExporter } from "@/utils/planner-game-save";
@@ -136,6 +155,7 @@ const props = defineProps<{
   native: GameSaveExporter;
   characterLevel: number;
   readonly?: boolean;
+  colossalOutsideItem?: number;
 }>();
 const emit = defineEmits<{
   "update:modelValue": [value: (string | null)[]];
@@ -150,6 +170,16 @@ const base = import.meta.env.BASE_URL;
 const opened = ref<number>();
 const search = ref("");
 const group = ref("all");
+const colossalInContext = computed(
+  () => (props.colossalOutsideItem ?? 0) > 0 || props.modelValue.some(isColossalJewel)
+);
+const canChoose = (index: number, code: string | null) =>
+  canSelectSocketInsert(
+    props.modelValue,
+    index - 1,
+    code,
+    props.colossalOutsideItem ?? 0
+  );
 const triggers = ref<HTMLButtonElement[]>([]);
 const searchInput = ref<HTMLInputElement[]>([]);
 const filters = [
@@ -222,6 +252,7 @@ function toggle(index: number) {
   nextTick(() => searchInput.value[0]?.focus());
 }
 function choose(index: number, code: string | null) {
+  if (!canChoose(index, code)) return;
   const values = { ...props.item.socketPropertyValues };
   delete values[index - 1];
   emit("values", values);
