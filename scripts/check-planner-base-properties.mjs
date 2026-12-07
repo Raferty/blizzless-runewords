@@ -226,6 +226,57 @@ try {
     b.equipment.armor = unique;
     assert.equal(advancedBuildStats(b, codec, "en").stats.damageresist, expected, name);
   }
+  // Base and runeword lists can contain the same stat. The reader must add
+  // them before import separates the selected superior modifier/automod again.
+  for (const [name, code, property, stat] of [
+    ["Death", "7mp", "dmg%", "item_maxdamage_percent"],
+    ["Fortitude", "utp", "ac%", "item_armor_percent"],
+    ["Phoenix", "paf", undefined, "item_maxdamage_percent"],
+  ]) {
+    const value = {
+      ...item(code, "runeword"),
+      name,
+      propertyRoll: 1,
+      baseKind: name === "Death" ? "weapon" : name === "Fortitude" ? "armor" : "shield",
+    };
+    if (property) {
+      const mod = codec
+        .baseModifierOptions(value, "superiorMod")
+        .find((row) => row.definition.prop1 === property);
+      assert(mod, `${name} superior modifier`);
+      value.superiorMod = { id: mod.id, values: mod.ranges.map(({ max }) => max) };
+    } else {
+      const mod = codec
+        .baseModifierOptions(value, "automod")
+        .find((row) => row.definition.prop2 === "dmg%" && row.ranges[1].max === 65);
+      assert(mod, `${name} damage automod`);
+      value.automod = { id: mod.id, values: mod.ranges.map(({ max }) => max) };
+    }
+    applyItemRoll(codec, value, 1, "paladin");
+    const expected = combatItemStats(codec, value, "paladin")[stat];
+    const b = build();
+    b.stash = [value];
+    let restored = b;
+    for (let cycle = 0; cycle < 3; cycle++) {
+      const result = await exportRead(restored);
+      const saved = result.decoded.items.find((row) => row.type === code);
+      const nativeTotal = [...saved.magic_attributes, ...saved.runeword_attributes]
+        .filter((entry) => entry.id === data.itemStatCost[stat].id)
+        .reduce((sum, entry) => sum + entry.values[0], 0);
+      assert.equal(
+        nativeTotal,
+        expected,
+        `${name} native overlapping stat, cycle ${cycle}`
+      );
+      assert.equal(
+        combatItemStats(codec, result.imported.stash[0], "paladin")[stat],
+        expected,
+        `${name} imported overlapping stat, cycle ${cycle}`
+      );
+      restored = p.parseBuild(JSON.parse(JSON.stringify(result.imported)));
+      exports++;
+    }
+  }
   console.log(
     `Base properties: ${bases} bases checked, ${affected.length} intrinsic PDR bases; ${exports + 1} binary exports, six qualities, native/JSON cycles, Vortex and Enigma stacking, unique/set exclusions passed.`
   );

@@ -35,8 +35,25 @@ export const magicSocketJewels: Record<
     name: SocketInsert["name"];
     requiredLevel: number;
     definition: Record<string, string | number>;
+    affixIds?: string[];
   }
 > = {
+  j40ias: {
+    name: {
+      en: "Ruby Jewel of Fervor",
+      ru: "Рубиновый самоцвет стремительности (40/15)",
+    },
+    requiredLevel: 58,
+    affixIds: ["mp197", "ms170"],
+    definition: {
+      prop1: "new-dmg",
+      min1: 40,
+      max1: 40,
+      prop2: "swing1",
+      min2: 15,
+      max2: 15,
+    },
+  },
   j15fr: {
     name: { en: "Ruby Jewel of Fervor", ru: "Рубиновый самоцвет стремительности" },
     requiredLevel: 31,

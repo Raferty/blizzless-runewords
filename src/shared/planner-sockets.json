@@ -3476,6 +3476,40 @@
       }
     },
     {
+      "code": "j40ias",
+      "baseCode": "jew",
+      "group": "jewel",
+      "name": {
+        "en": "Ruby Jewel of Fervor",
+        "ru": "Рубиновый самоцвет стремительности (40/15)"
+      },
+      "requiredLevel": 58,
+      "image_url": "/images/planner/items/misc/gem/perfect_diamond1.webp",
+      "effects": {
+        "weapon": {
+          "skillBonuses": {},
+          "bonuses": {
+            "ias": 15
+          },
+          "classBonuses": {}
+        },
+        "helm": {
+          "skillBonuses": {},
+          "bonuses": {
+            "ias": 15
+          },
+          "classBonuses": {}
+        },
+        "shield": {
+          "skillBonuses": {},
+          "bonuses": {
+            "ias": 15
+          },
+          "classBonuses": {}
+        }
+      }
+    },
+    {
       "code": "j15fr",
       "baseCode": "jew",
       "group": "jewel",

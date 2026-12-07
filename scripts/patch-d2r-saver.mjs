@@ -39,6 +39,7 @@ const locationAfter =
         }
 ` + locationBefore;
 // Preserve base modifier IDs and correct the packed proc parameter decoding.
+// ED uses max within a property list; separate base/runeword lists must add.
 const itemParserPatches = [
   [
     "mods.push(`am${mkid(reader.bits(11))}`);",
@@ -50,7 +51,19 @@ const itemParserPatches = [
   ],
   [
     "if (runeword)\n                parseStats();",
-    "if (runeword) { item.baseStats = { ...stats }; parseStats(); }",
+    `if (runeword) {
+                item.baseStats = { ...stats };
+                const runewordStats = {};
+                parseStats(runewordStats);
+                for (const [stat, value] of Object.entries(runewordStats))
+                    stats[stat] = (stats[stat] || 0) + value;
+            }`,
+  ],
+  ["function parseStats() {", "function parseStats(target = stats) {"],
+  ["addStat(stats, stat, param, value);", "addStat(target, stat, param, value);"],
+  [
+    "addStat(stats, followStat, followParam, followValue);",
+    "addStat(target, followStat, followParam, followValue);",
   ],
   [
     "            param2 = value;\n            value = param & 63;\n            param = param >> 6;",
@@ -74,7 +87,13 @@ const itemParserPatches = [
 ];
 const source = await readFile(file, "utf8");
 const unpatched = itemParserPatches
-  .reduce((text, [before, after]) => text.replace(after, before), source)
+  .reduce(
+    (text, [before, after]) => text.replace(after, before),
+    source.replace(
+      "if (runeword) { item.baseStats = { ...stats }; parseStats(); }",
+      "if (runeword)\n                parseStats();"
+    )
+  )
   .replace(locationAfter, locationBefore)
   .replace(after, before)
   .replace(countAfter, countBefore)

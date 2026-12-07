@@ -237,6 +237,55 @@ try {
       code,
     ]);
   }
+  for (const [code, suffix, secondStat] of [
+    ["j40ias", "ms170", "item_fasterattackrate"],
+  ]) {
+    const build = planner.createBuild("barbarian");
+    build.charms = [];
+    build.equipment.mainHand = {
+      name: "Crystal Sword",
+      quality: "normal",
+      baseCode: "crs",
+      requiredLevel: 1,
+      notes: "",
+      bonuses: {},
+      sockets: 1,
+      socketedItems: [code],
+    };
+    const expected = { damagepercent: 40, [secondStat]: 15 };
+    assert.deepEqual(
+      combatItemStats(codec, build.equipment.mainHand, "barbarian"),
+      expected
+    );
+    let restored = build;
+    for (let cycle = 0; cycle < 3; cycle++) {
+      const bytes = await codec.exportCharacter(restored, {
+        name: "PerfectJewel",
+        choices: { "hero.mainHand": "crs" },
+        rolls: {},
+      });
+      const decoded = await read(bytes, constants, {
+        disableItemEnhancements: true,
+        extendedStash: true,
+      });
+      const child = decoded.items[0].socketed_items[0];
+      assert.equal(child.magic_prefix, 198);
+      assert.equal(child.magic_suffix, Number(suffix.slice(2)) + 1);
+      assert.equal(child.quality, 4);
+      for (const [stat, amount] of Object.entries(expected))
+        assert.deepEqual(
+          child.magic_attributes.find((row) => row.id === data.itemStatCost[stat].id)
+            .values,
+          [amount]
+        );
+      restored = planner.parseBuild(codec.importCharacter(bytes));
+      assert.deepEqual(restored.equipment.mainHand.socketedItems, [code]);
+      assert.deepEqual(
+        combatItemStats(codec, restored.equipment.mainHand, "barbarian"),
+        expected
+      );
+    }
+  }
   const variantBuild = planner.createBuild("druid");
   variantBuild.charms = [];
   variantBuild.stash = Array.from({ length: 6 }, (_, iconIndex) => ({
@@ -351,7 +400,7 @@ try {
     assert.throws(() => planner.parsePlannerItem({ ...item, socketedItems: ["r01"] }));
   }
   console.log(
-    "14 unique jewels, 2 magic presets and 6 loose/socketed graphics: images, properties, JSON and independent .d2s readback passed."
+    "14 unique jewels, 3 magic presets and 6 loose/socketed graphics: images, properties, JSON and independent .d2s readback passed."
   );
 } finally {
   await server.close();

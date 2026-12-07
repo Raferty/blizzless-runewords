@@ -684,11 +684,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
                   ? value
                   : items[value]?.quality === 7
                     ? (findCatalogId("uniqueItems", items[value]?.unique) ?? null)
-                    : items[value]?.base === "jew" &&
-                        items[value]?.stats.item_fasterattackrate === 15
-                      ? items[value]?.stats.fireresist === 30
-                        ? "j15fr"
-                        : "j15ar"
+                    : items[value]?.base === "jew"
+                      ? (magicSocketJewelCode(items[value]) ?? "jew")
                       : (items[value]?.base ?? null)
               ),
             }
@@ -1813,6 +1810,18 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         : undefined)
     );
   }
+  function magicSocketJewelCode(item: BinaryParsedItem): string | undefined {
+    const actual = Object.fromEntries(
+      Object.entries(item.stats).filter(([, value]) => value !== 0)
+    );
+    return Object.entries(magicSocketJewels).find(([, preset]) => {
+      const expected = definitionStats(preset.definition, "jew", 1);
+      return (
+        Object.keys(actual).length === Object.keys(expected).length &&
+        Object.entries(expected).every(([stat, value]) => actual[stat] === value)
+      );
+    })?.[0];
+  }
   function socketBonuses(
     code: string,
     category: "weapon" | "helm" | "shield",
@@ -2539,6 +2548,12 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           multiple_pictures: selected?.iconIndex === undefined ? 0 : 1,
           picture_id: selected?.iconIndex ?? 0,
           unique_id: jewel ? saveId("uniqueItems", code) : 0,
+          magic_prefix: saveAffixId(
+            customJewel?.affixIds?.find((id) => id.startsWith("mp"))
+          ),
+          magic_suffix: saveAffixId(
+            customJewel?.affixIds?.find((id) => id.startsWith("ms"))
+          ),
           set_id: 0,
           runeword_id: 0,
           runeword_attributes: [],
