@@ -1114,6 +1114,37 @@ try {
     assert.equal(raw.profile.mercLevel, 90, merc.value);
     assert(raw.profile.merc, merc.value);
     assert.equal(codec.importCharacter(bytes).mercenary.type, merc.value);
+    const rows = data.hireling[raw.profile.merc].filter((row) => row.version === 100);
+    const levels = new Set([
+      90,
+      98,
+      ...rows.flatMap((row) => [row.level - 1, row.level, row.level + 1]),
+    ]);
+    for (const level of levels) {
+      if (level < rows[0].level || level > 98) continue;
+      build.level = 99;
+      build.mercenary.level = level;
+      const { read, raw, bytes } = await verify(build);
+      const row = rows.filter((row) => row.level <= level).at(-1);
+      const experience = row.explvl * level * level * (level + 1);
+      assert.equal(read.header.merc_experience, experience, `${merc.value} ${level} XP`);
+      assert.equal(raw.profile.mercLevel, level, `${merc.value} ${level} read`);
+      assert.equal(codec.importCharacter(bytes).mercenary.level, level);
+      if (level === 98) {
+        // The old first-row coefficient exported this as 98, but the game
+        // loaded a level-92 cold rogue. Inspect the actual header, not just
+        // an exporter/importer round trip with the same incorrect formula.
+        const old = bytes.slice();
+        const view = new DataView(old.buffer);
+        view.setUint32(171, rows[0].explvl * 98 * 98 * 99, true);
+        view.setUint32(12, native.saveChecksum(old), true);
+        if (merc.value === "rogue-cold") {
+          assert.equal(view.getUint32(171, true), 99_833_580);
+          assert.equal(codec.readCharacter(old).profile.mercLevel, 92);
+          assert.equal(codec.importCharacter(old).mercenary.level, 92);
+        }
+      }
+    }
   }
   for (const [type, base, other, nativeClass] of [
     ["barbarian-frenzy", "7cr", "7wa", 560],

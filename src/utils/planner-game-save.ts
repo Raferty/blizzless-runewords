@@ -270,6 +270,19 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
   const saveAffixId = (id?: string) => (id ? Number(id.slice(2)) + 1 : 0);
   const plannerAffixId = (id?: string) =>
     id ? id.slice(0, 2) + String(Number(id.slice(2)) - 1).padStart(3, "0") : undefined;
+  function hirelingRow(id: string, level: number, expansion = true) {
+    const rows = (
+      gd.hireling[id] as unknown as
+        { version: number; level: number; explvl: number }[] | undefined
+    )?.filter((row) => row.version === (expansion ? 100 : 0));
+    return rows?.reduce(
+      (best, row) =>
+        row.level <= level && (!best || row.level > best.level) ? row : best,
+      rows[0]
+    );
+  }
+  const hirelingExperience = (level: number, factor: number) =>
+    factor * level ** 2 * (level + 1);
   function readCharacter(bytes: Uint8Array) {
     if (!reader) {
       const readData = structuredClone(data);
@@ -292,7 +305,25 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       }
       reader = D2RSaver.fromData(readData, locale);
     }
-    return reader.readD2S(bytes);
+    const decoded = reader.readD2S(bytes);
+    if (decoded.profile.merc) {
+      // The dependency uses the first hireling row for every level. Blizzless
+      // changes Exp/Lvl between brackets; the game derives the level from XP.
+      const expansion = bytes[248] === 2 || bytes[248] === 3 || !!(bytes[20]! & 0x20);
+      const experience = new DataView(
+        bytes.buffer,
+        bytes.byteOffset,
+        bytes.byteLength
+      ).getUint32(171, true);
+      let level = 1;
+      for (let next = 2; next <= 98; next++) {
+        const row = hirelingRow(decoded.profile.merc, next, expansion);
+        if (!row || experience < hirelingExperience(next, row.explvl)) break;
+        level = next;
+      }
+      decoded.profile.mercLevel = level;
+    }
+    return decoded;
   }
 
   function storedItems(
@@ -2018,14 +2049,13 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
             matchesMercenary(build.mercenary.type, row as unknown as Definition)
           )
       );
-      const row = match?.[1]?.[0] as unknown as
-        { level: number; explvl: number } | undefined;
+      const row = match && hirelingRow(match[0], build.mercenary.level);
       if (!match || !row || build.mercenary.level < row.level)
         throw new GameSaveError("mercenary");
       profile.merc = match[0];
       profile.mercLevel = build.mercenary.level;
       profile.mercName = 0;
-      mercXP = row.explvl * build.mercenary.level ** 2 * (build.mercenary.level + 1);
+      mercXP = hirelingExperience(build.mercenary.level, row.explvl);
     }
     const items: Record<number | string, BinaryParsedItem> = {};
     const runewordProperties = new Map<number, Record<string, number>>();
@@ -2673,6 +2703,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       toHex(check.profile.rawGolem ?? []) !== (build.nativeState?.golem ?? "6b6600") ||
       check.profile.class !== profile.class ||
       check.profile.level !== profile.level ||
+      (profile.merc && check.profile.mercLevel !== profile.mercLevel) ||
       Object.keys(check.profile.items).length !== Object.keys(profile.items).length ||
       Object.keys(check.profile.mercItems).length !==
         Object.keys(profile.mercItems).length ||
