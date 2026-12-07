@@ -1,0 +1,35 @@
+{
+  "source": "Blizzless uniqueItems and verified cube outputs; intrinsic properties only, excluding socket/runeword bonuses",
+  "cubeSha256": "ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
+  "forbidden": [
+    "unique130",
+    "unique153",
+    "unique253",
+    "unique260",
+    "unique261",
+    "unique262",
+    "unique264",
+    "unique311",
+    "unique317",
+    "unique338",
+    "unique344",
+    "unique475",
+    "unique705",
+    "unique727",
+    "unique713"
+  ],
+  "required": [
+    "unique158",
+    "unique175",
+    "unique258",
+    "unique288",
+    "unique291",
+    "unique324",
+    "unique333",
+    "unique334",
+    "unique342",
+    "unique386",
+    "unique702"
+  ],
+  "recipeExceptions": []
+}

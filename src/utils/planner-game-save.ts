@@ -59,6 +59,7 @@ import {
   baseSkillStats,
 } from "./planner-base-skills";
 import { layoutStashItems } from "./planner-stash";
+import { invalidEtherealItems, invalidItemEthereal } from "./planner-ethereal";
 import { isContainerBase, isTome, isWorldstoneShard } from "./planner-item-art";
 import {
   socketCategory,
@@ -1925,6 +1926,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
   ): Promise<Uint8Array> {
     const build = parseBuild(input);
     if (colossalJewelConflicts(build).length) throw new GameSaveError("colossalLimit");
+    if (invalidEtherealItems(build).length) throw new GameSaveError("etherealUnique");
     // Also repair drafts imported before socket-affix recovery was corrected.
     // parseBuild owns these item copies; exporting must not mutate the draft.
     for (const { item } of gameSaveEntries(build))
@@ -2077,6 +2079,14 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       return id;
     }
     for (const { entry, choice, base } of entries) {
+      if (
+        invalidItemEthereal({
+          ...entry.item,
+          catalogId: choice.unique ?? entry.item.catalogId,
+          baseCode: choice.base,
+        })
+      )
+        throw new GameSaveError("etherealUnique");
       if (
         entry.item.iconIndex !== undefined &&
         (!Number.isInteger(entry.item.iconIndex) ||

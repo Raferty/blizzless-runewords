@@ -74,6 +74,15 @@
         )
       }}
     </p>
+    <p v-if="store.etherealConflicts.length" class="planner-error" role="alert">
+      {{
+        t(
+          "В сборке есть невозможные эфирные уникальные предметы со встроенным Indestructible. Откройте их редактор и примените обычную версию перед экспортом .d2s.",
+          "The build contains impossible ethereal uniques with inherent Indestructible. Open their editor and apply the non-ethereal version before exporting .d2s."
+        )
+      }}
+      {{ store.etherealConflicts.map((item) => item.name).join(", ") }}
+    </p>
     <p v-if="!store.storageAvailable" class="planner-error">
       {{
         t(
@@ -1077,6 +1086,10 @@ const formatDate = (value: string) => {
 };
 const messageText = computed(() => {
   const messages: Record<string, [string, string]> = {
+    etherealUnique: [
+      "Этот уникальный предмет со встроенным Indestructible не может быть эфирным.",
+      "This unique item has inherent Indestructible and cannot be ethereal.",
+    ],
     colossalLimit: [
       "Можно надеть только один Colossal Jewel любого вида.",
       "Only one Colossal Jewel of any type can be equipped.",

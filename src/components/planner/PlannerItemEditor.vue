@@ -226,10 +226,26 @@
                   ><input
                     v-model="item.ethereal"
                     type="checkbox"
-                    :disabled="!!selectedCraft && !canToggleCraftEthereal"
+                    :disabled="
+                      etherealRule !== 'optional' ||
+                      (!!selectedCraft && !canToggleCraftEthereal)
+                    "
                   />
                   {{ t("Эфирный", "Ethereal") }}</label
                 >
+                <small v-if="etherealRule !== 'optional'" class="planner-muted">
+                  {{
+                    etherealRule === "forbidden"
+                      ? t(
+                          "Этот уникальный предмет со встроенным Indestructible не может быть эфирным.",
+                          "This unique item has inherent Indestructible and cannot be ethereal."
+                        )
+                      : t(
+                          "Этот уникальный предмет всегда эфирный.",
+                          "This unique item is always ethereal."
+                        )
+                  }}
+                </small>
               </div>
             </div>
           </div>
@@ -440,6 +456,7 @@
             !item.name.trim() ||
             !inventoryFits ||
             colossalConflict ||
+            invalidItemEthereal(item) ||
             !craftAffixesComplete
           "
         >
@@ -454,6 +471,7 @@ import PlannerBaseModifierEditor from "./PlannerBaseModifierEditor.vue";
 import PlannerBaseSkillEditor from "./PlannerBaseSkillEditor.vue";
 import { retainBaseSkills, inheritRunewordBase } from "@/utils/planner-base-skills";
 import { normalizeClassCharm } from "@/utils/planner-properties";
+import { itemEtherealRule, invalidItemEthereal } from "@/utils/planner-ethereal";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from "vue";
 import PlannerItemBrowser from "./PlannerItemBrowser.vue";
 import PlannerIcon from "./PlannerIcon.vue";
@@ -881,10 +899,22 @@ const canToggleCraftEthereal = computed(
         variant.bases.includes(item.value.baseCode ?? "")
     )
 );
+const etherealRule = computed(() => itemEtherealRule(item.value));
+watch(
+  etherealRule,
+  (rule) => {
+    if (rule !== "optional") item.value.ethereal = rule === "required";
+  },
+  { immediate: true }
+);
 watch(
   () => item.value.ethereal,
   (value, previous) => {
     if (!!value === !!previous) return;
+    if (etherealRule.value !== "optional") {
+      item.value.ethereal = etherealRule.value === "required";
+      return;
+    }
     if (!selectedCraft.value || !native.value) return;
     if (!craftVariant(item.value)) {
       item.value.ethereal = previous;
@@ -1253,6 +1283,7 @@ function save() {
     !item.value.name.trim() ||
     !inventoryFits.value ||
     colossalConflict.value ||
+    invalidItemEthereal(item.value) ||
     !craftAffixesComplete.value
   )
     return;

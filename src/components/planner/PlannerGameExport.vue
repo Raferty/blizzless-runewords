@@ -165,6 +165,14 @@
           )
         }}
       </p>
+      <p v-if="store.etherealConflicts.length" class="planner-error" role="alert">
+        {{
+          t(
+            "Исправьте невозможные эфирные уникальные предметы со встроенным Indestructible перед экспортом.",
+            "Fix impossible ethereal uniques with inherent Indestructible before exporting."
+          )
+        }}
+      </p>
       <p v-if="downloaded" role="status">
         {{ t("Сохранён файл", "Saved file") }} {{ downloaded }}
       </p>
@@ -242,6 +250,7 @@ const ready = computed(
     native.value &&
     !writing.value &&
     !store.colossalConflicts.length &&
+    !store.etherealConflicts.length &&
     validCharacterName(name.value) &&
     rows.value.every((row) =>
       row.options.some((option) => option.value === choices.value[row.entry.key])
@@ -324,6 +333,10 @@ async function download() {
   } catch (cause) {
     const code = cause instanceof GameSaveError ? cause.code : "validation";
     const messages: Record<string, [string, string]> = {
+      etherealUnique: [
+        "Уникальный предмет со встроенным Indestructible не может быть эфирным.",
+        "A unique item with inherent Indestructible cannot be ethereal.",
+      ],
       colossalLimit: [
         "Можно надеть только один Colossal Jewel любого вида.",
         "Only one Colossal Jewel of any type can be equipped.",
