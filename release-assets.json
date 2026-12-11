@@ -1,15 +1,15 @@
 {
   "version": 1,
   "assets": [
+    "assets/CharacterPlanner-AMiETyTi.js",
     "assets/CharacterPlanner-BPugiaZP.css",
-    "assets/CharacterPlanner-CuCAYFyZ.js",
     "assets/PlannerBuildShare-CRT53QXs.css",
-    "assets/PlannerBuildShare-CS3sLdKw.js",
-    "assets/PlannerGameExport-B6Y08gHi.js",
+    "assets/PlannerBuildShare-Cw29sGs7.js",
+    "assets/PlannerGameExport-BoJQhyrp.js",
     "assets/RecipesCatalog-BbL4g-Ya.css",
-    "assets/RecipesCatalog-_MXfz0U2.js",
-    "assets/cube-4WFIPY1A.js",
-    "assets/index-Bu-J5BuW.js",
+    "assets/RecipesCatalog-Bv6JRWlZ.js",
+    "assets/cube-BaRMgz-r.js",
+    "assets/index-CBfCu-yD.js",
     "assets/index-D0P7BHyZ.css",
     "assets/planner-affixes-C-ripRCy.js",
     "assets/planner-item-art-xDlXdxhv.js"
