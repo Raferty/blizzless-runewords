@@ -251,6 +251,7 @@ const ready = computed(
     !writing.value &&
     !store.colossalConflicts.length &&
     !store.etherealConflicts.length &&
+    !store.craftWeaponConflicts.length &&
     validCharacterName(name.value) &&
     rows.value.every((row) =>
       row.options.some((option) => option.value === choices.value[row.entry.key])
@@ -333,6 +334,10 @@ async function download() {
   } catch (cause) {
     const code = cause instanceof GameSaveError ? cause.code : "validation";
     const messages: Record<string, [string, string]> = {
+      craftAffixes: [
+        "Оружие не соответствует аффиксам рецепта крафта. Исправьте аффиксы в редакторе.",
+        "The weapon does not match its crafting recipe affixes. Fix the affixes in the item editor.",
+      ],
       uniqueSockets: [
         "Недопустимое число сокетов уникального предмета. Исправьте его в редакторе.",
         "Invalid unique item socket count. Fix it in the item editor.",
@@ -377,7 +382,7 @@ async function download() {
     };
     error.value = t(...(messages[code] ?? messages.validation));
     if (
-      ["base", "uniqueSockets"].includes(code) &&
+      ["base", "uniqueSockets", "craftAffixes"].includes(code) &&
       cause instanceof GameSaveError &&
       cause.detail
     )

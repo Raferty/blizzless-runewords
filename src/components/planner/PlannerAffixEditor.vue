@@ -118,7 +118,7 @@
   </section>
 </template>
 <script setup lang="ts">
-import { isRequiredCraftAffix } from "@/utils/planner-crafts";
+import { canAddCraftAffix, isRequiredCraftAffix } from "@/utils/planner-crafts";
 import UiIcon from "@/components/ui/UiIcon.vue";
 import { computed, nextTick, ref, useId } from "vue";
 import { bonusFields, plannerClasses } from "@/shared/planner";
@@ -127,7 +127,6 @@ import { useText } from "@/composables/useText";
 import {
   itemAffixes,
   affixById,
-  canAddAffix,
   affixCountLimit,
   newAffix,
   affixDefinition,
@@ -193,7 +192,7 @@ function searchText(affix: ItemAffix) {
 }
 const options = computed(() =>
   itemAffixes
-    .filter((a) => canAddAffix(a, props.item))
+    .filter((a) => canAddCraftAffix(a, props.item))
     .filter((a) =>
       searchText(a).toLocaleLowerCase().includes(search.value.trim().toLocaleLowerCase())
     )
@@ -220,7 +219,7 @@ function escape(event: KeyboardEvent) {
   }
 }
 function add(affix: ItemAffix) {
-  if (!canAddAffix(affix, props.item)) return;
+  if (!canAddCraftAffix(affix, props.item)) return;
   emit("update:affixes", [...(props.item.affixes ?? []), newAffix(affix)]);
   close();
 }

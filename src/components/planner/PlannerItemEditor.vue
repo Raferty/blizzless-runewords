@@ -353,6 +353,14 @@
                 "Requires the of the Apprentice suffix (+10% FCR)."
               )
             }}</span>
+            <span v-if="missingCraftWeaponAffixes(item).length">
+              {{ t("Рецепт требует", "Recipe requires") }}:
+              {{
+                missingCraftWeaponAffixes(item)
+                  .map((affix) => affix.name)
+                  .join(", ")
+              }}.
+            </span>
             {{ t("Нужно случайных аффиксов", "Required random affixes") }}:
             {{ craftAffixMinimum(item.itemLevel ?? 99) }} ({{ t("сейчас", "selected") }}
             {{ item.affixes?.length ?? 0 }}).
@@ -495,6 +503,7 @@ import {
   craftVariant,
   createCraftedItem,
   hasRequiredCraftAffixes,
+  missingCraftWeaponAffixes,
   craftAffixMinimum,
 } from "@/utils/planner-crafts";
 import { cubeCatalog, cubeIngredients } from "@/utils/cube";
@@ -900,6 +909,7 @@ const craftAffixesComplete = computed(
   () =>
     !item.value.craftId ||
     (hasRequiredCraftAffixes(item.value) &&
+      !missingCraftWeaponAffixes(item.value).length &&
       (item.value.affixes?.length ?? 0) >= craftAffixMinimum(item.value.itemLevel ?? 99))
 );
 const canToggleCraftEthereal = computed(

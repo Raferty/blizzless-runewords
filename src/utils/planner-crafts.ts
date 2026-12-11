@@ -3,7 +3,13 @@ import type { PlannerItem } from "@/types/planner";
 import type { LocalizedName } from "@/types/runeword";
 import type { GameSaveExporter } from "./planner-game-save";
 import type { ClassId } from "@/types/planner";
-import { affixById, canAddAffix, newAffix } from "./planner-affixes";
+import {
+  affixById,
+  affixFits,
+  canAddAffix,
+  newAffix,
+  type ItemAffix,
+} from "./planner-affixes";
 
 export interface CraftVariant {
   ethereal: boolean;
@@ -37,10 +43,46 @@ export function craftDefinition(item: PlannerItem) {
     throw Error("Invalid crafting recipe or base");
   return variant.definition;
 }
-// Both Greater Caster recipes guarantee Apprentice. Other cube preferences can roll differently.
+// These weapon recipes prescribe Vicious (and Readiness for Missile).
+// At four affixes both kinds must occur; at lower levels a kind can be absent.
+const restrictedWeaponRecipes = new Set(["battle_hardened_weapon", "weapon"]);
+export function requiredCraftWeaponAffixes(item: PlannerItem) {
+  if (item.quality !== "crafted" || !restrictedWeaponRecipes.has(item.craftId ?? ""))
+    return [];
+  return (craftVariant(item)?.preferredAffixes ?? []).flatMap((id) => {
+    const affix = affixById.get(id);
+    return affix &&
+      affixFits(affix, item) &&
+      (craftAffixMinimum(item.itemLevel ?? 99) === 4 ||
+        item.affixes?.some((row) => affixById.get(row.id)?.kind === affix.kind))
+      ? [affix]
+      : [];
+  });
+}
+export function missingCraftWeaponAffixes(item: PlannerItem) {
+  return requiredCraftWeaponAffixes(item).filter(
+    (affix) => !item.affixes?.some((row) => row.id === affix.id)
+  );
+}
+export function canAddCraftAffix(affix: ItemAffix, item: PlannerItem) {
+  const candidate = { ...item, affixes: [...(item.affixes ?? []), newAffix(affix)] };
+  return (
+    canAddAffix(affix, item) &&
+    !requiredCraftWeaponAffixes(candidate).some(
+      (required) =>
+        required.kind === affix.kind &&
+        required.group === affix.group &&
+        required.id !== affix.id
+    )
+  );
+}
+// Keep existing Greater Caster validation; weapon legacy imports remain repairable.
 const greaterCasterRecipes = new Set(["great_cast_amu", "ring"]);
 export function isRequiredCraftAffix(item: PlannerItem, id: string) {
-  return greaterCasterRecipes.has(item.craftId ?? "") && id === "ms173";
+  return (
+    (greaterCasterRecipes.has(item.craftId ?? "") && id === "ms173") ||
+    requiredCraftWeaponAffixes(item).some((affix) => affix.id === id)
+  );
 }
 export function hasRequiredCraftAffixes(item: PlannerItem) {
   return (

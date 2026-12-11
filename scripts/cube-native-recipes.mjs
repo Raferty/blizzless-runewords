@@ -486,8 +486,8 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
       part(
         "weapon",
         1,
-        "+110% усиленного урона; приоритетный префикс Vicious",
-        "+110% Enhanced Damage; preferred prefix: Vicious"
+        "+110% усиленного урона; префикс Vicious (+31–40% ED) исключает Cruel. С Grandmaster’s — до 350% ED без вставок.",
+        "+110% Enhanced Damage; Vicious (+31–40% ED) excludes Cruel. With Grandmaster’s: up to 350% ED before inserts."
       ),
     ],
     "Вместо джевела подходит распылённый джевел.",
@@ -530,8 +530,8 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
     part("Jewel"),
   ];
   missile.result[0].notes = localized(
-    "+35–45 к минимальному урону, +20% скорости атаки, +50–60% усиленного урона. Приоритетные аффиксы: Vicious и of Readiness.",
-    "+35–45 Minimum Damage, +20% Increased Attack Speed, +50–60% Enhanced Damage. Preferred affixes: Vicious and of Readiness."
+    "+35–45 к минимальному урону, +20% скорости атаки, +50–60% усиленного урона. Vicious (+31–40% ED) и of Readiness (+10% IAS) исключают Cruel и Quickness. С Grandmaster’s — до 300% ED и 30% IAS без вставок.",
+    "+35–45 Minimum Damage, +20% Increased Attack Speed, +50–60% Enhanced Damage. Vicious (+31–40% ED) and of Readiness (+10% IAS) exclude Cruel and Quickness. With Grandmaster’s: up to 300% ED and 30% IAS before inserts."
   );
   const andy = catalog.recipes.find((entry) => entry.key === "andy");
   provenance.andy = check([2755], ["usk,mag", "cr3,qty=4"], "Andariel's Visage", {

@@ -1,4 +1,5 @@
 import { MissingCraftSuffixError } from "@/utils/planner-game-save-error";
+import { missingCraftWeaponAffixes } from "@/utils/planner-crafts";
 import { describeImportError, type ImportIssue } from "@/utils/planner-import-error";
 import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
@@ -114,7 +115,21 @@ export const usePlannerStore = defineStore("planner", () => {
   const colossalConflicts = computed(() => colossalJewelConflicts(build.value));
   const etherealConflicts = computed(() => invalidEtherealItems(build.value));
   const uniqueSocketConflicts = computed(() => invalidUniqueSocketItems(build.value));
+  const craftWeaponConflicts = computed(() =>
+    [
+      ...Object.values(build.value.equipment),
+      ...Object.values(build.value.mercenary.equipment),
+      ...build.value.charms,
+      ...build.value.stash,
+    ].filter(
+      (item): item is PlannerItem => !!item && !!missingCraftWeaponAffixes(item).length
+    )
+  );
   function equipItem(owner: ColossalOwner, slot: EquipmentSlot, item: PlannerItem) {
+    if (missingCraftWeaponAffixes(item).length) {
+      message.value = "craftAffixes";
+      return false;
+    }
     if (invalidUniqueSockets(item)) {
       message.value = "uniqueSockets";
       return false;
@@ -278,6 +293,7 @@ export const usePlannerStore = defineStore("planner", () => {
     colossalConflicts,
     etherealConflicts,
     uniqueSocketConflicts,
+    craftWeaponConflicts,
     equipItem,
     drafts,
     saved,

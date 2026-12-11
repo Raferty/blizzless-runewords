@@ -424,9 +424,9 @@ try {
     );
     const item = createCraftedItem(codec, "weapon", "9ts", 99, "sorceress");
     item.affixes = [
+      { id: "mp187", values: [40] },
       { id: "mp392", values: [21] },
-      { id: "mp410", values: [11] },
-      { id: "mp417", values: [5] },
+      { id: "ms165", values: [0] },
       { id: "ms418", values: [0] },
     ];
     Object.assign(item, codec.itemBonuses(item, "sorceress"));
@@ -460,10 +460,10 @@ try {
     assert.equal(combinedStats["item_skillonattack#36#8"], 5);
   }
   {
-    const { createCraftedItem } = await server.ssrLoadModule(
+    const { createCraftedItem, canAddCraftAffix } = await server.ssrLoadModule(
       "/src/utils/planner-crafts.ts"
     );
-    const { affixById, newAffix, canAddAffix } = await server.ssrLoadModule(
+    const { affixById, newAffix } = await server.ssrLoadModule(
       "/src/utils/planner-affixes.ts"
     );
     for (const [base, recipe, prefix, tab] of [
@@ -473,14 +473,17 @@ try {
     ])
       for (const intrinsic of [0, 1, 3]) {
         const item = createCraftedItem(codec, recipe, base, 99, "amazon");
-        item.affixes = [newAffix(affixById.get(prefix))];
-        for (const kind of ["prefix", "prefix", "suffix"]) {
-          const next = [...affixById.values()].find(
-            (affix) => affix.kind === kind && canAddAffix(affix, item)
+        item.affixes.push(newAffix(affixById.get(prefix)));
+        while (item.affixes.length < 4) {
+          const next = [...affixById.values()].find((affix) =>
+            canAddCraftAffix(affix, item)
           );
           assert(next);
           item.affixes.push(newAffix(next));
         }
+        item.affixes.sort(
+          (a, b) => Number(a.id.startsWith("ms")) - Number(b.id.startsWith("ms"))
+        );
         if (intrinsic) item.baseSkillTab = { tab, value: intrinsic };
         Object.assign(item, codec.itemBonuses(item, "amazon"));
         const build = planner.createBuild("amazon");

@@ -75,6 +75,7 @@ import {
   craftVariant,
   craftAffixMinimum,
   hasRequiredCraftAffixes,
+  missingCraftWeaponAffixes,
 } from "./planner-crafts";
 import { stashSupplies } from "./planner-supplies";
 import {
@@ -2155,6 +2156,12 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         );
       if (!hasRequiredCraftAffixes(entry.item))
         throw new GameSaveError("property", entry.item.name + ": of the Apprentice");
+      const missingCraftAffixes = missingCraftWeaponAffixes(entry.item);
+      if (missingCraftAffixes.length)
+        throw new GameSaveError(
+          "craftAffixes",
+          `${entry.item.name}: ${missingCraftAffixes.map((affix) => affix.name).join(", ")}`
+        );
       if (entry.item.affixes?.length)
         parseAffixes(entry.item.affixes, { ...entry.item, baseCode: choice.base });
       const item: BinaryParsedItem = {

@@ -19,9 +19,17 @@ try {
     craftAffixMinimum,
     hasRequiredCraftAffixes,
     isRequiredCraftAffix,
+    missingCraftWeaponAffixes,
+    canAddCraftAffix,
   } = await server.ssrLoadModule("/src/utils/planner-crafts.ts");
-  const { itemAffixes, canAddAffix, newAffix, affixStats, affixRequiredLevel } =
-    await server.ssrLoadModule("/src/utils/planner-affixes.ts");
+  const {
+    itemAffixes,
+    affixById,
+    canAddAffix,
+    newAffix,
+    affixStats,
+    affixRequiredLevel,
+  } = await server.ssrLoadModule("/src/utils/planner-affixes.ts");
   const { createGameSaveExporter, gameSaveEntries } = await server.ssrLoadModule(
     "/src/utils/planner-game-save.ts"
   );
@@ -116,6 +124,63 @@ try {
     }
   }
   const missile = createCraftedItem(native, "weapon", "amf", 90, "amazon");
+  for (const [recipe, base, expectedEd, expectedIas] of [
+    ["battle_hardened_weapon", "7fb", 350, 40],
+    ["weapon", "7bk", 300, 30],
+  ]) {
+    const item = createCraftedItem(native, recipe, base, 92, "barbarian");
+    assert(isRequiredCraftAffix(item, "mp187"));
+    assert(!canAddCraftAffix(affixById.get("mp668"), { ...item, affixes: [] }));
+    if (recipe === "weapon") {
+      assert(isRequiredCraftAffix(item, "ms165"));
+      assert(!canAddCraftAffix(affixById.get("ms168"), { ...item, affixes: [] }));
+    }
+    for (const id of recipe === "weapon" ? ["mp264"] : ["mp264", "ms168", "mp419"]) {
+      const affix = affixById.get(id);
+      assert(canAddCraftAffix(affix, item), id);
+      item.affixes.push(newAffix(affix));
+    }
+    while (item.affixes.length < 4) {
+      const affix = itemAffixes.find((row) => canAddCraftAffix(row, item));
+      assert(affix);
+      item.affixes.push(newAffix(affix));
+    }
+    const stats = {
+      ...affixStats(item),
+    };
+    const fixed = native.propertyStats(
+      craftById.get(recipe).variants[0].definition,
+      base,
+      1
+    );
+    assert.equal(stats.item_maxdamage_percent + fixed.item_maxdamage_percent, expectedEd);
+    assert.equal(
+      (stats.item_fasterattackrate || 0) + (fixed.item_fasterattackrate || 0),
+      expectedIas
+    );
+    assert.equal(missingCraftWeaponAffixes(item).length, 0);
+    item.sockets = stats.item_numsockets || 0;
+    const invalid = structuredClone(item);
+    invalid.affixes = invalid.affixes.map((row) =>
+      row.id === "mp187" ? newAffix(affixById.get("mp668")) : row
+    );
+    assert.equal(missingCraftWeaponAffixes(invalid)[0].name, "Vicious");
+    const legacy = parsePlannerItem(invalid);
+    assert.deepEqual(legacy.affixes, invalid.affixes, "Legacy craft remains repairable");
+    const b = createBuild("barbarian");
+    b.charms = [];
+    b.stash = [{ ...invalid, stashPosition: 0 }];
+    await assert.rejects(
+      native.exportCharacter(b, saveOptions(b, "expansion")),
+      (error) => error.code === "craftAffixes" && error.detail.includes("Vicious")
+    );
+    b.stash = [{ ...item, stashPosition: 0 }];
+    const bytes = await native.exportCharacter(b, saveOptions(b, "expansion"));
+    assert.equal(
+      missingCraftWeaponAffixes(native.importCharacter(bytes).stash[0]).length,
+      0
+    );
+  }
   const oldMissile = parsePlannerItem({
     ...missile,
     propertyValues: { 1: 40, 3: 60 },
