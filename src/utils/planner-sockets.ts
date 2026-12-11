@@ -54,6 +54,22 @@ export const magicSocketJewels: Record<
       max2: 15,
     },
   },
+  j40max: {
+    name: {
+      en: "Ruby Jewel of Carnage",
+      ru: "Рубиновый самоцвет бойни (40/15)",
+    },
+    requiredLevel: 58,
+    affixIds: ["mp197", "ms221"],
+    definition: {
+      prop1: "new-dmg",
+      min1: 40,
+      max1: 40,
+      prop2: "dmg-max",
+      min2: 15,
+      max2: 15,
+    },
+  },
   j15fr: {
     name: { en: "Ruby Jewel of Fervor", ru: "Рубиновый самоцвет стремительности" },
     requiredLevel: 31,

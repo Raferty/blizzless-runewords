@@ -239,6 +239,7 @@ try {
   }
   for (const [code, suffix, secondStat] of [
     ["j40ias", "ms170", "item_fasterattackrate"],
+    ["j40max", "ms221", "maxdamage"],
   ]) {
     const build = planner.createBuild("barbarian");
     build.charms = [];
@@ -252,6 +253,8 @@ try {
       sockets: 1,
       socketedItems: [code],
     };
+    assert.deepEqual(planner.parseBuild(JSON.parse(JSON.stringify(build))), build);
+    assert.deepEqual(planner.decodeBuild(planner.encodeBuild(build)), build);
     const expected = { damagepercent: 40, [secondStat]: 15 };
     assert.deepEqual(
       combatItemStats(codec, build.equipment.mainHand, "barbarian"),
@@ -400,7 +403,7 @@ try {
     assert.throws(() => planner.parsePlannerItem({ ...item, socketedItems: ["r01"] }));
   }
   console.log(
-    "14 unique jewels, 3 magic presets and 6 loose/socketed graphics: images, properties, JSON and independent .d2s readback passed."
+    "14 unique jewels, 4 magic presets and 6 loose/socketed graphics: images, properties, JSON and independent .d2s readback passed."
   );
 } finally {
   await server.close();

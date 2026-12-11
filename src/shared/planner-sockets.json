@@ -3510,6 +3510,34 @@
       }
     },
     {
+      "code": "j40max",
+      "baseCode": "jew",
+      "group": "jewel",
+      "name": {
+        "en": "Ruby Jewel of Carnage",
+        "ru": "Рубиновый самоцвет бойни (40/15)"
+      },
+      "requiredLevel": 58,
+      "image_url": "/images/planner/items/misc/gem/perfect_diamond1.webp",
+      "effects": {
+        "weapon": {
+          "skillBonuses": {},
+          "bonuses": {},
+          "classBonuses": {}
+        },
+        "helm": {
+          "skillBonuses": {},
+          "bonuses": {},
+          "classBonuses": {}
+        },
+        "shield": {
+          "skillBonuses": {},
+          "bonuses": {},
+          "classBonuses": {}
+        }
+      }
+    },
+    {
       "code": "j15fr",
       "baseCode": "jew",
       "group": "jewel",
