@@ -17,7 +17,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,vue,js,json,scss,css}\"",
     "stylelint": "stylelint \"src/**/*.{vue,scss,css}\"",
     "stylelint:fix": "stylelint \"src/**/*.{vue,scss,css}\" --fix",
-    "test": "node scripts/check-catalog.mjs && node scripts/check-cube.mjs && node scripts/check-planner.mjs && node scripts/check-planner-damage.mjs && node scripts/check-planner-crafts.mjs && node scripts/check-planner-imported-affixes.mjs && node scripts/check-planner-supplies.mjs && node scripts/check-planner-items.mjs && node scripts/check-planner-item-movement.mjs && node scripts/check-planner-affixes.mjs && node scripts/check-planner-base-skills.mjs && node scripts/check-planner-base-properties.mjs && node scripts/check-planner-game-save-mode.mjs && node scripts/check-planner-import-chain.mjs && node scripts/check-planner-item-export.mjs && node scripts/check-planner-game-save.mjs && node scripts/check-planner-sockets.mjs && node scripts/check-planner-colossal.mjs && node scripts/check-planner-ethereal.mjs && node scripts/check-planner-waypoints.mjs && node scripts/check-planner-quests.mjs && node scripts/check-planner-requirements.mjs && node scripts/check-planner-advanced-stats.mjs && node scripts/check-planner-sets.mjs && node scripts/check-planner-catalog-cache.mjs && node scripts/check-deploy-assets.mjs",
+    "test": "node scripts/check-catalog.mjs && node scripts/check-cube.mjs && node scripts/check-planner.mjs && node scripts/check-planner-import-errors.mjs && node scripts/check-planner-damage.mjs && node scripts/check-planner-crafts.mjs && node scripts/check-planner-imported-affixes.mjs && node scripts/check-planner-supplies.mjs && node scripts/check-planner-items.mjs && node scripts/check-planner-item-movement.mjs && node scripts/check-planner-affixes.mjs && node scripts/check-planner-base-skills.mjs && node scripts/check-planner-base-properties.mjs && node scripts/check-planner-game-save-mode.mjs && node scripts/check-planner-import-chain.mjs && node scripts/check-planner-item-export.mjs && node scripts/check-planner-game-save.mjs && node scripts/check-planner-sockets.mjs && node scripts/check-planner-colossal.mjs && node scripts/check-planner-ethereal.mjs && node scripts/check-planner-waypoints.mjs && node scripts/check-planner-quests.mjs && node scripts/check-planner-requirements.mjs && node scripts/check-planner-advanced-stats.mjs && node scripts/check-planner-sets.mjs && node scripts/check-planner-catalog-cache.mjs && node scripts/check-deploy-assets.mjs",
     "sync:planner": "node scripts/sync-planner.mjs && prettier --write src/shared/planner-catalog.json src/shared/planner-runewords.json",
     "test:planner-colossal": "node scripts/check-planner-colossal.mjs",
     "test:planner-damage": "node scripts/check-planner-damage.mjs",
@@ -42,7 +42,8 @@
     "test:planner-catalog-cache": "node scripts/check-planner-catalog-cache.mjs",
     "test:planner-sets": "node scripts/check-planner-sets.mjs",
     "test:planner-ethereal": "node scripts/check-planner-ethereal.mjs",
-    "sync:planner-ethereal": "node scripts/sync-planner-ethereal.mjs"
+    "sync:planner-ethereal": "node scripts/sync-planner-ethereal.mjs",
+    "test:planner-import-errors": "node scripts/check-planner-import-errors.mjs"
   },
   "dependencies": {
     "@d2runewizard/d2s": "2.0.134",

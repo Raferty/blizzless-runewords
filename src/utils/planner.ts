@@ -1,6 +1,7 @@
 import { setBonusStats, projectedBonusStats } from "./planner-set-bonuses";
 import { combatItemStats } from "./planner-damage";
 import { MissingCraftSuffixError } from "./planner-game-save-error";
+import { BuildValidationError, withImportContext } from "./planner-import-error";
 import { socketRewardsFromFlags } from "./planner-quest-flags";
 import { itemRequirements } from "./planner-item-requirements";
 import { findPlannerRuneword, runeSequences } from "./planner-runeword-recipes";
@@ -655,9 +656,9 @@ function record(value: unknown): Record<string, unknown> {
     throw new Error("object");
   return value as Record<string, unknown>;
 }
-function integer(value: unknown, min: number, max: number): number {
+function integer(value: unknown, min: number, max: number, path?: string): number {
   if (typeof value !== "number" || !Number.isInteger(value) || value < min || value > max)
-    throw new Error("number");
+    throw new BuildValidationError("number", { path, value, min, max });
   return value;
 }
 function string(value: unknown, max: number): string {
@@ -665,6 +666,16 @@ function string(value: unknown, max: number): string {
   return value;
 }
 export function parsePlannerItem(value: unknown): PlannerItem {
+  const itemName =
+    value &&
+    typeof value === "object" &&
+    "name" in value &&
+    typeof value.name === "string"
+      ? value.name
+      : undefined;
+  return withImportContext({ itemName }, () => parseItemValue(value));
+}
+function parseItemValue(value: unknown): PlannerItem {
   const item = record(value);
   if (
     ![
@@ -678,7 +689,7 @@ export function parsePlannerItem(value: unknown): PlannerItem {
       "crafted",
     ].includes(String(item.quality))
   )
-    throw new Error("quality");
+    throw new BuildValidationError("quality", { path: "quality", value: item.quality });
   const rawBonuses = record(item.bonuses);
   const bonuses: Bonuses = {};
   for (const { key } of bonusFields) {
@@ -696,30 +707,44 @@ export function parsePlannerItem(value: unknown): PlannerItem {
     item.baseKind !== undefined &&
     !["weapon", "armor", "shield"].includes(String(item.baseKind))
   )
-    throw new Error("base kind");
+    throw new BuildValidationError("base kind", {
+      path: "baseKind",
+      value: item.baseKind,
+    });
   if (
     item.baseCode !== undefined &&
     (!/^[a-z0-9]{3}$/.test(String(item.baseCode)) ||
       !isKnownItemBase(String(item.baseCode)))
   )
-    throw new Error("base code");
+    throw new BuildValidationError("base code", {
+      path: "baseCode",
+      value: item.baseCode,
+    });
   if (item.catalogId !== undefined && !/^(?:unique|set)\d+$/.test(String(item.catalogId)))
-    throw new Error("catalog id");
+    throw new BuildValidationError("catalog id", {
+      path: "catalogId",
+      value: item.catalogId,
+    });
   if (item.ethereal !== undefined && typeof item.ethereal !== "boolean")
     throw new Error("ethereal");
   let socketedItems: (string | null)[] | undefined;
   if (item.socketedItems !== undefined) {
-    const count = item.sockets === undefined ? 0 : integer(item.sockets, 0, 6);
+    const count = item.sockets === undefined ? 0 : integer(item.sockets, 0, 6, "sockets");
     if (
       !Array.isArray(item.socketedItems) ||
       item.socketedItems.length > count ||
-      Array.from(item.socketedItems).some(
-        (code) =>
-          code !== null && (typeof code !== "string" || !socketInsertByCode.has(code))
-      ) ||
       (item.quality === "runeword" && item.socketedItems.some(Boolean))
     )
-      throw new Error("socket contents");
+      throw new BuildValidationError("socket contents", { path: "socketedItems" });
+    const unknownIndex = Array.from(item.socketedItems).findIndex(
+      (code) =>
+        code !== null && (typeof code !== "string" || !socketInsertByCode.has(code))
+    );
+    if (unknownIndex !== -1)
+      throw new BuildValidationError("unknown socket insert", {
+        path: `socketedItems[${unknownIndex}]`,
+        value: item.socketedItems[unknownIndex],
+      });
     socketedItems = [...item.socketedItems];
   }
   if (
@@ -738,7 +763,7 @@ export function parsePlannerItem(value: unknown): PlannerItem {
     ...(item.runewordRunes ? { runewordRunes: [...item.runewordRunes] } : {}),
     name: string(item.name, 100),
     quality: item.quality as PlannerItem["quality"],
-    requiredLevel: integer(item.requiredLevel, 1, 99),
+    requiredLevel: integer(item.requiredLevel, 1, 99, "requiredLevel"),
     notes: string(item.notes, 4000),
     bonuses,
     ...(item.stashPosition === undefined
@@ -748,9 +773,11 @@ export function parsePlannerItem(value: unknown): PlannerItem {
     ...(item.catalogId === undefined ? {} : { catalogId: String(item.catalogId) }),
     ...(item.itemLevel === undefined
       ? {}
-      : { itemLevel: integer(item.itemLevel, 1, 99) }),
+      : { itemLevel: integer(item.itemLevel, 1, 99, "itemLevel") }),
     ...(item.iconIndex === undefined ? {} : { iconIndex: integer(item.iconIndex, 0, 7) }),
-    ...(item.sockets === undefined ? {} : { sockets: integer(item.sockets, 0, 6) }),
+    ...(item.sockets === undefined
+      ? {}
+      : { sockets: integer(item.sockets, 0, 6, "sockets") }),
     ...(socketedItems === undefined ? {} : { socketedItems }),
     ...(item.socketIconIndices === undefined
       ? {}
@@ -915,7 +942,7 @@ export function parseBuild(value: unknown): PlannerBuild {
     }
   }
   build.name = string(raw.name, 100);
-  build.level = integer(raw.level, 1, 99);
+  build.level = integer(raw.level, 1, 99, "level");
   build.gold =
     raw.gold === undefined ? 0 : integer(raw.gold, 0, goldCapacity(build.level));
   if (!difficulties.some((d) => d.value === raw.difficulty))
@@ -1016,7 +1043,7 @@ export function parseBuild(value: unknown): PlannerBuild {
   }
   const rawAttributes = record(raw.attributes);
   for (const { key } of attributes)
-    build.attributes[key] = integer(rawAttributes[key], 0, 505);
+    build.attributes[key] = integer(rawAttributes[key], 0, 505, `attributes.${key}`);
   if (spentAttributes(build) > attributeBudget(build))
     throw new Error("attribute budget");
   for (const [id, points] of Object.entries(record(raw.skills))) {
@@ -1027,7 +1054,8 @@ export function parseBuild(value: unknown): PlannerBuild {
     build.skills[skill.id] = integer(
       points,
       0,
-      Math.max(0, Math.min(skill.maxPoints, build.level - skill.requiredLevel + 1))
+      Math.max(0, Math.min(skill.maxPoints, build.level - skill.requiredLevel + 1)),
+      `skills.${id}`
     );
   }
   if (
@@ -1040,10 +1068,14 @@ export function parseBuild(value: unknown): PlannerBuild {
   const equipment = record(raw.equipment);
   for (const key of [...equipmentSlots.map((s) => s.key), "swapMain", "swapOff"] as const)
     if (equipment[key] !== undefined)
-      build.equipment[key] = parsePlannerItem(equipment[key]);
+      build.equipment[key] = withImportContext({ path: `equipment.${key}` }, () =>
+        parsePlannerItem(equipment[key])
+      );
   if (!Array.isArray(raw.stash) || raw.stash.length > stashItemLimit)
     throw new Error("stash");
-  build.stash = raw.stash.map(parsePlannerItem);
+  build.stash = raw.stash.map((item, index) =>
+    withImportContext({ path: `stash[${index}]` }, () => parsePlannerItem(item))
+  );
   if (
     !Array.isArray(raw.primarySkills) ||
     raw.primarySkills.length > 3 ||
@@ -1056,14 +1088,14 @@ export function parseBuild(value: unknown): PlannerBuild {
   build.primarySkills = raw.primarySkills as number[];
   if (!Array.isArray(raw.charms) || raw.charms.length > 40) throw new Error("charms");
   build.charms = [];
-  for (const entry of raw.charms) {
+  for (const [index, entry] of raw.charms.entries()) {
     const rawCharm = record(entry);
-    const charm: PlannerCharm = {
+    const charm: PlannerCharm = withImportContext({ path: `charms[${index}]` }, () => ({
       ...parsePlannerItem(entry),
       id: string(rawCharm.id, 100),
       position: integer(rawCharm.position, 0, 39),
       height: integer(rawCharm.height, 1, 4),
-    };
+    }));
     const nativeHeight = plannerItemDimensions(charm)?.[1];
     // The old native importer clipped four-row weapons to three rows.
     if (
@@ -1087,7 +1119,10 @@ export function parseBuild(value: unknown): PlannerBuild {
         inventoryWidth(charm)
       )
     )
-      throw new Error("charm placement");
+      throw new BuildValidationError("charm placement", {
+        path: `charms[${index}]`,
+        itemName: charm.name,
+      });
     build.charms.push(charm);
   }
   for (const item of [
@@ -1102,13 +1137,16 @@ export function parseBuild(value: unknown): PlannerBuild {
   build.mercenary.type = merc.type as string;
   // Earlier v1 builds allowed 99 or a level above the hero. Keep their other data.
   build.mercenary.level = Math.min(
-    integer(merc.level, 1, 99),
+    integer(merc.level, 1, 99, "mercenary.level"),
     mercenaryLevelCap(build.level)
   );
   const mercItems = record(merc.equipment);
   for (const key of ["head", "armor", "mainHand", "offHand"] as const)
     if (mercItems[key] !== undefined)
-      build.mercenary.equipment[key] = parsePlannerItem(mercItems[key]);
+      build.mercenary.equipment[key] = withImportContext(
+        { path: `mercenary.equipment.${key}` },
+        () => parsePlannerItem(mercItems[key])
+      );
   build.notes = string(raw.notes, 10000);
   for (const key of [
     "author",

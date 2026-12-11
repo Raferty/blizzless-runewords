@@ -1,4 +1,5 @@
 import { MissingCraftSuffixError } from "@/utils/planner-game-save-error";
+import { describeImportError, type ImportIssue } from "@/utils/planner-import-error";
 import { computed, ref, watch } from "vue";
 import { defineStore } from "pinia";
 import { plannerClasses, plannerSkills } from "@/shared/planner";
@@ -44,6 +45,7 @@ export const usePlannerStore = defineStore("planner", () => {
   const drafts = ref<Partial<Record<ClassId, PlannerBuild>>>({});
   const saved = ref<SavedBuild[]>([]);
   const message = ref("");
+  const importIssue = ref<ImportIssue>();
   const storageAvailable = ref(true);
   try {
     const raw = JSON.parse(localStorage.getItem(storageKey) ?? "null");
@@ -222,13 +224,18 @@ export const usePlannerStore = defineStore("planner", () => {
       const next = parseBuild(value);
       drafts.value[build.value.classId] = cloneBuild(build.value);
       build.value = next;
+      importIssue.value = undefined;
       message.value = "loaded";
       return true;
     } catch (error) {
-      message.value =
-        error instanceof MissingCraftSuffixError ? "missingCraftSuffix" : "invalid";
+      reportImportError(error);
       return false;
     }
+  }
+  function reportImportError(error: unknown) {
+    importIssue.value = describeImportError(error);
+    message.value =
+      error instanceof MissingCraftSuffixError ? "missingCraftSuffix" : "invalid";
   }
   let loadingSharedHash = "";
   async function loadSharedHash() {
@@ -250,8 +257,7 @@ export const usePlannerStore = defineStore("planner", () => {
         );
       }
     } catch (error) {
-      message.value =
-        error instanceof MissingCraftSuffixError ? "missingCraftSuffix" : "invalid";
+      reportImportError(error);
     } finally {
       if (loadingSharedHash === hash) loadingSharedHash = "";
     }
@@ -266,6 +272,7 @@ export const usePlannerStore = defineStore("planner", () => {
     drafts,
     saved,
     message,
+    importIssue,
     storageAvailable,
     selectClass,
     resetCharacter,
@@ -280,6 +287,7 @@ export const usePlannerStore = defineStore("planner", () => {
     addStashItems,
     saveBuild,
     loadBuild,
+    reportImportError,
     loadSharedHash,
   };
 });

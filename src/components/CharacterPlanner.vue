@@ -668,6 +668,7 @@ import UiModal from "./ui/UiModal.vue";
 import TheFooter from "./TheFooter.vue";
 import { useInfoStore, useRunewordsStore } from "@/store";
 import { usePlannerStore } from "@/store/planner";
+import { formatImportIssue } from "@/utils/planner-import-error";
 import { useText } from "@/composables/useText";
 import {
   stashItemLimit,
@@ -1065,8 +1066,8 @@ async function importBuild(event: Event) {
         store.message = "converted";
       }
     } else store.loadBuild(JSON.parse(await file.text()));
-  } catch {
-    store.message = "invalid";
+  } catch (error) {
+    store.reportImportError(error);
   } finally {
     input.value = "";
   }
@@ -1085,6 +1086,8 @@ const formatDate = (value: string) => {
     : date.toLocaleDateString(lang.value === "ru" ? "ru-RU" : "en-GB");
 };
 const messageText = computed(() => {
+  if (["invalid", "missingCraftSuffix"].includes(store.message) && store.importIssue)
+    return formatImportIssue(store.importIssue, lang.value);
   const messages: Record<string, [string, string]> = {
     etherealUnique: [
       "Этот уникальный предмет со встроенным Indestructible не может быть эфирным.",

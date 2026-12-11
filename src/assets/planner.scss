@@ -1455,6 +1455,10 @@
   border: 1px solid #2c4660;
   border-radius: 5px;
 }
+.planner-notification > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
 .planner-data-note {
   display: flex;
   flex-wrap: wrap;
