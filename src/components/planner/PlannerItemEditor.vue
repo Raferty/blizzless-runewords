@@ -218,7 +218,7 @@
                   }}<input
                     v-model.number="item.sockets"
                     type="number"
-                    :min="affixSockets(item)"
+                    :min="minSockets"
                     :max="maxSockets"
                     :readonly="item.quality === 'runeword'"
                 /></label>
@@ -435,6 +435,15 @@
               )
             }}
           </p>
+          <p v-if="invalidUniqueSockets(item)" class="planner-error" role="alert">
+            {{
+              t(
+                "Недопустимое число сокетов для этого уника. Допустимо:",
+                "Invalid socket count for this unique. Allowed:"
+              )
+            }}
+            {{ minSockets }}–{{ maxSockets }}.
+          </p>
           <p v-if="!inventoryFits" class="planner-error">
             {{
               t(
@@ -457,6 +466,7 @@
             !inventoryFits ||
             colossalConflict ||
             invalidItemEthereal(item) ||
+            invalidUniqueSockets(item) ||
             !craftAffixesComplete
           "
         >
@@ -472,6 +482,7 @@ import PlannerBaseSkillEditor from "./PlannerBaseSkillEditor.vue";
 import { retainBaseSkills, inheritRunewordBase } from "@/utils/planner-base-skills";
 import { normalizeClassCharm } from "@/utils/planner-properties";
 import { itemEtherealRule, invalidItemEthereal } from "@/utils/planner-ethereal";
+import { uniqueSocketRange, invalidUniqueSockets } from "@/utils/planner-unique-sockets";
 import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from "vue";
 import PlannerItemBrowser from "./PlannerItemBrowser.vue";
 import PlannerIcon from "./PlannerIcon.vue";
@@ -978,23 +989,28 @@ watch(() => [item.value, selectedBase.value?.code], clearUnsupportedSockets, {
 const selectedImage = computed(() =>
   plannerItemImage(item.value, selectedBase.value?.tier)
 );
-const maxSockets = computed(() =>
-  !baseSupportsSockets(selectedBase.value?.code)
-    ? 0
-    : Math.min(
-        6,
-        Math.max(
-          editableQuality(item.value.quality)
-            ? affixSocketLimit(item.value)
-            : (selectedBase.value?.maxSockets ?? 0),
-          native.value &&
-            item.value.catalogId &&
-            (item.value.quality === "unique" || item.value.quality === "set")
-            ? native.value.catalogBonuses(item.value.catalogId, item.value.quality, 1)
-                .sockets
-            : 0
-        )
-      )
+const minSockets = computed(
+  () => uniqueSocketRange(item.value)?.min ?? affixSockets(item.value)
+);
+const maxSockets = computed(
+  () =>
+    uniqueSocketRange(item.value)?.max ??
+    (!baseSupportsSockets(selectedBase.value?.code)
+      ? 0
+      : Math.min(
+          6,
+          Math.max(
+            editableQuality(item.value.quality)
+              ? affixSocketLimit(item.value)
+              : (selectedBase.value?.maxSockets ?? 0),
+            native.value &&
+              item.value.catalogId &&
+              (item.value.quality === "unique" || item.value.quality === "set")
+              ? native.value.catalogBonuses(item.value.catalogId, item.value.quality, 1)
+                  .sockets
+              : 0
+          )
+        ))
 );
 const baseOptions = computed(() =>
   [...(catalog.value?.bases.values() ?? [])]
@@ -1284,6 +1300,7 @@ function save() {
     !inventoryFits.value ||
     colossalConflict.value ||
     invalidItemEthereal(item.value) ||
+    invalidUniqueSockets(item.value) ||
     !craftAffixesComplete.value
   )
     return;

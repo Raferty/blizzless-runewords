@@ -91,6 +91,19 @@
         )
       }}
     </p>
+    <p v-if="store.uniqueSocketConflicts.length" class="planner-error" role="alert">
+      {{
+        t(
+          "В сборке есть уники с недопустимым числом сокетов. Откройте редактор и исправьте сокеты перед экспортом .d2s:",
+          "This build has uniques with invalid socket counts. Open the item editor and fix the sockets before exporting .d2s:"
+        )
+      }}
+      {{
+        store.uniqueSocketConflicts
+          .map((item) => `${item.name} (${item.sockets})`)
+          .join(", ")
+      }}
+    </p>
     <div class="planner-navigation">
       <nav :aria-label="t('Окна планнера', 'Planner windows')">
         <button
@@ -1089,6 +1102,10 @@ const messageText = computed(() => {
   if (["invalid", "missingCraftSuffix"].includes(store.message) && store.importIssue)
     return formatImportIssue(store.importIssue, lang.value);
   const messages: Record<string, [string, string]> = {
+    uniqueSockets: [
+      "Этот уникальный предмет не поддерживает выбранное число сокетов.",
+      "This unique item does not support the selected socket count.",
+    ],
     etherealUnique: [
       "Этот уникальный предмет со встроенным Indestructible не может быть эфирным.",
       "This unique item has inherent Indestructible and cannot be ethereal.",

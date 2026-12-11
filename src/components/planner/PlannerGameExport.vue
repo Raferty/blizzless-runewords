@@ -333,6 +333,10 @@ async function download() {
   } catch (cause) {
     const code = cause instanceof GameSaveError ? cause.code : "validation";
     const messages: Record<string, [string, string]> = {
+      uniqueSockets: [
+        "Недопустимое число сокетов уникального предмета. Исправьте его в редакторе.",
+        "Invalid unique item socket count. Fix it in the item editor.",
+      ],
       etherealUnique: [
         "Уникальный предмет со встроенным Indestructible не может быть эфирным.",
         "A unique item with inherent Indestructible cannot be ethereal.",
@@ -372,7 +376,11 @@ async function download() {
       ],
     };
     error.value = t(...(messages[code] ?? messages.validation));
-    if (code === "base" && cause instanceof GameSaveError && cause.detail)
+    if (
+      ["base", "uniqueSockets"].includes(code) &&
+      cause instanceof GameSaveError &&
+      cause.detail
+    )
       error.value += ` (${cause.detail})`;
   } finally {
     writing.value = false;

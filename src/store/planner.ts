@@ -9,6 +9,10 @@ import {
 } from "@/utils/planner-item-movement";
 import { stageStashItems } from "@/utils/planner-stash";
 import { invalidEtherealItems, invalidItemEthereal } from "@/utils/planner-ethereal";
+import {
+  invalidUniqueSockets,
+  invalidUniqueSocketItems,
+} from "@/utils/planner-unique-sockets";
 import { decodeSharedBuild } from "@/utils/planner-share";
 import {
   canEquipColossalItem,
@@ -109,7 +113,12 @@ export const usePlannerStore = defineStore("planner", () => {
   const mercenaryLevelLimit = computed(() => mercenaryLevelCap(build.value.level));
   const colossalConflicts = computed(() => colossalJewelConflicts(build.value));
   const etherealConflicts = computed(() => invalidEtherealItems(build.value));
+  const uniqueSocketConflicts = computed(() => invalidUniqueSocketItems(build.value));
   function equipItem(owner: ColossalOwner, slot: EquipmentSlot, item: PlannerItem) {
+    if (invalidUniqueSockets(item)) {
+      message.value = "uniqueSockets";
+      return false;
+    }
     if (invalidItemEthereal(item)) {
       message.value = "etherealUnique";
       return false;
@@ -268,6 +277,7 @@ export const usePlannerStore = defineStore("planner", () => {
     mercenaryLevelLimit,
     colossalConflicts,
     etherealConflicts,
+    uniqueSocketConflicts,
     equipItem,
     drafts,
     saved,

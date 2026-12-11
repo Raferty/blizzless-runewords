@@ -60,7 +60,7 @@ try {
       );
       await assert.rejects(
         codec.exportCharacter(jewelryBuild, { name: "NoSockets", choices, rolls: {} }),
-        (error) => error.code === "base"
+        (error) => error.code === (quality === "unique" ? "uniqueSockets" : "base")
       );
       jewelryBuild.stash[0].sockets = 0;
       jewelryBuild.stash[0].socketedItems = [];

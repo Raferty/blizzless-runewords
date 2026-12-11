@@ -1,4 +1,5 @@
 import { GameSaveError } from "./planner-game-save-error";
+import { uniqueSocketRange, invalidUniqueSocketItems } from "./planner-unique-sockets";
 import { restoreImportedAffixes } from "./planner-imported-affixes";
 import {
   questFlagsForBuild,
@@ -1967,6 +1968,17 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     const build = parseBuild(input);
     if (colossalJewelConflicts(build).length) throw new GameSaveError("colossalLimit");
     if (invalidEtherealItems(build).length) throw new GameSaveError("etherealUnique");
+    const socketConflicts = invalidUniqueSocketItems(build);
+    if (socketConflicts.length)
+      throw new GameSaveError(
+        "uniqueSockets",
+        socketConflicts
+          .map((item) => {
+            const range = uniqueSocketRange(item)!;
+            return `${item.name}: ${item.sockets} (${range.min}–${range.max})`;
+          })
+          .join(", ")
+      );
     // Also repair drafts imported before socket-affix recovery was corrected.
     // parseBuild owns these item copies; exporting must not mutate the draft.
     for (const { item } of gameSaveEntries(build))
@@ -2244,6 +2256,12 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           maxSockets,
           affixSocketLimit({ ...entry.item, baseCode: choice.base })
         );
+      const uniqueRange = uniqueSocketRange({
+        ...entry.item,
+        baseCode: choice.base,
+        catalogId: choice.unique ?? entry.item.catalogId,
+      });
+      if (uniqueRange) maxSockets = uniqueRange.max;
       if (entry.item.quality === "runeword") {
         const rw = word(entry);
         if (!rw) throw new GameSaveError("base", entry.item.name);
@@ -2337,6 +2355,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           item.socketed = item.sockets > 0;
           if (
             item.sockets > maxSockets ||
+            (uniqueRange && item.sockets < uniqueRange.min) ||
             item.sockets < affixSockets({ ...entry.item, baseCode: choice.base })
           )
             throw new GameSaveError("base", entry.item.name);
