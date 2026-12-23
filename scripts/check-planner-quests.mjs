@@ -302,6 +302,27 @@ try {
   pendingBuild.quests.normal.anya = true;
   const scrollUsed = await exportBuild(pendingBuild);
   assert.equal(new DataView(scrollUsed.buffer).getUint16(413 + 74, true), 0x1081);
+  // Radament's Book of Skill can be consumed before talking to Atma (0x801e:
+  // RewardPending bit 1 set, RewardGranted bit 0 clear).
+  const radamentPending = socketChanged.slice();
+  const radView = new DataView(radamentPending.buffer);
+  radView.setUint16(413 + 96 + 18, 0x801e, true);
+  radView.setUint32(12, n.saveChecksum(radamentPending), true);
+  const radImported = codec.importCharacter(radamentPending);
+  assert.equal(radImported.quests.nightmare.radament, true);
+  assert.equal(p.skillBudget(radImported), 89 + 12);
+  const radExport = await exportBuild(radImported);
+  assert.deepEqual(radExport.slice(413, 701), radamentPending.slice(413, 701));
+  assert.equal(codec.importCharacter(radExport).quests.nightmare.radament, true);
+  // If Radament was killed (0x801e) but the Book of Skill was not consumed,
+  // total skill points stay at the lower budget and radament remains false.
+  radImported.quests.nightmare.radament = false;
+  const radUnusedExport = await exportBuild(radImported);
+  assert.equal(
+    new DataView(radUnusedExport.buffer).getUint16(413 + 96 + 18, true),
+    0x801e
+  );
+  assert.equal(codec.importCharacter(radUnusedExport).quests.nightmare.radament, false);
   for (const questFlags of ["", "0".repeat(574), "g".repeat(576)])
     assert.throws(
       () =>

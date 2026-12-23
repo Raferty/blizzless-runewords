@@ -423,6 +423,7 @@
             @update:model-value="updateSocketInserts"
             @values="item.socketPropertyValues = $event"
             @icons="item.socketIconIndices = $event"
+            @jewels="item.socketJewels = Object.keys($event).length ? $event : undefined"
           />
           <p
             v-if="requiredItemLevel > item.requiredLevel"
@@ -992,6 +993,7 @@ function clearUnsupportedSockets() {
   delete item.value.socketedItems;
   delete item.value.socketPropertyValues;
   delete item.value.socketIconIndices;
+  delete item.value.socketJewels;
 }
 watch(() => [item.value, selectedBase.value?.code], clearUnsupportedSockets, {
   immediate: true,
@@ -1070,6 +1072,14 @@ watch(
           ([index]) => Number(index) < count!
         )
       );
+    if (Number.isInteger(count) && count! >= 0 && item.value.socketJewels) {
+      const next = Object.fromEntries(
+        Object.entries(item.value.socketJewels).filter(
+          ([index]) => Number(index) < count!
+        )
+      );
+      item.value.socketJewels = Object.keys(next).length ? next : undefined;
+    }
   }
 );
 const activeBonuses = computed(() =>

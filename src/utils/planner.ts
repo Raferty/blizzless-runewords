@@ -414,7 +414,7 @@ function equippedItemBonuses(build: PlannerBuild, native?: GameSaveExporter) {
     const base = baseItemBonuses(item, build.classId, native);
     const level = native?.itemLevelBonuses(item, build.level, build.classId);
     const baseMods = native?.baseModifierBonuses(item);
-    const inserts = socketedBonuses(item);
+    const inserts = socketedBonuses(item, build.level);
     const affixes = affixBonuses(item, build.level);
     const bonuses = Object.fromEntries(
       bonusFields.map(({ key }) => [
@@ -728,6 +728,7 @@ function parseItemValue(value: unknown): PlannerItem {
   if (item.ethereal !== undefined && typeof item.ethereal !== "boolean")
     throw new Error("ethereal");
   let socketedItems: (string | null)[] | undefined;
+  let socketJewels: Record<string, PlannerItem> | undefined;
   if (item.socketedItems !== undefined) {
     const count = item.sockets === undefined ? 0 : integer(item.sockets, 0, 6, "sockets");
     if (
@@ -736,9 +737,18 @@ function parseItemValue(value: unknown): PlannerItem {
       (item.quality === "runeword" && item.socketedItems.some(Boolean))
     )
       throw new BuildValidationError("socket contents", { path: "socketedItems" });
+    const rawJewels =
+      item.socketJewels === undefined ? undefined : record(item.socketJewels);
     const unknownIndex = Array.from(item.socketedItems).findIndex(
-      (code) =>
-        code !== null && (typeof code !== "string" || !socketInsertByCode.has(code))
+      (code, index) =>
+        code !== null &&
+        (typeof code !== "string" ||
+          (!socketInsertByCode.has(code) &&
+            !(
+              code === "jew" &&
+              rawJewels &&
+              Object.prototype.hasOwnProperty.call(rawJewels, String(index))
+            )))
     );
     if (unknownIndex !== -1)
       throw new BuildValidationError("unknown socket insert", {
@@ -746,6 +756,32 @@ function parseItemValue(value: unknown): PlannerItem {
         value: item.socketedItems[unknownIndex],
       });
     socketedItems = [...item.socketedItems];
+    if (rawJewels) {
+      socketJewels = {};
+      for (const [index, rawJewel] of Object.entries(rawJewels)) {
+        if (!/^[0-5]$/.test(index) || socketedItems[Number(index)] !== "jew")
+          throw new BuildValidationError("socket contents", {
+            path: `socketJewels.${index}`,
+          });
+        const jewel = withImportContext({ path: `socketJewels.${index}` }, () =>
+          parsePlannerItem(rawJewel)
+        );
+        if (
+          jewel.baseCode !== "jew" ||
+          (jewel.quality !== "magic" && jewel.quality !== "rare") ||
+          jewel.sockets ||
+          jewel.socketedItems ||
+          jewel.socketJewels
+        )
+          throw new BuildValidationError("socket contents", {
+            path: `socketJewels.${index}`,
+          });
+        socketJewels[index] = jewel;
+      }
+      if (!Object.keys(socketJewels).length) socketJewels = undefined;
+    }
+  } else if (item.socketJewels !== undefined) {
+    throw new BuildValidationError("socket contents", { path: "socketJewels" });
   }
   if (
     item.runewordRunes !== undefined &&
@@ -779,6 +815,7 @@ function parseItemValue(value: unknown): PlannerItem {
       ? {}
       : { sockets: integer(item.sockets, 0, 6, "sockets") }),
     ...(socketedItems === undefined ? {} : { socketedItems }),
+    ...(socketJewels === undefined ? {} : { socketJewels }),
     ...(item.socketIconIndices === undefined
       ? {}
       : {

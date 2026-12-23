@@ -69,7 +69,8 @@ export function itemSockets(item: PlannerItem, words: RunewordTableItem[]) {
     : Array.from({ length: item.sockets ?? 0 }, (_, index) =>
         socketInsertVisual(
           item.socketedItems?.[index] ?? "",
-          item.socketIconIndices?.[index]
+          item.socketIconIndices?.[index],
+          item.socketJewels?.[index]
         )
       );
 }

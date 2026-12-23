@@ -98,6 +98,7 @@ export interface PlannerItem {
   socketedItems?: (string | null)[];
   socketPropertyValues?: Record<string, Record<string, number>>;
   socketIconIndices?: Record<string, number>;
+  socketJewels?: Record<string, PlannerItem>;
   affixes?: PlannerAffix[];
   automod?: PlannerAffix;
   superiorMod?: PlannerAffix;

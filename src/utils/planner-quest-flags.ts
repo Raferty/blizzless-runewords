@@ -54,7 +54,15 @@ export function questFlagsForBuild(
     for (const [key, offset] of rewards) {
       const selected = build.quests[difficulty as keyof PlannerBuild["quests"]][key];
       const old = view.getUint16(start + offset, true);
-      if (preserved && Boolean(old & (key === "anya" ? 0x80 : 1)) === selected) continue;
+      // Radament's Book of Skill can be consumed while RewardPending (0x02) is
+      // still waiting for Atma's vendor-discount dialogue (0x01).
+      if (
+        preserved &&
+        (key === "radament" && selected
+          ? Boolean(old & 3)
+          : Boolean(old & (key === "anya" ? 0x80 : 1)) === selected)
+      )
+        continue;
       const next = selected
         ? (old | 0x1001 | (key === "anya" ? 0x80 : 0)) & ~2
         : preserved

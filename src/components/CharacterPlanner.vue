@@ -104,15 +104,6 @@
           .join(", ")
       }}
     </p>
-    <p v-if="store.craftWeaponConflicts.length" class="planner-error" role="alert">
-      {{
-        t(
-          "Крафтовое оружие не соответствует аффиксам рецепта. Battle-hardened требует Vicious, Missile of the Ancients — Vicious и of Readiness. Откройте редактор, удалите конфликтующий Cruel или Quickness и добавьте аффикс рецепта перед экспортом .d2s:",
-          "Crafted weapons do not match their recipe affixes. Battle-hardened requires Vicious; Missile of the Ancients requires Vicious and of Readiness. Open the editor, remove conflicting Cruel or Quickness, and add the recipe affix before exporting .d2s:"
-        )
-      }}
-      {{ store.craftWeaponConflicts.map((item) => item.name).join(", ") }}
-    </p>
     <div class="planner-navigation">
       <nav :aria-label="t('Окна планнера', 'Planner windows')">
         <button

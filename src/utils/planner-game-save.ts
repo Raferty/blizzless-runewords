@@ -462,6 +462,21 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         )
         .map(([id, points]) => [Number(id), Math.min(20, points)])
     );
+    // Radament's Book of Skill grants +1 skill point independently of returning
+    // to Atma (bit 0). Credit pending Radament quests (bit 1) when the save's
+    // total skill points exceed the completed-quest budget.
+    let missingSkills =
+      spentSkills(build) + (profile.attributes?.newskills ?? 0) - skillBudget(build);
+    for (const [index, { value }] of difficulties.entries()) {
+      if (missingSkills <= 0) break;
+      const word =
+        bytes[questFlagsStart + index * 96 + 18]! |
+        (bytes[questFlagsStart + index * 96 + 19]! << 8);
+      if (!build.quests[value].radament && word & 2) {
+        build.quests[value].radament = true;
+        missingSkills--;
+      }
+    }
 
     const quality: Record<number, PlannerItem["quality"]> = {
       1: "normal",
@@ -642,6 +657,18 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
               typeof value === "string" ? value : parsedItems[value].base
             )
           : [];
+      const socketJewels: Record<string, PlannerItem> = {};
+      if (itemQuality !== "runeword" && native.socketedItems.length) {
+        native.socketedItems.forEach((value, index) => {
+          const child = typeof value === "number" ? parsedItems[value] : undefined;
+          if (
+            child?.base === "jew" &&
+            (child.quality === 4 || child.quality === 6) &&
+            !magicSocketJewelCode(child)
+          )
+            socketJewels[index] = makeItem(child);
+        });
+      }
       const item: PlannerItem = {
         name: catalogId
           ? gd.locale.strings[
@@ -690,6 +717,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
                       ? (magicSocketJewelCode(items[value]) ?? "jew")
                       : (items[value]?.base ?? null)
               ),
+              ...(Object.keys(socketJewels).length ? { socketJewels } : {}),
             }
           : {}),
         ...(native.ethereal ? { ethereal: true } : {}),
@@ -800,7 +828,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           const child = typeof value === "number" ? parsedItems[value] : undefined;
           return child?.base === "jew" &&
             child.quality === 4 &&
-            child.iconIndex !== undefined
+            child.iconIndex !== undefined &&
+            item.socketedItems?.[index] !== "jew"
             ? [[index, child.iconIndex]]
             : [];
         })
@@ -1909,6 +1938,13 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       item.quality === "runeword" ? itemRunes(item) : (item.socketedItems ?? []);
     for (const [index, code] of inserts.entries()) {
       if (!code) continue;
+      if (code === "jew" && item.socketJewels?.[index]) {
+        const custom = item.socketJewels[index];
+        if (custom.importedStats?.signature === nativeStatsSignature(custom))
+          add(custom.importedStats.values);
+        else add(affixStats(custom));
+        continue;
+      }
       const jewel = socketJewelDefinition(code);
       if (jewel) addDefinition(jewel, 1, item.socketPropertyValues?.[index]);
       else {
@@ -2120,7 +2156,12 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     const itemQuantities = new Map<number, number>();
     const socketRolls = new Map<
       number,
-      { roll: 0 | 1; values?: Record<string, number>; iconIndex?: number }[]
+      {
+        roll: 0 | 1;
+        values?: Record<string, number>;
+        iconIndex?: number;
+        customJewel?: PlannerItem;
+      }[]
     >();
     function nextId() {
       let id: number;
@@ -2386,6 +2427,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
                       mode === "planned"
                         ? entry.item.socketPropertyValues?.[index]
                         : undefined,
+                    customJewel:
+                      code === "jew" ? entry.item.socketJewels?.[index] : undefined,
                   },
                 ]
               : []
@@ -2394,7 +2437,13 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         if (
           item.socketedItems.length > item.sockets ||
           item.socketedItems.some(
-            (code) => !gd.gems[String(code)] && !socketJewelDefinition(String(code))
+            (code, index) =>
+              !gd.gems[String(code)] &&
+              !socketJewelDefinition(String(code)) &&
+              !(
+                String(code) === "jew" &&
+                socketRolls.get(item.itemId)?.[index]?.customJewel
+              )
           )
         )
           throw new GameSaveError("base", entry.item.name);
@@ -2551,14 +2600,46 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         const customJewel = magicSocketJewels[code];
         const definition = socketJewelDefinition(code);
         const selected = socketRolls.get(item.itemId)?.[index];
-        const stats = definition
-          ? definitionStats(
-              definition,
-              jewel?.code ?? "jew",
-              selected?.roll ?? 1,
-              selected?.values
-            )
-          : {};
+        const importedJewel = selected?.customJewel;
+        let stats: Record<string, number> = {};
+        let childAffixIds: string[] = [];
+        if (importedJewel) {
+          for (const [key, value] of Object.entries(importedJewel.bonuses))
+            stats[bonusStats[key as keyof typeof bonusStats]] = value!;
+          for (const [id, value] of Object.entries(importedJewel.classBonuses ?? {}))
+            stats[`item_addclassskills#${classes.indexOf(id as ClassId)}`] = value;
+          for (const [stat, value] of Object.entries(affixStats(importedJewel)))
+            stats[stat] = (stats[stat] ?? 0) + value;
+          if (
+            importedJewel.importedStats?.signature === nativeStatsSignature(importedJewel)
+          ) {
+            for (const stat of Object.keys(stats))
+              if (
+                !isProjectedStat(stat) &&
+                !["item_numsockets", "item_ethereal"].includes(stat)
+              )
+                delete stats[stat];
+            for (const [stat, value] of Object.entries(
+              importedJewel.importedStats.values
+            ))
+              if (
+                !isProjectedStat(stat) &&
+                !["item_numsockets", "item_ethereal"].includes(stat)
+              )
+                stats[stat] = value;
+          }
+          childAffixIds = importedJewel.affixes?.length
+            ? importedJewel.affixes.map((a) => a.id)
+            : (importedJewel.importedStats?.affixIds ?? []);
+        } else if (definition) {
+          stats = definitionStats(
+            definition,
+            jewel?.code ?? "jew",
+            selected?.roll ?? 1,
+            selected?.values
+          );
+          childAffixIds = customJewel?.affixIds ?? [];
+        }
         validateStats(stats);
         const child = {
           ...native,
@@ -2566,19 +2647,36 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           auto_affix_id: 0,
           file_index: 0,
           id: nextId(),
-          type: jewel?.code ?? (customJewel ? "jew" : code),
+          type: jewel?.code ?? (customJewel || importedJewel ? "jew" : code),
           type_id: 4,
           categories: [],
-          level: 99,
-          quality: jewel ? 7 : customJewel ? 4 : 2,
-          multiple_pictures: selected?.iconIndex === undefined ? 0 : 1,
-          picture_id: selected?.iconIndex ?? 0,
+          level: importedJewel?.itemLevel ?? 99,
+          quality: jewel
+            ? 7
+            : importedJewel
+              ? importedJewel.quality === "rare"
+                ? 6
+                : 4
+              : customJewel
+                ? 4
+                : 2,
+          multiple_pictures:
+            (importedJewel ? importedJewel.iconIndex : selected?.iconIndex) === undefined
+              ? 0
+              : 1,
+          picture_id:
+            (importedJewel ? importedJewel.iconIndex : selected?.iconIndex) ?? 0,
           unique_id: jewel ? saveId("uniqueItems", code) : 0,
-          magic_prefix: saveAffixId(
-            customJewel?.affixIds?.find((id) => id.startsWith("mp"))
-          ),
-          magic_suffix: saveAffixId(
-            customJewel?.affixIds?.find((id) => id.startsWith("ms"))
+          magic_prefix: saveAffixId(childAffixIds.find((id) => id.startsWith("mp"))),
+          magic_suffix: saveAffixId(childAffixIds.find((id) => id.startsWith("ms"))),
+          ...(importedJewel?.quality === "rare" &&
+            rareNameIds(importedJewel.name, "jew")),
+          magical_name_ids: Array.from({ length: 6 }, (_, i) =>
+            saveAffixId(
+              childAffixIds.filter((id) => id.startsWith(i % 2 ? "ms" : "mp"))[
+                Math.floor(i / 2)
+              ]
+            )
           ),
           set_id: 0,
           runeword_id: 0,
@@ -2587,7 +2685,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           defense_rating: 0,
           max_durability: 0,
           current_durability: 0,
-          simple_item: jewel || customJewel ? 0 : 1,
+          simple_item: jewel || customJewel || importedJewel ? 0 : 1,
           socketed: 0,
           given_runeword: 0,
           ethereal: 0,

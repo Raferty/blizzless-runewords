@@ -402,6 +402,10 @@ function itemStats(
     item.quality === "runeword" ? native.itemRunes(item) : (item.socketedItems ?? []);
   inserts.forEach((code, index) => {
     if (!code) return;
+    if (code === "jew" && item.socketJewels?.[index]) {
+      add(stats, itemStats(native, item.socketJewels[index], build));
+      return;
+    }
     const jewel = native.socketJewelDefinition(code);
     const gem = native.gd.gems[code] as unknown as Definition | undefined;
     const def: Definition = jewel ? { ...jewel } : {};

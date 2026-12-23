@@ -402,8 +402,98 @@ try {
     );
     assert.throws(() => planner.parsePlannerItem({ ...item, socketedItems: ["r01"] }));
   }
+  // Custom magic and rare socketed jewels round-trip through JSON, share links,
+  // stat calculations and .d2s export/import.
+  const customSocketBuild = planner.createBuild("paladin");
+  customSocketBuild.charms = [];
+  customSocketBuild.equipment.head = {
+    name: "Giant Skull",
+    quality: "unique",
+    catalogId: "unique379",
+    baseCode: "uh9",
+    requiredLevel: 65,
+    itemLevel: 85,
+    notes: "",
+    bonuses: {},
+    sockets: 2,
+    socketedItems: ["jew", "jew"],
+    socketJewels: {
+      0: {
+        name: "Ruby Jewel of Truth",
+        quality: "magic",
+        baseCode: "jew",
+        requiredLevel: 1,
+        itemLevel: 85,
+        iconIndex: 2,
+        notes: "",
+        bonuses: {},
+        affixes: [
+          { id: "mp375", values: [29] },
+          { id: "ms267", values: [0] },
+        ],
+      },
+      1: {
+        name: "Wraith Heart",
+        quality: "rare",
+        baseCode: "jew",
+        requiredLevel: 1,
+        itemLevel: 88,
+        iconIndex: 4,
+        notes: "",
+        bonuses: {},
+        affixes: [
+          { id: "mp395", values: [26] },
+          { id: "ms669", values: [7] },
+        ],
+      },
+    },
+  };
+  assert.throws(
+    () =>
+      planner.parsePlannerItem({
+        ...customSocketBuild.equipment.head,
+        socketJewels: undefined,
+      }),
+    /unknown socket insert/
+  );
+  assert.deepEqual(
+    planner.decodeBuild(planner.encodeBuild(customSocketBuild)),
+    customSocketBuild
+  );
+  assert.deepEqual(
+    socketedBonuses(customSocketBuild.equipment.head, customSocketBuild.level).bonuses,
+    { fireResist: 29, fhr: 7, lightningResist: 26, dexterity: 7 }
+  );
+  const customChoices = Object.fromEntries(
+    gameSaveEntries(customSocketBuild).map((entry) => [
+      entry.key,
+      codec.defaultChoice(entry, customSocketBuild),
+    ])
+  );
+  const customBytes = await codec.exportCharacter(customSocketBuild, {
+    name: "CustomJewels",
+    choices: customChoices,
+    rolls: {},
+  });
+  const customSaved = await read(customBytes, constants, {
+    disableItemEnhancements: true,
+    extendedStash: true,
+  });
+  assert.equal(customSaved.items[0].socketed_items.length, 2);
+  assert.equal(customSaved.items[0].socketed_items[0].quality, 4);
+  assert.equal(customSaved.items[0].socketed_items[0].picture_id, 2);
+  assert.equal(customSaved.items[0].socketed_items[1].quality, 6);
+  assert.equal(customSaved.items[0].socketed_items[1].picture_id, 4);
+  const customRestored = codec.importCharacter(customBytes);
+  assert.deepEqual(customRestored.equipment.head.socketedItems, ["jew", "jew"]);
+  assert.equal(customRestored.equipment.head.socketJewels[0].name, "Ruby Jewel of Truth");
+  assert.equal(customRestored.equipment.head.socketJewels[1].quality, "rare");
+  assert.deepEqual(
+    socketedBonuses(customRestored.equipment.head, customRestored.level).bonuses,
+    { fireResist: 29, fhr: 7, lightningResist: 26, dexterity: 7 }
+  );
   console.log(
-    "14 unique jewels, 4 magic presets and 6 loose/socketed graphics: images, properties, JSON and independent .d2s readback passed."
+    "14 unique jewels, 4 magic presets, custom magic/rare socket jewels and 6 loose/socketed graphics: images, properties, JSON and independent .d2s readback passed."
   );
 } finally {
   await server.close();

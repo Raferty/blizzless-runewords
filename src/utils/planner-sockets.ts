@@ -1,5 +1,5 @@
 import { baseSkillRequiredLevel } from "./planner-base-skills";
-import { affixRequiredLevel } from "./planner-affixes";
+import { affixBonuses, affixRequiredLevel } from "./planner-affixes";
 import data from "@/shared/planner-sockets.json";
 import { plannerItemIdentity, plannerItemImage } from "./planner-item-art";
 import type {
@@ -151,7 +151,29 @@ export function canSelectSocketInsert(
       ))
   );
 }
-export function socketInsertVisual(code: string, iconIndex?: number) {
+export function socketInsertVisual(
+  code: string,
+  iconIndex?: number,
+  customJewel?: PlannerItem
+): SocketInsert | undefined {
+  if (code === "jew" && customJewel)
+    return {
+      code: "jew",
+      name: { ru: customJewel.name, en: customJewel.name },
+      image_url: `/${plannerItemImage({
+        baseCode: "jew",
+        quality: customJewel.quality,
+        iconIndex: customJewel.iconIndex ?? iconIndex ?? 0,
+      })}`,
+      group: "jewel",
+      baseCode: "jew",
+      requiredLevel: itemRequiredLevel(customJewel),
+      effects: {
+        weapon: { bonuses: {}, classBonuses: {} },
+        helm: { bonuses: {}, classBonuses: {} },
+        shield: { bonuses: {}, classBonuses: {} },
+      },
+    };
   const insert = socketInsertByCode.get(code);
   return insert &&
     iconIndex !== undefined &&
@@ -196,11 +218,36 @@ export function socketCategory(item: PlannerItem): SocketCategory {
         : "helm")
   );
 }
-export function socketedBonuses(item: PlannerItem): SocketBonuses {
+export function socketedBonuses(item: PlannerItem, level = 1): SocketBonuses {
   const result: SocketBonuses = { bonuses: {}, classBonuses: {}, skillBonuses: {} };
   if (item.quality === "runeword") return result;
   const category = socketCategory(item);
   for (const [index, code] of (item.socketedItems ?? []).entries()) {
+    if (code === "jew" && item.socketJewels?.[index]) {
+      const custom = item.socketJewels[index];
+      const affixes = affixBonuses(custom, level);
+      for (const [key, value] of Object.entries(custom.bonuses)) {
+        if (!value) continue;
+        const bonus = key as keyof Bonuses;
+        result.bonuses[bonus] = (result.bonuses[bonus] ?? 0) + value;
+      }
+      for (const [key, value] of Object.entries(affixes.bonuses)) {
+        if (!value) continue;
+        const bonus = key as keyof Bonuses;
+        result.bonuses[bonus] = (result.bonuses[bonus] ?? 0) + value;
+      }
+      for (const [key, value] of Object.entries(custom.classBonuses ?? {})) {
+        if (!value) continue;
+        const id = key as ClassId;
+        result.classBonuses[id] = (result.classBonuses[id] ?? 0) + value;
+      }
+      for (const [key, value] of Object.entries(affixes.classBonuses)) {
+        if (!value) continue;
+        const id = key as ClassId;
+        result.classBonuses[id] = (result.classBonuses[id] ?? 0) + value;
+      }
+      continue;
+    }
     const insert = code ? socketInsertByCode.get(code) : undefined;
     const effect = insert?.effects[category];
     if (!effect) continue;
@@ -281,8 +328,12 @@ export function itemRequiredLevel(item: PlannerItem): number {
     item.requiredLevel,
     affixRequiredLevel(item),
     baseSkillRequiredLevel(item),
-    ...(item.socketedItems ?? []).map((code) =>
-      code ? (socketInsertByCode.get(code)?.requiredLevel ?? 1) : 1
+    ...(item.socketedItems ?? []).map((code, index) =>
+      code === "jew" && item.socketJewels?.[index]
+        ? itemRequiredLevel(item.socketJewels[index])
+        : code
+          ? (socketInsertByCode.get(code)?.requiredLevel ?? 1)
+          : 1
     )
   );
 }

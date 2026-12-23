@@ -111,6 +111,10 @@ export function combatItemStats(
       )
     : {};
   const addInsert = (code: string, index: number) => {
+    if (code === "jew" && item.socketJewels?.[index]) {
+      merge(result, combatItemStats(native, item.socketJewels[index], classId));
+      return;
+    }
     const gem = native.gd.gems[code] as unknown as Row | undefined;
     const jewel = native.socketJewelDefinition(code);
     const props: Row = jewel ? { ...jewel } : {};

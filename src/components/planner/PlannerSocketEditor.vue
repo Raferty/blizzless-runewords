@@ -161,6 +161,7 @@ const emit = defineEmits<{
   "update:modelValue": [value: (string | null)[]];
   values: [value: NonNullable<PlannerItem["socketPropertyValues"]>];
   icons: [value: NonNullable<PlannerItem["socketIconIndices"]>];
+  jewels: [value: NonNullable<PlannerItem["socketJewels"]>];
 }>();
 const info = useInfoStore();
 const lang = computed(() => info.currentLang);
@@ -209,7 +210,8 @@ const options = computed(() =>
 const selected = (index: number) =>
   socketInsertVisual(
     props.modelValue[index - 1] ?? "",
-    props.item.socketIconIndices?.[index - 1]
+    props.item.socketIconIndices?.[index - 1],
+    props.item.socketJewels?.[index - 1]
   );
 const jewelItem = (index: number) =>
   socketInsertItem(
@@ -224,7 +226,8 @@ const summary = computed(() =>
       .map((code, index) => (jewelItem(index + 1) ? null : code)),
     socketCategory(props.item),
     props.characterLevel,
-    props.item.socketPropertyValues
+    props.item.socketPropertyValues,
+    props.item.socketJewels
   )
 );
 function setValues(index: number, values: Record<string, number>) {
@@ -259,6 +262,9 @@ function choose(index: number, code: string | null) {
   const icons = { ...props.item.socketIconIndices };
   delete icons[index - 1];
   emit("icons", icons);
+  const jewels = { ...props.item.socketJewels };
+  delete jewels[index - 1];
+  emit("jewels", jewels);
   emit(
     "update:modelValue",
     Array.from({ length: props.count }, (_, i) =>

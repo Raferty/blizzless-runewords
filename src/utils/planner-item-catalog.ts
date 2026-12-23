@@ -16,7 +16,14 @@ import { runewordTemplates } from "./planner-runewords";
 import { plannerClasses } from "@/shared/planner";
 import { plannerCrafts } from "./planner-crafts";
 import { stashSupplies } from "./planner-supplies";
-import { canBeRare, affixFits, itemAffixes, affixById } from "./planner-affixes";
+import {
+  canBeRare,
+  affixFits,
+  itemAffixes,
+  affixById,
+  affixDefinition,
+} from "./planner-affixes";
+import { itemBonusLines } from "./planner-item-presentation";
 
 function itemRollFields(native: GameSaveExporter, item: PlannerItem) {
   const definition = resolvePropertyGroups(
@@ -133,6 +140,7 @@ export function assembleSocketedRuneword(
     delete item.socketedItems;
     delete item.socketPropertyValues;
     delete item.socketIconIndices;
+    delete item.socketJewels;
     delete item.importedStats;
     return true;
   }
@@ -571,7 +579,8 @@ export function socketSummaryLines(
   codes: readonly (string | null)[],
   category: "weapon" | "helm" | "shield",
   level: number,
-  values: PlannerItem["socketPropertyValues"] = {}
+  values: PlannerItem["socketPropertyValues"] = {},
+  socketJewels: PlannerItem["socketJewels"] = {}
 ) {
   const totals = new Map<
     string,
@@ -580,6 +589,17 @@ export function socketSummaryLines(
   const lines: string[] = [];
   for (const [index, code] of codes.entries()) {
     if (!code) continue;
+    const custom = code === "jew" ? socketJewels[index] : undefined;
+    if (custom) {
+      const affixLines = (custom.affixes ?? []).flatMap((row) => {
+        const affix = affixById.get(row.id);
+        return affix
+          ? definitionPropertyLines(native, affixDefinition(affix, row.values), 1, level)
+          : [];
+      });
+      lines.push(...affixLines, ...itemBonusLines(custom, "en", native, level));
+      continue;
+    }
     const rune = native.gd.gems[code] as unknown as Record<string, unknown> | undefined;
     if (!rune?.letter) {
       lines.push(...socketPropertyLines(native, code, category, level, values[index]));

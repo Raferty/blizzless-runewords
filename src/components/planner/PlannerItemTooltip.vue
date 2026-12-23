@@ -183,7 +183,8 @@ const socketLines = computed(() =>
         props.item.socketedItems ?? [],
         socketCategory(props.item),
         store.build.level,
-        props.item.socketPropertyValues
+        props.item.socketPropertyValues,
+        props.item.socketJewels
       )
     : []
 );
