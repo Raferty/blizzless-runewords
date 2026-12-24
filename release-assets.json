@@ -1,17 +1,22 @@
 {
   "version": 1,
   "assets": [
-    "assets/CharacterPlanner-BPugiaZP.css",
-    "assets/CharacterPlanner-BhlE_hJB.js",
-    "assets/PlannerBuildShare-CA3PIyWN.js",
+    "assets/CharacterPlanner-CWfGdnlK.css",
+    "assets/CharacterPlanner-D1EDO6H6.js",
     "assets/PlannerBuildShare-CRT53QXs.css",
-    "assets/PlannerGameExport-CGGyEUqj.js",
-    "assets/RecipesCatalog-BbL4g-Ya.css",
-    "assets/RecipesCatalog-DdEYG7jf.js",
+    "assets/PlannerBuildShare-DBTRXbmP.js",
+    "assets/PlannerGameExport-C4Mzy0Vd.js",
+    "assets/PlannerItemEditor-D3yp4_FR.css",
+    "assets/PlannerItemEditor-DqP-Grcv.js",
+    "assets/RecipesCatalog-Cz_cf7DT.js",
+    "assets/RecipesCatalog-DqfH1Cvq.css",
     "assets/cube-BaRMgz-r.js",
-    "assets/index-B2HLyUO4.js",
-    "assets/index-D0P7BHyZ.css",
+    "assets/index-BBsEsUeo.css",
+    "assets/index-Bot7BNTE.js",
     "assets/planner-affixes-C-ripRCy.js",
-    "assets/planner-item-art-xDlXdxhv.js"
+    "assets/planner-game-save-DmPNR0z0.js",
+    "assets/planner-imported-affixes-D4lE84-e.js",
+    "assets/planner-item-art-xDlXdxhv.js",
+    "assets/planner-material-save-S9pwSNbF.js"
   ]
 }
