@@ -19,6 +19,7 @@
   --color-accent: #0788fa;
   --border-style: solid;
   width: 100%;
+  max-width: 1700px;
   padding: 12px 24px 0;
   margin: 0 auto;
   font-size: 13px;
@@ -473,13 +474,18 @@
 }
 .planner-workspace {
   display: grid;
-  grid-template-columns: minmax(240px, 360px) minmax(460px, 1fr) minmax(240px, 300px);
+  grid-template-columns: clamp(260px, 29vw, 460px) minmax(460px, 1fr) minmax(240px, 300px);
   gap: 8px;
   align-items: start;
 }
 .planner-workspace--focused,
 .planner-workspace--equipment {
   grid-template-columns: minmax(0, 1fr) 290px;
+}
+.planner-workspace--focused .planner-skill-workspace {
+  justify-self: center;
+  width: 100%;
+  max-width: 868px;
 }
 .planner-equipment-column,
 .planner-main-column,
@@ -941,6 +947,7 @@
   flex-shrink: 0;
 }
 .planner-skills-panel {
+  --planner-trees-max-width: min(868px, calc((100dvh - 240px) * 2.08));
   padding: 0;
   container: skill-planner / inline-size;
   background: transparent;
@@ -950,7 +957,7 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
-  max-width: calc((100dvh - 240px) * 2.25);
+  max-width: var(--planner-trees-max-width);
   margin: 0 auto;
 }
 .planner-tree {
@@ -1114,7 +1121,7 @@
   height: 24%;
   padding: 0 3px;
   font-family: ui-monospace, monospace;
-  font-size: 3.6cqw;
+  font-size: clamp(10px, 3.6cqw, 12px);
   font-weight: 700;
   line-height: 1;
   color: #e6dfd1;
@@ -1158,7 +1165,9 @@
   gap: 10px;
   align-items: center;
   justify-content: space-between;
+  max-width: var(--planner-trees-max-width);
   padding: 13px 10px 8px;
+  margin: 0 auto;
   font-size: 10px;
 }
 .planner-skill-toolbar p {

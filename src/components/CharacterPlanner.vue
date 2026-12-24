@@ -293,7 +293,7 @@
           <PlannerMaterials header-actions />
         </PlannerPanel>
         <PlannerPanel
-          v-if="section === 'overview' || section === 'notes'"
+          v-if="section === 'overview'"
           class="planner-overview-panel planner-quests-compact"
           :title="t('Задания', 'Quests')"
         >
