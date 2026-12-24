@@ -53,7 +53,14 @@
             :aria-label="`${t(slot.ru, slot.en)}: ${itemAt(slot.key)?.name || t('пусто, выбрать предмет', 'empty, choose an item')}`"
             @click="$emit('equip', activeSlot(slot.key))"
             @remove="removeEquipment(slot.key)"
-          />
+          >
+            <template #empty>
+              <PlannerIcon
+                :name="slot.key === 'offHand' ? 'offhand' : slot.icon"
+                class="planner-gear-slot-placeholder"
+              />
+            </template>
+          </PlannerItemSlot>
         </div>
         <div class="planner-equipment-divider" aria-hidden="true" />
         <div
@@ -129,6 +136,7 @@
 import UiIcon from "@/components/ui/UiIcon.vue";
 import { computed } from "vue";
 import PlannerItemSlot from "./PlannerItemSlot.vue";
+import PlannerIcon from "./PlannerIcon.vue";
 import PlannerDropIndicator from "./PlannerDropIndicator.vue";
 import { usePlannerStore } from "@/store/planner";
 import { useText } from "@/composables/useText";

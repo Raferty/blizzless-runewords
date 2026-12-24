@@ -14,29 +14,43 @@
     :aria-label="t('Экипировка наёмника', 'Mercenary equipment')"
   >
     <div class="planner-mercenary-paperdoll">
-      <PlannerItemSlot
-        v-for="slot in visibleSlots"
-        :key="slot.key"
-        class="planner-gear-slot"
-        :class="{
-          'planner-gear-slot--equipped': store.build.mercenary.equipment[slot.key],
-          'planner-gear-slot--warning':
-            (store.build.mercenary.equipment[slot.key]?.requiredLevel ?? 0) >
-            store.build.mercenary.level,
-        }"
-        :style="{
-          left: (slot.x / 10) * 100 + '%',
-          top: (slot.y / 5.2) * 100 + '%',
-          width: (slot.width / 10) * 100 + '%',
-          height: (slot.height / 5.2) * 100 + '%',
-        }"
-        :item="store.build.mercenary.equipment[slot.key]"
-        :capacity="paperdollCapacity[slot.key]"
-        :equipment-slot="slot.key"
-        :aria-label="`${t(slot.ru, slot.en)}: ${store.build.mercenary.equipment[slot.key]?.name || t('пусто, выбрать предмет', 'empty, choose an item')}`"
-        @click="$emit('equip', slot.key)"
-        @remove="delete store.build.mercenary.equipment[slot.key]"
-      />
+      <template v-for="slot in slots" :key="slot.key">
+        <PlannerItemSlot
+          v-if="isSlotInteractive(slot.key)"
+          class="planner-gear-slot"
+          :class="{
+            'planner-gear-slot--equipped': store.build.mercenary.equipment[slot.key],
+            'planner-gear-slot--warning':
+              (store.build.mercenary.equipment[slot.key]?.requiredLevel ?? 0) >
+              store.build.mercenary.level,
+          }"
+          :style="slotStyle(slot)"
+          :item="store.build.mercenary.equipment[slot.key]"
+          :capacity="paperdollCapacity[slot.key]"
+          :equipment-slot="slot.key"
+          :aria-label="`${t(slot.ru, slot.en)}: ${store.build.mercenary.equipment[slot.key]?.name || t('пусто, выбрать предмет', 'empty, choose an item')}`"
+          @click="$emit('equip', slot.key)"
+          @remove="delete store.build.mercenary.equipment[slot.key]"
+        >
+          <template #empty>
+            <PlannerIcon :name="slot.icon" class="planner-gear-slot-placeholder" />
+          </template>
+        </PlannerItemSlot>
+        <div
+          v-else
+          class="planner-gear-slot planner-gear-slot--locked"
+          :style="slotStyle(slot)"
+          :title="
+            t(
+              'Этот наёмник не использует вторую руку',
+              'This mercenary does not use an off-hand slot'
+            )
+          "
+          aria-hidden="true"
+        >
+          <PlannerIcon :name="slot.icon" class="planner-gear-slot-placeholder" />
+        </div>
+      </template>
     </div>
   </div>
 </template>
@@ -47,6 +61,7 @@ import { useText } from "@/composables/useText";
 import { paperdollCapacity } from "@/shared/planner-art";
 import { mercenaryUsesOffHand } from "@/shared/planner";
 import PlannerItemSlot from "./PlannerItemSlot.vue";
+import PlannerIcon from "./PlannerIcon.vue";
 import UiIcon from "@/components/ui/UiIcon.vue";
 withDefaults(defineProps<{ showReset?: boolean }>(), { showReset: true });
 defineEmits<{ equip: [slot: "head" | "mainHand" | "offHand" | "armor"] }>();
@@ -57,25 +72,46 @@ const hasEquipment = computed(() =>
 );
 // Exact 10u × 5.2u proportional coordinates matching the Hero paperdoll 1:1.
 const slots = [
-  { key: "head", ru: "Шлем", en: "Helm", x: 4, y: 0, width: 2, height: 2 },
-  { key: "mainHand", ru: "Оружие", en: "Weapon", x: 0.5, y: 0.6, width: 2, height: 4 },
-  { key: "armor", ru: "Доспех", en: "Body armor", x: 4, y: 2.2, width: 2, height: 3 },
+  { key: "head", ru: "Шлем", en: "Helm", icon: "helm", x: 4, y: 0, width: 2, height: 2 },
+  {
+    key: "mainHand",
+    ru: "Оружие",
+    en: "Weapon",
+    icon: "sword",
+    x: 0.5,
+    y: 0.6,
+    width: 2,
+    height: 4,
+  },
+  {
+    key: "armor",
+    ru: "Доспех",
+    en: "Body armor",
+    icon: "armor",
+    x: 4,
+    y: 2.2,
+    width: 2,
+    height: 3,
+  },
   {
     key: "offHand",
     ru: "Левая рука",
     en: "Off-hand",
+    icon: "offhand",
     x: 7.5,
     y: 0.6,
     width: 2,
     height: 4,
   },
 ] as const;
-const visibleSlots = computed(() =>
-  slots.filter(
-    (slot) =>
-      slot.key !== "offHand" ||
-      mercenaryUsesOffHand(store.build.mercenary.type) ||
-      store.build.mercenary.equipment.offHand
-  )
-);
+const slotStyle = (slot: (typeof slots)[number]) => ({
+  left: (slot.x / 10) * 100 + "%",
+  top: (slot.y / 5.2) * 100 + "%",
+  width: (slot.width / 10) * 100 + "%",
+  height: (slot.height / 5.2) * 100 + "%",
+});
+const isSlotInteractive = (key: (typeof slots)[number]["key"]) =>
+  key !== "offHand" ||
+  mercenaryUsesOffHand(store.build.mercenary.type) ||
+  !!store.build.mercenary.equipment.offHand;
 </script>

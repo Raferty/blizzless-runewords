@@ -24,6 +24,7 @@
       :compact="compact"
       :show-sockets="open || menuOpen"
     />
+    <slot v-else name="empty" />
     <PlannerItemContextMenu
       v-if="menuOpen && item"
       :id="`${uid}-menu`"

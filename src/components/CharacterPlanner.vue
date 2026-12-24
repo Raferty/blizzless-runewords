@@ -164,42 +164,44 @@
         <PlannerMaterials v-if="section === 'materials'" />
         <PlannerSkillPanel v-if="section === 'overview' || section === 'skills'" />
         <template v-if="section === 'mercenary'">
-          <section class="planner-panel">
-            <div class="planner-panel-heading">
-              <div>
-                <span class="planner-eyebrow">{{
-                  t("ВЕРНЫЙ СПУТНИК", "TRUSTED COMPANION")
-                }}</span>
-                <h3>{{ t("Наёмник", "Mercenary") }}</h3>
-              </div>
-              <span class="planner-muted">{{
-                t("Акты I, II, III, V", "Acts I, II, III, V")
-              }}</span>
-            </div>
-            <div class="planner-form-grid">
-              <label class="planner-label"
-                >{{ t("Тип и специализация", "Type and specialization")
-                }}<PlannerMercenarySelect
-                  :model-value="store.build.mercenary.type"
-                  :label="t('Наёмник', 'Mercenary')"
-                  @update:model-value="setMercenary" /></label
-              ><label class="planner-label"
-                >{{ t("Уровень наёмника", "Mercenary level")
-                }}<input
-                  :value="store.build.mercenary.level"
-                  type="number"
-                  min="1"
-                  :max="store.mercenaryLevelLimit"
-                  @change="setMercLevel"
-                /><small class="planner-muted">{{
-                  t(
-                    "Не выше уровня персонажа; общий предел — 98.",
-                    "Cannot exceed character level; maximum level is 98."
-                  )
-                }}</small></label
+          <section class="planner-panel planner-mercenary-page">
+            <div class="planner-panel-heading planner-inventory-actions">
+              <h3>{{ t("Наёмник", "Mercenary") }}</h3>
+              <button
+                v-if="mercenary.act"
+                type="button"
+                :disabled="!Object.values(store.build.mercenary.equipment).some(Boolean)"
+                :title="t('Сбросить экипировку наёмника', 'Reset mercenary equipment')"
+                @click="store.build.mercenary.equipment = {}"
               >
+                <UiIcon name="reset" /> {{ t("Сбросить", "Reset") }}
+              </button>
             </div>
-            <PlannerMercenaryEquipment v-if="mercenary.act" @equip="editMercenary" />
+            <div class="planner-mercenary-controls">
+              <PlannerMercenarySelect
+                :model-value="store.build.mercenary.type"
+                :label="t('Тип и специализация', 'Type and specialization')"
+                @update:model-value="setMercenary"
+              /><input
+                :value="store.build.mercenary.level"
+                type="number"
+                min="1"
+                :max="store.mercenaryLevelLimit"
+                :aria-label="t('Уровень наёмника', 'Mercenary level')"
+                :title="
+                  t(
+                    'Не выше уровня персонажа; общий предел — 98.',
+                    'Cannot exceed character level; maximum level is 98.'
+                  )
+                "
+                @change="setMercLevel"
+              />
+            </div>
+            <PlannerMercenaryEquipment
+              v-if="mercenary.act"
+              :show-reset="false"
+              @equip="editMercenary"
+            />
             <div v-else class="planner-empty">
               <PlannerIcon name="shield" />
               <p>
@@ -211,7 +213,7 @@
                 }}
               </p>
             </div>
-            <p class="planner-help">
+            <p class="planner-mercenary-page-note">
               {{
                 t(
                   "Ауры от экипировки наёмника учитываются в расчётах героя. Собственный урон и характеристики наёмника пока не рассчитываются. При смене типа его снаряжение переносится в сундук.",

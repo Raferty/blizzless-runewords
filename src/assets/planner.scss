@@ -257,11 +257,20 @@
     flex-wrap: wrap;
   }
 }
-.planner-stash-page,
 .planner-materials-page {
   justify-self: center;
   width: 100%;
   max-width: 960px;
+}
+.planner-stash-page {
+  justify-self: center;
+  width: 100%;
+  max-width: 620px;
+}
+.planner-mercenary-page {
+  justify-self: center;
+  width: 100%;
+  max-width: 480px;
 }
 .planner-materials-page {
   position: relative;
@@ -486,7 +495,9 @@
   padding: 6px;
 }
 .planner-workspace--equipment .planner-equipment-panel {
-  max-width: 374px;
+  justify-self: center;
+  width: 100%;
+  max-width: 480px;
 }
 .planner-paperdoll {
   position: relative;
@@ -514,6 +525,30 @@
 .planner-equipment-art .planner-gear-slot:hover {
   background: rgb(59 109 165 / 16%);
   border-color: #8f774d;
+}
+.planner-equipment-art .planner-gear-slot--locked {
+  cursor: default;
+  background: #0b0c10;
+  border-color: #272b33;
+}
+.planner-equipment-art .planner-gear-slot--locked:hover {
+  background: #0b0c10;
+  border-color: #272b33;
+}
+.planner-gear-slot-placeholder {
+  width: min(62%, 34px);
+  height: min(62%, 34px);
+  color: #262b35;
+  pointer-events: none;
+  transition: color 0.12s;
+}
+.planner-equipment-art
+  .planner-gear-slot:not(.planner-gear-slot--locked):hover
+  .planner-gear-slot-placeholder {
+  color: #464e5f;
+}
+.planner-gear-slot--locked .planner-gear-slot-placeholder {
+  color: #20242d;
 }
 .planner-equipment-art .planner-gear-slot--equipped {
   background:
@@ -1542,17 +1577,21 @@
   white-space: pre-wrap;
 }
 .planner-equipment-art.planner-mercenary-art {
-  max-width: 360px;
-  margin: 8px auto;
+  max-width: none;
+  margin: 0;
 }
 .planner-mercenary-paperdoll {
   position: relative;
   width: 100%;
   aspect-ratio: 10 / 5.2;
 }
-.planner-equipment-column .planner-mercenary-art {
-  max-width: none;
+.planner-mercenary-page-note {
+  padding: 8px 10px;
   margin: 0;
+  font-size: 10px;
+  line-height: 1.5;
+  color: #8b909a;
+  border-top: 1px solid #24272e;
 }
 .planner-empty {
   padding: 35px 12px;
@@ -1741,8 +1780,7 @@
   border: 1px solid #343842;
 }
 .planner-stash-page .planner-stash-grid {
-  max-width: 560px;
-  margin: 0 auto;
+  width: 100%;
 }
 .planner-charm-item[draggable="true"],
 .planner-stash-slot[draggable="true"] {
@@ -1815,7 +1853,7 @@
 .planner-main-column
   > .planner-panel:not(.planner-skills-panel):not(.planner-notes):not(
     .planner-overview-panel
-  ):not(.planner-waypoints) {
+  ):not(.planner-waypoints):not(.planner-mercenary-page):not(.planner-stash-page) {
   padding: 16px;
 }
 .planner-overview-panel .planner-materials-layout,
@@ -1998,7 +2036,7 @@
   .planner-workspace--equipment .planner-equipment-panel {
     justify-self: center;
     width: 100%;
-    max-width: clamp(420px, calc((100dvh - 340px) * 1.3785), 600px);
+    max-width: 480px;
     container-type: inline-size;
   }
   .planner-workspace--equipment .planner-weapon-tabs button {
