@@ -1,0 +1,242 @@
+{
+  "source": "https://retro-pc.github.io/d2-planner-web/assets/game",
+  "builds": [
+    {
+      "id": "blizzless-amazon-amamavina",
+      "classId": "amazon",
+      "name": "AmaMavina",
+      "level": 95,
+      "skills": [11, 21, 31, 33]
+    },
+    {
+      "id": "blizzless-amazon-bowazon",
+      "classId": "amazon",
+      "name": "Bowazon",
+      "level": 99,
+      "skills": [9, 18, 22, 23]
+    },
+    {
+      "id": "blizzless-amazon-cold",
+      "classId": "amazon",
+      "name": "Cold",
+      "level": 95,
+      "skills": [11, 21, 31, 33]
+    },
+    {
+      "id": "blizzless-amazon-nerealka",
+      "classId": "amazon",
+      "name": "Nerealka",
+      "author": "@Hinochka",
+      "level": 96,
+      "skills": [12, 22, 26, 9]
+    },
+    {
+      "id": "blizzless-amazon-poison",
+      "classId": "amazon",
+      "name": "Poison",
+      "level": 92,
+      "skills": [15, 24, 25, 29]
+    },
+    {
+      "id": "blizzless-amazon-spearzon",
+      "classId": "amazon",
+      "name": "Spearzon",
+      "level": 99,
+      "skills": [14, 20, 24, 34]
+    },
+    {
+      "id": "blizzless-sorceress-blizzard",
+      "classId": "sorceress",
+      "name": "Blizzard",
+      "level": 99,
+      "skills": [39, 43, 45, 55]
+    },
+    {
+      "id": "blizzless-sorceress-dualdream",
+      "classId": "sorceress",
+      "name": "DualDream",
+      "level": 98,
+      "skills": [37, 43, 52, 61]
+    },
+    {
+      "id": "blizzless-sorceress-fire",
+      "classId": "sorceress",
+      "name": "Fire",
+      "level": 99,
+      "skills": [36, 43, 47, 56]
+    },
+    {
+      "id": "blizzless-sorceress-hinochka",
+      "classId": "sorceress",
+      "name": "Hinochka",
+      "author": "@Hinochka",
+      "level": 89,
+      "skills": [37, 43, 51, 61]
+    },
+    {
+      "id": "blizzless-sorceress-nova",
+      "classId": "sorceress",
+      "name": "Nova",
+      "level": 91,
+      "skills": [42, 43, 48, 63]
+    },
+    {
+      "id": "blizzless-sorceress-rogue",
+      "classId": "sorceress",
+      "name": "Rogue",
+      "level": 98,
+      "skills": [37, 43, 52, 61]
+    },
+    {
+      "id": "blizzless-necromancer-coroner",
+      "classId": "necromancer",
+      "name": "Coroner",
+      "level": 96,
+      "skills": [69, 70, 78, 88]
+    },
+    {
+      "id": "blizzless-necromancer-poison",
+      "classId": "necromancer",
+      "name": "Poison",
+      "level": 95,
+      "skills": [73, 83, 88, 92]
+    },
+    {
+      "id": "blizzless-necromancer-ultranagibator",
+      "classId": "necromancer",
+      "name": "Ultranagibator",
+      "author": "@Убивака",
+      "level": 87,
+      "skills": [68, 73, 83, 92]
+    },
+    {
+      "id": "blizzless-paladin-auradin",
+      "classId": "paladin",
+      "name": "Auradin",
+      "level": 98,
+      "skills": [100, 110, 125, 117]
+    },
+    {
+      "id": "blizzless-paladin-hammerdin",
+      "classId": "paladin",
+      "name": "Hammerdin",
+      "level": 97,
+      "skills": [108, 112, 113, 115]
+    },
+    {
+      "id": "blizzless-barbarian-berserk",
+      "classId": "barbarian",
+      "name": "Berserk",
+      "level": 98,
+      "skills": [127, 130, 149, 152]
+    },
+    {
+      "id": "blizzless-barbarian-thrower",
+      "classId": "barbarian",
+      "name": "Thrower",
+      "level": 92,
+      "skills": [133, 135, 140, 149]
+    },
+    {
+      "id": "blizzless-barbarian-wc",
+      "classId": "barbarian",
+      "name": "WC",
+      "level": 99,
+      "skills": [130, 131, 137, 146]
+    },
+    {
+      "id": "blizzless-barbarian-whirlwinder",
+      "classId": "barbarian",
+      "name": "Whirlwinder",
+      "level": 93,
+      "skills": [127, 131, 149, 151]
+    },
+    {
+      "id": "blizzless-druid-fire",
+      "classId": "druid",
+      "name": "Fire",
+      "level": 99,
+      "skills": [225, 229, 234, 244]
+    },
+    {
+      "id": "blizzless-druid-rabies",
+      "classId": "druid",
+      "name": "Rabies",
+      "level": 99,
+      "skills": [222, 224, 226, 238]
+    },
+    {
+      "id": "blizzless-druid-shocker",
+      "classId": "druid",
+      "name": "Shocker",
+      "level": 99,
+      "skills": [233, 243, 244, 249]
+    },
+    {
+      "id": "blizzless-assasin-blade",
+      "classId": "assassin",
+      "name": "Blade",
+      "level": 98,
+      "skills": [257, 266, 267, 277]
+    },
+    {
+      "id": "blizzless-assasin-bladefury",
+      "classId": "assassin",
+      "name": "BladeFury",
+      "level": 99,
+      "skills": [257, 266, 267, 277]
+    },
+    {
+      "id": "blizzless-assasin-firetrapper",
+      "classId": "assassin",
+      "name": "FireTrapper",
+      "level": 98,
+      "skills": [251, 262, 271, 272]
+    },
+    {
+      "id": "blizzless-assasin-kicker",
+      "classId": "assassin",
+      "name": "Kicker",
+      "level": 85,
+      "skills": [255, 256, 261, 271]
+    },
+    {
+      "id": "blizzless-assasin-phoenix",
+      "classId": "assassin",
+      "name": "Phoenix",
+      "level": 98,
+      "skills": [259, 267, 269, 274]
+    },
+    {
+      "id": "blizzless-assasin-trapper",
+      "classId": "assassin",
+      "name": "Trapper",
+      "level": 98,
+      "skills": [251, 256, 261, 267]
+    },
+    {
+      "id": "d2r-warlock-condottiere",
+      "classId": "warlock",
+      "name": "Condottiere",
+      "author": "@Убивака",
+      "level": 99,
+      "skills": [378, 381, 392, 389]
+    },
+    {
+      "id": "d2r-warlock-lumberjack",
+      "classId": "warlock",
+      "name": "LumberJack",
+      "author": "@Убивака",
+      "level": 99,
+      "skills": [381, 392, 378, 382]
+    },
+    {
+      "id": "d2r-warlock-microhexer",
+      "classId": "warlock",
+      "name": "MicroHexer",
+      "author": "@Убивака",
+      "level": 99,
+      "skills": [384, 385, 389, 392]
+    }
+  ]
+}

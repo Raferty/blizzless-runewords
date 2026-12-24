@@ -17,6 +17,9 @@
       >
       <div class="planner-build-actions">
         <div class="planner-build-presets">
+          <button type="button" @click="buildsOpen = true">
+            {{ t("Билды", "Builds") }}
+          </button>
           <label class="planner-build-name"
             ><input
               v-model="store.build.name"
@@ -426,6 +429,7 @@
       }}</span>
     </div>
     <TheFooter />
+    <PlannerBuildsModal v-if="buildsOpen" @close="buildsOpen = false" />
     <PlannerBuildShare v-if="shareOpen" :build="store.build" @close="shareOpen = false" />
 
     <UiModal
@@ -726,6 +730,10 @@ const PlannerGameExport = defineAsyncComponent(
 const PlannerBuildShare = defineAsyncComponent(
   () => import("./planner/PlannerBuildShare.vue")
 );
+const PlannerBuildsModal = defineAsyncComponent(
+  () => import("./planner/PlannerBuildsModal.vue")
+);
+const buildsOpen = ref(false);
 const shareOpen = ref(false);
 const exportOpen = ref(false);
 const info = useInfoStore();
