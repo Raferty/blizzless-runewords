@@ -24,6 +24,7 @@ import {
   affixDefinition,
 } from "./planner-affixes";
 import { itemBonusLines } from "./planner-item-presentation";
+import type { Lang } from "@/types/lang";
 
 function itemRollFields(native: GameSaveExporter, item: PlannerItem) {
   const definition = resolvePropertyGroups(
@@ -580,7 +581,8 @@ export function socketSummaryLines(
   category: "weapon" | "helm" | "shield",
   level: number,
   values: PlannerItem["socketPropertyValues"] = {},
-  socketJewels: PlannerItem["socketJewels"] = {}
+  socketJewels: PlannerItem["socketJewels"] = {},
+  lang: Lang = "en"
 ) {
   const totals = new Map<
     string,
@@ -597,7 +599,7 @@ export function socketSummaryLines(
           ? definitionPropertyLines(native, affixDefinition(affix, row.values), 1, level)
           : [];
       });
-      lines.push(...affixLines, ...itemBonusLines(custom, "en", native, level));
+      lines.push(...affixLines, ...itemBonusLines(custom, lang, native, level));
       continue;
     }
     const rune = native.gd.gems[code] as unknown as Record<string, unknown> | undefined;

@@ -8,7 +8,7 @@ import { setBonusStats } from "./planner-set-bonuses";
 import { affixStats } from "./planner-affixes";
 import { plannerItemIdentity } from "./planner-item-art";
 import { socketCategory } from "./planner-sockets";
-import { itemSkillClass } from "./planner-properties";
+import { itemSkillClass, nativeStatsSignature } from "./planner-properties";
 import { evaluateSkillFormula } from "./planner-skill-formula";
 
 type Row = Record<string, string | number | undefined>;
@@ -92,6 +92,8 @@ function merge(target: Stats, source: Stats) {
     target[key] = (target[key] ?? 0) + value;
 }
 
+const projectedStatKeys = new Set<string>(Object.values(projection));
+
 export function combatItemStats(
   native: GameSaveExporter,
   item: PlannerItem,
@@ -99,17 +101,20 @@ export function combatItemStats(
 ): Stats {
   const identity = plannerItemIdentity(item);
   const resolved = { ...item, ...identity };
+  const preserved = item.importedStats?.signature === nativeStatsSignature(item);
   const definition = native.itemDefinition(resolved);
-  const result = definition
-    ? native.propertyStats(
-        definition,
-        identity.baseCode ?? "",
-        item.propertyRoll ?? 0,
-        item.propertyValues,
-        itemSkillClass(item, classId),
-        item.propertyChoices
-      )
-    : {};
+  const result = preserved
+    ? { ...item.importedStats!.values }
+    : definition
+      ? native.propertyStats(
+          definition,
+          identity.baseCode ?? "",
+          item.propertyRoll ?? 0,
+          item.propertyValues,
+          itemSkillClass(item, classId),
+          item.propertyChoices
+        )
+      : {};
   const addInsert = (code: string, index: number) => {
     if (code === "jew" && item.socketJewels?.[index]) {
       merge(result, combatItemStats(native, item.socketJewels[index], classId));
@@ -138,7 +143,7 @@ export function combatItemStats(
   for (const [key, stat] of Object.entries(projection)) {
     const value = item.bonuses[key as keyof typeof item.bonuses];
     if (value !== undefined)
-      result[stat] = definition ? value : (result[stat] ?? 0) + value;
+      result[stat] = definition && !preserved ? value : (result[stat] ?? 0) + value;
   }
   for (const [id, value] of Object.entries(item.classBonuses ?? {})) {
     const key = `item_addclassskills#${classIds.indexOf(id as ClassId)}`;
@@ -148,7 +153,12 @@ export function combatItemStats(
     (item.socketedItems ?? []).forEach((code, index) => {
       if (code) addInsert(code, index);
     });
-  merge(result, affixStats(item));
+  const affixes = affixStats(item);
+  if (preserved) {
+    for (const [stat, value] of Object.entries(affixes))
+      if (projectedStatKeys.has(stat) || /^item_addclassskills#\d+$/.test(stat))
+        result[stat] = (result[stat] ?? 0) + value;
+  } else merge(result, affixes);
   merge(result, baseSkillStats(item));
   merge(result, native.baseModifierStats(resolved));
   return result;

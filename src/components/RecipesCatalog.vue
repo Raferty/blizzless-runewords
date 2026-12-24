@@ -48,8 +48,7 @@
               height="28"
             />
             <UiIcon v-else :name="tag.icon" :size="20" />
-            <span>{{ text(tag.name) }}</span
-            ><b>{{ tag.count }}</b>
+            <span>{{ text(tag.name) }}</span><b>{{ tag.count }}</b>
             <UiIcon v-if="recipes.recipeTags.includes(tag.key)" name="check" :size="14" />
           </button>
         </div>
@@ -82,8 +81,9 @@
               width="24"
               height="28"
             />
-            <span>{{ text(material.name) }}</span
-            ><b>{{ materialCounts[material.key] }}</b>
+            <span>{{ text(material.name) }}</span><b>{{
+              materialCounts[material.key]
+            }}</b>
             <UiIcon
               v-if="recipes.materials.includes(material.key)"
               name="check"
@@ -126,8 +126,11 @@
     @close="selected = null"
     ><template v-if="selected"
       ><div class="recipe-modal-bar">
-        <span>{{ t("Рецепт Куба", "Cube recipe") }}</span
-        ><button autofocus :aria-label="t('Закрыть', 'Close')" @click="selected = null">
+        <span>{{ t("Рецепт Куба", "Cube recipe") }}</span><button
+          autofocus
+          :aria-label="t('Закрыть', 'Close')"
+          @click="selected = null"
+        >
           <UiIcon name="close" />
         </button>
       </div>

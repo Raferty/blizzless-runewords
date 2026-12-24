@@ -145,6 +145,7 @@ export interface PlannerBuild {
     progression?: number;
     corpse?: string;
     golem?: string;
+    boundDemon?: string;
   };
   storedItems?: { location: "cube" | "belt"; position: number; hex: string }[];
   weaponSet: 0 | 1;

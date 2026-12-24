@@ -70,8 +70,10 @@ try {
   await fresh();
   await retainReleaseAssets({ cwd, ref: "HEAD", keep: 1 });
   assert.deepEqual(await readdir(join(cwd, "dist/assets")), ["current.js"]);
-  await writeFile(join(cwd, "dist/release-assets.json"), manifest(["../outside.js"]));
-  await assert.rejects(retainReleaseAssets(options), /Invalid release asset manifest/);
+  for (const badPath of ["../outside.js", "assets/.", "assets/.."]) {
+    await writeFile(join(cwd, "dist/release-assets.json"), manifest([badPath]));
+    await assert.rejects(retainReleaseAssets(options), /Invalid release asset manifest/);
+  }
   console.log(
     "Release retention: bounded history, legacy releases, current assets, idempotence and path validation passed"
   );

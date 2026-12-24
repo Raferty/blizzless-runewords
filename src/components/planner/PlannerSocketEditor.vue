@@ -113,7 +113,7 @@
               :item="jewelItem(index)!"
               :native="native"
               :character-level="characterLevel"
-              character-class="amazon"
+              :character-class="characterClass ?? 'amazon'"
               @values="setValues(index, $event)"
             />
           </template>
@@ -146,7 +146,7 @@ import {
 } from "@/utils/planner-sockets";
 import { socketSummaryLines } from "@/utils/planner-item-catalog";
 import type { GameSaveExporter } from "@/utils/planner-game-save";
-import type { PlannerItem } from "@/types/planner";
+import type { ClassId, PlannerItem } from "@/types/planner";
 
 const props = defineProps<{
   item: PlannerItem;
@@ -154,6 +154,7 @@ const props = defineProps<{
   modelValue: (string | null)[];
   native: GameSaveExporter;
   characterLevel: number;
+  characterClass?: ClassId;
   readonly?: boolean;
   colossalOutsideItem?: number;
 }>();
@@ -227,7 +228,8 @@ const summary = computed(() =>
     socketCategory(props.item),
     props.characterLevel,
     props.item.socketPropertyValues,
-    props.item.socketJewels
+    props.item.socketJewels,
+    lang.value
   )
 );
 function setValues(index: number, values: Record<string, number>) {

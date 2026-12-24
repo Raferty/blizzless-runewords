@@ -419,10 +419,15 @@
             :readonly="item.quality === 'runeword'"
             :native="native"
             :character-level="store.build.level"
+            :character-class="store.build.classId"
             :colossal-outside-item="colossalOutsideItem"
             @update:model-value="updateSocketInserts"
-            @values="item.socketPropertyValues = $event"
-            @icons="item.socketIconIndices = $event"
+            @values="
+              item.socketPropertyValues = Object.keys($event).length ? $event : undefined
+            "
+            @icons="
+              item.socketIconIndices = Object.keys($event).length ? $event : undefined
+            "
             @jewels="item.socketJewels = Object.keys($event).length ? $event : undefined"
           />
           <p
@@ -1327,10 +1332,17 @@ function save() {
   clearUnsupportedSockets();
   recognizeRuneword();
   reconcileBaseModifiers();
-  emit(
-    "save",
-    parsePlannerItem({ ...item.value, name: item.value.name.trim() }),
-    height.value
-  );
+  try {
+    emit(
+      "save",
+      parsePlannerItem({ ...item.value, name: item.value.name.trim() }),
+      height.value
+    );
+  } catch {
+    affixNotice.value = t(
+      "Проверьте корректность параметров предмета перед сохранением.",
+      "Check item values before saving."
+    );
+  }
 }
 </script>

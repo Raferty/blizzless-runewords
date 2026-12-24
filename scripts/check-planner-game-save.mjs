@@ -1654,6 +1654,147 @@ try {
   assert.equal(socketModResult.read.items[0].total_nr_of_sockets, modItem.sockets);
   assert.equal(socketModResult.read.items[0].socketed_items[0].type, "gpr");
   assert(!socketModResult.raw.items[socketModResult.raw.profile.items.head].stats.maxhp);
+  // Warlock bound-demon tail (0x666c / "lf") survives .d2s -> JSON -> .d2s round-trip.
+  {
+    const warlock = planner.createBuild("warlock");
+    const baseBytes = await codec.exportCharacter(warlock, {
+      name: "DemonKeep",
+      choices: {},
+      rolls: {},
+      gameMode: "rotw",
+    });
+    const demonTail = Uint8Array.from([
+      1, 0, 108, 102, 1, 0, 76, 0, 1, 0, 42, 0, 0, 0, 8, 0,
+    ]);
+    const withDemon = new Uint8Array(baseBytes.length - 6 + demonTail.length);
+    withDemon.set(baseBytes.subarray(0, baseBytes.length - 6), 0);
+    withDemon.set(demonTail, baseBytes.length - 6);
+    const dv = new DataView(withDemon.buffer);
+    dv.setUint32(8, withDemon.length, true);
+    dv.setUint32(12, native.saveChecksum(withDemon), true);
+    const importedWarlock = (await codec.importGameFile(withDemon)).build;
+    assert.equal(
+      importedWarlock.nativeState.boundDemon,
+      Buffer.from(demonTail).toString("hex")
+    );
+    const reparsed = planner.parseBuild(JSON.parse(JSON.stringify(importedWarlock)));
+    const reexported = await codec.exportCharacter(reparsed, {
+      name: "DemonKeep",
+      choices: {},
+      rolls: {},
+      gameMode: "rotw",
+    });
+    assert.deepEqual(
+      reexported.subarray(reexported.length - demonTail.length),
+      demonTail,
+      "Warlock bound-demon bytes preserved on re-export"
+    );
+  }
+  // Real-game quest items (non-spawnable, e.g. Wirt's Leg / Mephisto's Soulstone)
+  // and equipped set items with active setflags round-trip without baking partial set bonuses.
+  {
+    const questHero = planner.createBuild("paladin");
+    questHero.stash = [
+      {
+        name: "Mephisto's Soulstone",
+        quality: "normal",
+        baseCode: "mss",
+        requiredLevel: 1,
+        itemLevel: 1,
+        notes: "",
+        bonuses: {},
+        stashPosition: 0,
+      },
+    ];
+    const questBytes = await codec.exportCharacter(questHero, {
+      name: "QuestItem",
+      choices: { "stash.0": "mss" },
+      rolls: {},
+    });
+    assert.equal(codec.importCharacter(questBytes).stash[0].baseCode, "mss");
+
+    // Set item with active setflags must not leak partial set bonuses into item.bonuses.
+    const setHero = planner.createBuild("sorceress");
+    const talArmorId = Object.keys(data.setItems).find(
+      (id) => data.setItems[id].item === "uth"
+    );
+    assert(talArmorId);
+    setHero.equipment.armor = {
+      name: "Tal Rasha's Guardianship",
+      quality: "set",
+      catalogId: talArmorId,
+      baseCode: "uth",
+      requiredLevel: 71,
+      itemLevel: 85,
+      notes: "",
+      bonuses: {},
+      propertyRoll: 1,
+    };
+    const setBytes = await codec.exportCharacter(setHero, {
+      name: "SetFlags",
+      choices: { "hero.armor": talArmorId },
+      rolls: {},
+    });
+    const setParsed = await readIndependent(setBytes, constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    setParsed.items[0].set_attributes = [
+      [{ id: data.itemStatCost.item_fastercastrate.id, values: [10] }],
+    ];
+    const withSetFlags = await writeIndependent(setParsed, constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    const importedSet = codec.importCharacter(withSetFlags);
+    assert.equal(
+      importedSet.equipment.armor.bonuses.fcr ?? 0,
+      0,
+      "Partial set bonus in setflags must not leak into base item bonuses"
+    );
+  }
+  // v99 -> v105 conversion handles Blizzless custom armor/weapon bases (e.g. p01).
+  {
+    const p01UniqueId = Object.keys(data.uniqueItems).find(
+      (id) => data.uniqueItems[id].code === "p01"
+    );
+    assert(p01UniqueId);
+    const customV99Hero = planner.createBuild("paladin");
+    customV99Hero.equipment.offHand = {
+      name: data.uniqueItems[p01UniqueId].index,
+      quality: "unique",
+      catalogId: p01UniqueId,
+      baseCode: "p01",
+      requiredLevel: 1,
+      itemLevel: 85,
+      notes: "",
+      bonuses: {},
+      propertyRoll: 1,
+    };
+    const v105Bytes = await codec.exportCharacter(customV99Hero, {
+      name: "CustomBase",
+      choices: { "hero.offHand": p01UniqueId },
+      rolls: {},
+    });
+    const v99Constants = structuredClone(constants);
+    v99Constants.armor_items.p01 = {
+      n: data.armor.p01.name,
+      iw: data.armor.p01.invwidth || 1,
+      ih: data.armor.p01.invheight || 1,
+      c: ["Any Armor"],
+    };
+    const parsedV105 = await readIndependent(v105Bytes, v99Constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    parsedV105.header.version = 99;
+    const v99Bytes = await writeIndependent(parsedV105, v99Constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    const migrated = await codec.importGameFile(v99Bytes);
+    assert.equal(migrated.build.equipment.offHand.baseCode, "p01");
+  }
   const artifact = new URL("../docs/audits/2026-10-27/planner-save/", import.meta.url);
   await mkdir(artifact, { recursive: true });
   await writeFile(new URL("NativeTest.d2s", artifact), rewardSave.bytes);

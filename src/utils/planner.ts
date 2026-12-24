@@ -548,11 +548,16 @@ export function buildStats(build: PlannerBuild, native?: GameSaveExporter) {
   const nativeSkillBonuses: Record<string, number> = {};
   const nativeSkillStats = { ...setBonuses };
   if (native) {
-    for (const item of items)
-      for (const [key, value] of Object.entries(
-        combatItemStats(native, item, build.classId)
-      ))
+    for (const item of items) {
+      let itemCombat: Record<string, number> = {};
+      try {
+        itemCombat = combatItemStats(native, item, build.classId);
+      } catch {
+        continue;
+      }
+      for (const [key, value] of Object.entries(itemCombat))
         nativeSkillStats[key] = (nativeSkillStats[key] ?? 0) + value;
+    }
     const elements: Record<string, number> = {
       fire: 1,
       ltng: 2,
@@ -1020,10 +1025,11 @@ export function parseBuild(value: unknown): PlannerBuild {
     }
     if (state.progression !== undefined)
       build.nativeState.progression = integer(state.progression, 0, 255);
-    for (const key of ["corpse", "golem"] as const) {
+    for (const key of ["corpse", "golem", "boundDemon"] as const) {
       if (state[key] === undefined) continue;
       const hex = string(state[key], 2_000_000);
-      const prefix = key === "corpse" ? /^4a4d[0-9a-f]{4}/ : /^6b6601/;
+      const prefix =
+        key === "corpse" ? /^4a4d[0-9a-f]{4}/ : key === "golem" ? /^6b6601/ : /^01006c66/;
       if (!prefix.test(hex) || !/^(?:[0-9a-f]{2})+$/.test(hex)) throw new Error(key);
       build.nativeState[key] = hex;
     }

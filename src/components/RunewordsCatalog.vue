@@ -20,8 +20,10 @@
           />
           <div class="view-switch" :aria-label="t('Вид каталога', 'Catalog view')">
             <button :aria-pressed="view === 'table'" @click="view = 'table'">
-              {{ t("Таблица", "Table") }}</button
-            ><button :aria-pressed="view === 'grid'" @click="view = 'grid'">
+              {{ t("Таблица", "Table") }}</button><button
+              :aria-pressed="view === 'grid'"
+              @click="view = 'grid'"
+            >
               {{ t("Сетка", "Grid") }}
             </button>
           </div>
@@ -135,8 +137,21 @@ const sortOptions = computed<SelectOption<RunewordSortField>[]>(() => [
 const { search } = storeToRefs(words);
 const debouncedSearch = useDebouncedRef(search, 250);
 watch(debouncedSearch, (value) => words.setSearchDebounced(value), { immediate: true });
-const view = ref(localStorage.getItem("blizzless-view") === "grid" ? "grid" : "table");
-watch(view, (value) => localStorage.setItem("blizzless-view", value));
+const readStoredView = (): "grid" | "table" => {
+  try {
+    return localStorage.getItem("blizzless-view") === "grid" ? "grid" : "table";
+  } catch {
+    return "table";
+  }
+};
+const view = ref<"grid" | "table">(readStoredView());
+watch(view, (value) => {
+  try {
+    localStorage.setItem("blizzless-view", value);
+  } catch {
+    // Ignore blocked or full storage.
+  }
+});
 const visibleCount = computed(() =>
   view.value === "table"
     ? words.filteredRunewords.length

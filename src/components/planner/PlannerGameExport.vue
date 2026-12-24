@@ -173,6 +173,28 @@
           )
         }}
       </p>
+      <p v-if="store.uniqueSocketConflicts.length" class="planner-error" role="alert">
+        {{
+          t(
+            "В сборке есть уники с недопустимым числом сокетов. Исправьте сокеты в редакторе перед экспортом .d2s:",
+            "This build has uniques with invalid socket counts. Fix the sockets in the editor before exporting .d2s:"
+          )
+        }}
+        {{
+          store.uniqueSocketConflicts
+            .map((item) => `${item.name} (${item.sockets})`)
+            .join(", ")
+        }}
+      </p>
+      <p v-if="store.craftWeaponConflicts.length" class="planner-error" role="alert">
+        {{
+          t(
+            "Крафтовое оружие не соответствует аффиксам рецепта (требуются Vicious / of Readiness). Исправьте аффиксы в редакторе перед экспортом .d2s:",
+            "Crafted weapons do not match required recipe affixes (Vicious / of Readiness). Fix the affixes in the editor before exporting .d2s:"
+          )
+        }}
+        {{ store.craftWeaponConflicts.map((item) => item.name).join(", ") }}
+      </p>
       <p v-if="downloaded" role="status">
         {{ t("Сохранён файл", "Saved file") }} {{ downloaded }}
       </p>
@@ -251,6 +273,7 @@ const ready = computed(
     !writing.value &&
     !store.colossalConflicts.length &&
     !store.etherealConflicts.length &&
+    !store.uniqueSocketConflicts.length &&
     !store.craftWeaponConflicts.length &&
     validCharacterName(name.value) &&
     rows.value.every((row) =>

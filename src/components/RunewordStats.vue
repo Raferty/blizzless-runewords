@@ -30,8 +30,12 @@
       <p v-if="sections.length === 1 && sections[0].title" class="item-stats__base">
         {{ sections[0].title }}
       </p>
-      <!-- HTML comes only from trusted, bundled stat strings. -->
-      <p v-for="(line, index) in sections[selected].lines" :key="index" v-html="line"></p>
+      <p v-for="(line, index) in sections[selected].lines" :key="index">
+        <template v-for="(part, partIndex) in parseLine(line)" :key="partIndex">
+          <span v-if="part.cls" :class="part.cls">{{ part.text }}</span>
+          <template v-else>{{ part.text }}</template>
+        </template>
+      </p>
     </div>
   </div>
 </template>
@@ -46,6 +50,19 @@ const t = useText();
 const uid = useId();
 const localSelection = ref(0);
 const sections = computed(() => splitStatSections(props.lines));
+function parseLine(line: string): { text: string; cls?: string }[] {
+  const parts: { text: string; cls?: string }[] = [];
+  const pattern = /<span class='(varies(?:\s+varies--old)?)'>([^<]*)<\/span>/g;
+  let last = 0;
+  for (const match of line.matchAll(pattern)) {
+    const start = match.index ?? 0;
+    if (start > last) parts.push({ text: line.slice(last, start) });
+    parts.push({ text: match[2], cls: match[1] });
+    last = start + match[0].length;
+  }
+  if (last < line.length) parts.push({ text: line.slice(last) });
+  return parts;
+}
 const selected = computed(() =>
   Math.min(
     props.runewordId === undefined

@@ -51,7 +51,6 @@
     "@d2runewizard/d2s": "2.0.134",
     "d2r-saver": "0.2.0",
     "fflate": "0.8.3",
-    "gh-pages": "^6.2.0",
     "pinia": "^2.3.0",
     "vue": "^3.5.13"
   },
@@ -62,6 +61,7 @@
     "eslint": "^9.17.0",
     "eslint-config-prettier": "^10.0.1",
     "eslint-plugin-vue": "^10.0.0",
+    "gh-pages": "^6.2.0",
     "globals": "^17.4.0",
     "postcss": "^8.4.49",
     "postcss-html": "^1.8.1",

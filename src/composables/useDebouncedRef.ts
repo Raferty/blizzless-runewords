@@ -1,4 +1,4 @@
-import { ref, watch, type Ref } from "vue";
+import { onScopeDispose, ref, watch, type Ref } from "vue";
 
 /**
  * Returns a ref that updates with a delay after the source ref changes.
@@ -28,6 +28,13 @@ export function useDebouncedRef<T>(source: Ref<T>, delayMs = 250): Ref<T> {
     },
     { immediate: false }
   );
+
+  onScopeDispose(() => {
+    if (timeoutId !== null) {
+      clearTimeout(timeoutId);
+      timeoutId = null;
+    }
+  });
 
   return debounced;
 }

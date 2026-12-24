@@ -22,8 +22,7 @@
     >
       <summary>
         <UiIcon name="chevron-down" />
-        <span>{{ group.label }}</span
-        ><small>{{ group.rows.length }}</small>
+        <span>{{ group.label }}</span><small>{{ group.rows.length }}</small>
       </summary>
       <dl class="planner-summary-list">
         <template v-for="row in group.rows" :key="row.key">

@@ -37,20 +37,29 @@ export async function encodeSharedBuild(build: PlannerBuild): Promise<string> {
 }
 
 export async function createBuildShareUrl(build: PlannerBuild) {
-  const url = new URL("https://raferty.github.io/blizzless-runewords/");
+  const baseUrl =
+    typeof window !== "undefined" && /^https?:$/.test(window.location?.protocol ?? "")
+      ? new URL(import.meta.env.BASE_URL ?? "/", window.location.origin)
+      : new URL("https://raferty.github.io/blizzless-runewords/");
   const encoded = await encodeSharedBuild(build);
-  url.search = "";
-  url.hash = `/planner?build=${encoded}`;
-  return url.href;
+  baseUrl.search = "";
+  baseUrl.hash = `/planner?build=${encoded}`;
+  return baseUrl.href;
 }
 
 export async function decodeSharedBuild(encoded: string): Promise<PlannerBuild> {
   if (!encoded.startsWith(prefix)) return decodeBuild(encoded);
   if (encoded.length > maxEncodedLength) throw new Error("size");
-  const bytes = Uint8Array.from(
-    atob(encoded.slice(prefix.length).replace(/-/g, "+").replace(/_/g, "/")),
-    (c) => c.charCodeAt(0)
-  );
+  if (typeof DecompressionStream === "undefined") throw new SyntaxError("gzip");
+  let bytes: Uint8Array;
+  try {
+    bytes = Uint8Array.from(
+      atob(encoded.slice(prefix.length).replace(/-/g, "+").replace(/_/g, "/")),
+      (c) => c.charCodeAt(0)
+    );
+  } catch {
+    throw new SyntaxError("base64");
+  }
   const reader = new Blob([bytes])
     .stream()
     .pipeThrough(new DecompressionStream("gzip"))

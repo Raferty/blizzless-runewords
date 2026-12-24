@@ -29,13 +29,13 @@ import { runewordNames } from "./runeword";
 import {
   attributeBudget,
   createBuild,
-  isBackpackGear,
   inventoryWidth,
   parseBuild,
   skillBudget,
   spentAttributes,
   spentSkills,
 } from "./planner";
+import { gameSaveEntries, type GameSaveEntry } from "./planner-game-save-entries";
 import type {
   ClassId,
   EquipmentSlot,
@@ -137,14 +137,7 @@ const bonusStats = {
 const projectedStats = new Set<string>(Object.values(bonusStats));
 const isProjectedStat = (stat: string) =>
   projectedStats.has(stat) || /^item_addclassskills#\d+$/.test(stat);
-export interface GameSaveEntry {
-  key: string;
-  item: PlannerItem;
-  slot?: EquipmentSlot;
-  owner: "hero" | "mercenary" | "charm" | "inventory" | "stash";
-  position?: number;
-  height?: number;
-}
+export { gameSaveEntries, type GameSaveEntry };
 export interface GameSaveChoice {
   value: string;
   label: string;
@@ -172,34 +165,6 @@ const normalize = (s: string) =>
     .replace(/[^a-zа-я0-9]/g, "");
 export const validCharacterName = (name: string) =>
   /^[A-Za-z][A-Za-z_-]{1,14}$/.test(name) && (name.match(/[-_]/g)?.length ?? 0) <= 1;
-export function gameSaveEntries(build: PlannerBuild): GameSaveEntry[] {
-  return [
-    ...Object.entries(build.equipment).map(([slot, item]) => ({
-      key: `hero.${slot}`,
-      item,
-      slot: slot as EquipmentSlot,
-      owner: "hero" as const,
-    })),
-    ...Object.entries(build.mercenary.equipment).map(([slot, item]) => ({
-      key: `mercenary.${slot}`,
-      item,
-      slot: slot as EquipmentSlot,
-      owner: "mercenary" as const,
-    })),
-    ...build.charms.map((item) => ({
-      key: `charm.${item.id}`,
-      item,
-      owner: isBackpackGear(item) ? ("inventory" as const) : ("charm" as const),
-      position: item.position,
-      height: item.height,
-    })),
-    ...build.stash.map((item, i) => ({
-      key: `stash.${i}`,
-      item,
-      owner: "stash" as const,
-    })),
-  ];
-}
 export function saveChecksum(bytes: Uint8Array) {
   let sum = 0;
   for (let i = 0; i < bytes.length; i++)
@@ -395,11 +360,15 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     const nameField = bytes.subarray(299, 331);
     const nameEnd = nameField.indexOf(0);
     build.name =
-      nameEnd > 15
-        ? new TextDecoder().decode(nameField.subarray(0, nameEnd))
+      nameEnd < 0 || nameEnd > 15
+        ? new TextDecoder().decode(
+            nameEnd < 0 ? nameField : nameField.subarray(0, nameEnd)
+          )
         : profile.name;
     if (decoded.warnings.length)
       throw new GameSaveError("validation", decoded.warnings.join("; "));
+    const extraSections = (profile as D2SCharacterProfile & { extraSections?: number[] })
+      .extraSections;
     // v105 stores 16 hotkeys and four active skills in consecutive 32-bit fields.
     build.nativeState = {
       skillBindings: toHex(bytes.subarray(40, 120)),
@@ -417,6 +386,14 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         : {}),
       ...(profile.rawGolem && profile.rawGolem.length > 3
         ? { golem: toHex(profile.rawGolem) }
+        : {}),
+      ...(extraSections &&
+      extraSections.length > 6 &&
+      extraSections[0] === 1 &&
+      extraSections[1] === 0 &&
+      extraSections[2] === 108 &&
+      extraSections[3] === 102
+        ? { boundDemon: toHex(extraSections) }
         : {}),
     };
     build.socketRewards = socketRewardsFromFlags(build.nativeState.questFlags);
@@ -708,13 +685,14 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         ...(native.sockets ? { sockets: native.sockets } : {}),
         ...(itemQuality !== "runeword" && native.socketedItems.length
           ? {
-              socketedItems: native.socketedItems.map((value) =>
+              socketedItems: native.socketedItems.map((value, index) =>
                 typeof value === "string"
                   ? value
                   : items[value]?.quality === 7
                     ? (findCatalogId("uniqueItems", items[value]?.unique) ?? null)
                     : items[value]?.base === "jew"
-                      ? (magicSocketJewelCode(items[value]) ?? "jew")
+                      ? (magicSocketJewelCode(items[value]) ??
+                        (socketJewels[index] ? "jew" : null))
                       : (items[value]?.base ?? null)
               ),
               ...(Object.keys(socketJewels).length ? { socketJewels } : {}),
@@ -1031,6 +1009,26 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       dF: stat.descfunc,
       e: Number(stat.encode ?? constants.magical_properties[stat.id]?.e ?? 0),
     };
+  }
+  // Register Blizzless custom item bases so v99 -> v105 conversion and item
+  // encoding read the right defense, durability, quest and stackable bitfields.
+  for (const [table, target, category] of [
+    [gd.armor, constants.armor_items, ["Any Armor"]],
+    [gd.weapons, constants.weapon_items, ["Weapon"]],
+    [gd.misc, constants.other_items, []],
+  ] as const) {
+    for (const [code, row] of Object.entries(table)) {
+      const def = row as unknown as Definition;
+      constants.stackables[code] = !!def.stackable;
+      if (target[code]) continue;
+      const quest = !!def.questdiffcheck && types(code).has("ques");
+      target[code] = {
+        n: String(def.name ?? code),
+        iw: Number(def.invwidth ?? 1),
+        ih: Number(def.invheight ?? 1),
+        c: [...category, ...(quest ? ["Quest"] : [])],
+      } as (typeof target)[string];
+    }
   }
   async function importGameFile(bytes: Uint8Array) {
     const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -1361,14 +1359,20 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           !entry.item.catalogId ||
           entry.item.catalogId === supply.catalogId)
       );
+    const t = types(code);
     if (
       /^unused$/i.test(base.name) ||
       (!base.spawnable &&
         code !== "box" &&
+        !(
+          t.has("ques") &&
+          entry.item.baseCode === code &&
+          ["stash", "inventory"].includes(entry.owner) &&
+          entry.item.quality === "normal"
+        ) &&
         !["unique", "set"].includes(entry.item.quality))
     )
       return false;
-    const t = types(code);
     if (code === "box")
       return ["charm", "stash"].includes(entry.owner) && entry.item.quality === "normal";
     if (isTome(code))
@@ -1512,6 +1516,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
             types(code).has("amul") ||
             types(code).has("char") ||
             types(code).has("jewl") ||
+            (types(code).has("ques") && entry.item.baseCode === code) ||
             isTome(code) ||
             !!stashSupplies[code] ||
             code === "key" ||
@@ -2701,7 +2706,6 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         } as SaveTypes.IItem;
         native.socketed_items.push(child);
       }
-      constants.stackables[item.base] = !!base.stackable;
       return writeItem(native, 105, constants, {
         extendedStash: true,
         disableItemEnhancements: true,
@@ -2774,7 +2778,13 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         ? fromHex(build.nativeState.golem)
         : new Uint8Array([107, 102, 0]),
       // Bound-demon data belongs only to Reign of the Warlock saves.
-      ...(gameMode === "rotw" ? [new Uint8Array([1, 0, 108, 102, 0, 0])] : []),
+      ...(gameMode === "rotw"
+        ? [
+            build.nativeState?.boundDemon
+              ? fromHex(build.nativeState.boundDemon)
+              : new Uint8Array([1, 0, 108, 102, 0, 0]),
+          ]
+        : []),
     ];
     const bytes = new Uint8Array(pieces.reduce((n, piece) => n + piece.length, 0));
     let offset = 0;

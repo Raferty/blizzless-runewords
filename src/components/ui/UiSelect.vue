@@ -85,6 +85,7 @@ const props = withDefaults(
     id?: string;
     ariaLabel?: string;
     ariaLabelledby?: string;
+    placeholder?: string;
     active?: boolean;
     disabled?: boolean;
     dropdownClass?: string;
@@ -93,6 +94,7 @@ const props = withDefaults(
     id: undefined,
     ariaLabel: undefined,
     ariaLabelledby: undefined,
+    placeholder: "",
     active: false,
     disabled: false,
     dropdownClass: undefined,
@@ -121,7 +123,9 @@ const floatingStyle = ref<CSSProperties>({});
 const selectedIndex = computed(() =>
   props.options.findIndex((option) => option.value === props.modelValue)
 );
-const displayValue = computed(() => props.options[selectedIndex.value]?.label ?? "");
+const displayValue = computed(
+  () => props.options[selectedIndex.value]?.label ?? props.placeholder
+);
 const selectedOption = computed(() => props.options[selectedIndex.value]);
 
 function positionDropdown() {

@@ -117,7 +117,11 @@ export const useInfoStore = defineStore({
   actions: {
     setLang(lang: Lang): void {
       this.lang = lang;
-      localStorage.setItem("lang", lang);
+      try {
+        localStorage.setItem("lang", lang);
+      } catch {
+        // Ignore blocked or full storage.
+      }
     },
   },
 

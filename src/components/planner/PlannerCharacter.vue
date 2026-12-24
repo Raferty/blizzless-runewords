@@ -37,16 +37,13 @@
       </div>
       <div class="planner-vitals">
         <div>
-          <span>{{ t("Жизнь", "Life") }}</span
-          ><strong>{{ stats.life }}</strong>
+          <span>{{ t("Жизнь", "Life") }}</span><strong>{{ stats.life }}</strong>
         </div>
         <div>
-          <span>{{ t("Мана", "Mana") }}</span
-          ><strong>{{ stats.mana }}</strong>
+          <span>{{ t("Мана", "Mana") }}</span><strong>{{ stats.mana }}</strong>
         </div>
         <div>
-          <span>{{ t("Выносл.", "Stamina") }}</span
-          ><strong>{{ stats.stamina }}</strong>
+          <span>{{ t("Выносл.", "Stamina") }}</span><strong>{{ stats.stamina }}</strong>
         </div>
       </div>
       <div class="planner-section-label">
@@ -112,8 +109,9 @@
         </button>
       </div>
       <div class="planner-point-budget">
-        <span>{{ t("Свободных очков", "Unspent points") }}</span
-        ><strong>{{ remainingAttributes }}</strong>
+        <span>{{ t("Свободных очков", "Unspent points") }}</span><strong>{{
+          remainingAttributes
+        }}</strong>
       </div>
       <p class="planner-help">
         {{

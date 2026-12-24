@@ -100,8 +100,7 @@
               : entry.craftId
                 ? craftById.get(entry.craftId)?.name[lang] || entry.name
                 : entry.name
-          }}</span
-          ><small>{{ t("Ур.", "Lvl") }} {{ entry.level }}</small>
+          }}</span><small>{{ t("Ур.", "Lvl") }} {{ entry.level }}</small>
         </button>
         <p v-if="!filtered.length" class="planner-item-empty">
           {{

@@ -12,7 +12,7 @@ function assetPaths(value) {
     value.version !== 1 ||
     !Array.isArray(value.assets) ||
     !value.assets.every(
-      (path) => typeof path === "string" && /^assets\/[\w.-]+$/.test(path)
+      (path) => typeof path === "string" && /^assets\/(?!\.\.?$)[\w.-]+$/.test(path)
     )
   )
     throw new Error("Invalid release asset manifest");

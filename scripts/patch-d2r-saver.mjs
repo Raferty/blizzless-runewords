@@ -50,6 +50,22 @@ const itemParserPatches = [
     "item.superiorId = reader.bits(3); mods.push(`qm${mkid(item.superiorId)}`);",
   ],
   [
+    "            if (setflags & 1)\n                parseStats();\n            if (setflags & 2)\n                parseStats();\n            if (setflags & 4)\n                parseStats();\n            if (setflags & 8)\n                parseStats();\n            if (setflags & 16)\n                parseStats();",
+    `            const setBonusStats = {};
+            if (setflags & 1)
+                parseStats(setBonusStats);
+            if (setflags & 2)
+                parseStats(setBonusStats);
+            if (setflags & 4)
+                parseStats(setBonusStats);
+            if (setflags & 8)
+                parseStats(setBonusStats);
+            if (setflags & 16)
+                parseStats(setBonusStats);
+            if (setflags)
+                item.setBonusStats = setBonusStats;`,
+  ],
+  [
     "if (runeword)\n                parseStats();",
     `if (runeword) {
                 item.baseStats = { ...stats };
@@ -85,9 +101,16 @@ const itemParserPatches = [
             throw Error('item outside storage');`,
   ],
 ];
+function applyPatches(text, patches, label) {
+  return patches.reduce((current, [before, after], index) => {
+    if (!current.includes(before))
+      throw Error(`d2r-saver ${label} patch #${index + 1} did not match`);
+    return current.replace(before, after);
+  }, text);
+}
 const source = await readFile(file, "utf8");
 const unpatched = itemParserPatches
-  .reduce(
+  .reduceRight(
     (text, [before, after]) => text.replace(after, before),
     source.replace(
       "if (runeword) { item.baseStats = { ...stats }; parseStats(); }",
@@ -102,8 +125,7 @@ const unpatched = itemParserPatches
   .replace(legacyRegisterAfter, registerBefore);
 if (createHash("sha256").update(unpatched).digest("hex") !== original)
   throw Error("d2r-saver item parser changed; review the planner reader patches");
-const patched = itemParserPatches
-  .reduce((text, [before, after]) => text.replace(before, after), unpatched)
+const patched = applyPatches(unpatched, itemParserPatches, "item-parser")
   .replace(locationBefore, locationAfter)
   .replace(before, after)
   .replace(countBefore, countAfter)

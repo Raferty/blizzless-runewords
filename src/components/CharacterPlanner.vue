@@ -83,7 +83,7 @@
       }}
       {{ store.etherealConflicts.map((item) => item.name).join(", ") }}
     </p>
-    <p v-if="!store.storageAvailable" class="planner-error">
+    <p v-if="!store.storageAvailable" class="planner-error" role="alert">
       {{
         t(
           "Браузер не разрешил сохранение. Экспортируйте сборку в JSON, чтобы не потерять её.",
@@ -675,7 +675,6 @@ import PlannerWaypoints from "./planner/PlannerWaypoints.vue";
 import PlannerSocketRewards from "./planner/PlannerSocketRewards.vue";
 import PlannerIcon from "./planner/PlannerIcon.vue";
 import UiIcon from "./ui/UiIcon.vue";
-import PlannerItemEditor from "./planner/PlannerItemEditor.vue";
 import UiSelect from "./ui/UiSelect.vue";
 import UiModal from "./ui/UiModal.vue";
 import TheFooter from "./TheFooter.vue";
@@ -706,7 +705,7 @@ import { fitsStashCell } from "@/utils/planner-item-movement";
 import { canEquipColossalItem } from "@/utils/planner-sockets";
 import { usePlannerGameData } from "@/composables/usePlannerGameData";
 import { assembleSocketedRuneword } from "@/utils/planner-item-catalog";
-import { gameSaveEntries, loadGameSaveExporter } from "@/utils/planner-game-save";
+import { gameSaveEntries } from "@/utils/planner-game-save-entries";
 import type {
   Difficulty,
   EquipmentSlot,
@@ -716,6 +715,9 @@ import type {
 import "@/assets/planner.scss";
 import "@/assets/planner-item-editor.scss";
 const store = usePlannerStore();
+const PlannerItemEditor = defineAsyncComponent(
+  () => import("./planner/PlannerItemEditor.vue")
+);
 const PlannerGameExport = defineAsyncComponent(
   () => import("./planner/PlannerGameExport.vue")
 );
@@ -924,10 +926,14 @@ function saveItem(item: PlannerItem, height: number) {
 function stashEditorItem() {
   if (!editorItem.value || editor.value?.kind === "stash") return;
   if (store.build.stash.length >= stashItemLimit) {
-    store.message = "stashFull";
+    store.message = "stashItemFull";
     return;
   }
-  store.build.stash.push(JSON.parse(JSON.stringify(editorItem.value)));
+  const copy = JSON.parse(JSON.stringify(editorItem.value));
+  delete copy.id;
+  delete copy.position;
+  delete copy.height;
+  store.build.stash.push(copy);
   removeItem();
 }
 function removeItem() {
@@ -1037,6 +1043,7 @@ async function importBuild(event: Event) {
       const { maxStashSize, unpackMaterialArchive } =
         await import("@/utils/planner-material-save");
       if (file.size > maxStashSize) throw new Error("size");
+      const { loadGameSaveExporter } = await import("@/utils/planner-game-save");
       const native = await loadGameSaveExporter();
       const bytes = new Uint8Array(await file.arrayBuffer());
       if (extension === "zip") {
@@ -1056,6 +1063,7 @@ async function importBuild(event: Event) {
     if (file.size > (extension === "json" ? 7_000_000 : 1_000_000))
       throw new Error("size");
     if (file.name.toLowerCase().endsWith(".d2s")) {
+      const { loadGameSaveExporter } = await import("@/utils/planner-game-save");
       const native = await loadGameSaveExporter();
       const { build, converted } = await native.importGameFile(
         new Uint8Array(await file.arrayBuffer())
@@ -1163,6 +1171,10 @@ const messageText = computed(() => {
     stashFull: [
       "В сундуке недостаточно места для экипировки наёмника.",
       "Not enough stash space for mercenary gear.",
+    ],
+    stashItemFull: [
+      "В сундуке недостаточно места для этого предмета.",
+      "Not enough stash space for this item.",
     ],
   };
   const text = messages[store.message];

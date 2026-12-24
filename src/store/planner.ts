@@ -89,7 +89,12 @@ export const usePlannerStore = defineStore("planner", () => {
   } catch {
     storageAvailable.value = false;
   }
+  let persistTimer: ReturnType<typeof setTimeout> | undefined;
   function persist() {
+    if (persistTimer !== undefined) {
+      clearTimeout(persistTimer);
+      persistTimer = undefined;
+    }
     try {
       drafts.value[build.value.classId] = cloneBuild(build.value);
       localStorage.setItem(
@@ -106,7 +111,24 @@ export const usePlannerStore = defineStore("planner", () => {
       storageAvailable.value = false;
     }
   }
-  watch(build, persist, { deep: true });
+  const canDebounce =
+    typeof window !== "undefined" && typeof window.addEventListener === "function";
+  function schedulePersist() {
+    if (!canDebounce) {
+      persist();
+      return;
+    }
+    if (persistTimer !== undefined) clearTimeout(persistTimer);
+    persistTimer = setTimeout(persist, 250);
+  }
+  if (canDebounce) {
+    const flushPending = () => {
+      if (persistTimer !== undefined) persist();
+    };
+    window.addEventListener("pagehide", flushPending);
+    window.addEventListener("beforeunload", flushPending);
+  }
+  watch(build, schedulePersist, { deep: true });
   watch(saved, persist, { deep: true });
   const character = computed(() =>
     plannerClasses.find((c) => c.id === build.value.classId)!
@@ -157,6 +179,7 @@ export const usePlannerStore = defineStore("planner", () => {
   function selectClass(classId: ClassId) {
     drafts.value[build.value.classId] = cloneBuild(build.value);
     build.value = cloneBuild(drafts.value[classId] ?? createDefaultBuild(classId));
+    persist();
   }
   function resetCharacter() {
     const next = createDefaultBuild(build.value.classId);

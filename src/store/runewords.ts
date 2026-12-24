@@ -14,6 +14,25 @@ const ALL_RUNEWORDS = [
   ...ROTW_RUNEWORDS,
   ...CUSTOM_RUNEWORDS,
 ];
+const RUNE_BY_ID = new Map(RUNES.map((rune) => [rune.id, rune]));
+const runewordSearchText = new Map(
+  ALL_RUNEWORDS.map((word) => [
+    word.id,
+    [
+      ...runewordNames(word),
+      ...(word.types ?? []).flatMap((id) => [
+        getItemTypeDisplayName(id, "ru"),
+        getItemTypeDisplayName(id, "en"),
+      ]),
+      ...word.runes.flatMap((id) => {
+        const rune = RUNE_BY_ID.get(id);
+        return [rune?.name.ru ?? "", rune?.name.en ?? ""];
+      }),
+    ]
+      .join(" ")
+      .toLowerCase(),
+  ])
+);
 
 function storedIds(key: string): number[] {
   try {
@@ -73,19 +92,7 @@ export const useRunewordsStore = defineStore({
     filteredRunewords(): RunewordTableItem[] {
       const q = this.searchDebounced.toLowerCase().trim();
       return this.sortedRunewords.filter((word) => {
-        const searchText = [
-          ...runewordNames(word),
-          ...(word.types ?? []).flatMap((id) => [
-            getItemTypeDisplayName(id, "ru"),
-            getItemTypeDisplayName(id, "en"),
-          ]),
-          ...word.runes.flatMap((id) => {
-            const rune = RUNES.find((r) => r.id === id);
-            return [rune?.name.ru ?? "", rune?.name.en ?? ""];
-          }),
-        ]
-          .join(" ")
-          .toLowerCase();
+        const searchText = runewordSearchText.get(word.id) ?? "";
         return (
           (!q || searchText.includes(q)) &&
           (!this.socketsFilter.length ||
@@ -134,7 +141,11 @@ export const useRunewordsStore = defineStore({
   actions: {
     setSelectedRunes(value: number[]): void {
       this.selectedRunes = value;
-      localStorage.setItem("selectedRunes", JSON.stringify(value));
+      try {
+        localStorage.setItem("selectedRunes", JSON.stringify(value));
+      } catch {
+        // Ignore blocked or full storage.
+      }
     },
     setSearchDebounced(value: string): void {
       this.searchDebounced = value;
@@ -143,7 +154,11 @@ export const useRunewordsStore = defineStore({
       this.favorites = this.favorites.includes(id)
         ? this.favorites.filter((value) => value !== id)
         : [...this.favorites, id];
-      localStorage.setItem("blizzless-favorites", JSON.stringify(this.favorites));
+      try {
+        localStorage.setItem("blizzless-favorites", JSON.stringify(this.favorites));
+      } catch {
+        // Ignore blocked or full storage.
+      }
     },
     resetVersions(): void {
       this.reworkedFilter = null;

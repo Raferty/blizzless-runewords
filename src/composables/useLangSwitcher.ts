@@ -18,7 +18,12 @@ export function useLangSwitcher(): {
     didInit = true;
 
     if (typeof window !== "undefined") {
-      const saved = localStorage.getItem("lang") as Lang | null;
+      let saved: Lang | null = null;
+      try {
+        saved = localStorage.getItem("lang") as Lang | null;
+      } catch {
+        saved = null;
+      }
       const lang: Lang = saved === "ru" ? "ru" : "en";
 
       store.setLang(lang);

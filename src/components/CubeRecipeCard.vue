@@ -38,8 +38,7 @@
       />
     </div>
     <div v-if="!detailed" class="cube-card__footer">
-      <span>{{ t("Рецепт Куба", "Cube recipe") }}</span
-      ><span
+      <span>{{ t("Рецепт Куба", "Cube recipe") }}</span><span
         >{{ t("Подробнее", "Details") }} <UiIcon name="arrow-up-right" :size="14"
       /></span>
     </div>

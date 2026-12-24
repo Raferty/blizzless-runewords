@@ -17,12 +17,12 @@
     <template v-else-if="result">
       <div class="calculation-summary">
         <div>
-          <span>{{ t("Активное оружие", "Active weapon") }}</span
-          ><strong>{{ result.weapon || t("Без оружия", "Unarmed") }}</strong>
+          <span>{{ t("Активное оружие", "Active weapon") }}</span><strong>{{
+            result.weapon || t("Без оружия", "Unarmed")
+          }}</strong>
         </div>
         <div>
-          <span>{{ t("Скорость заклинаний", "Cast speed") }}</span
-          ><strong
+          <span>{{ t("Скорость заклинаний", "Cast speed") }}</span><strong
             >{{ result.fcr }}% FCR
             <small v-if="result.castFrames"
               >· {{ result.castFrames }} {{ t("кадр.", "frames") }}</small
@@ -148,8 +148,7 @@
                           : row.note === "retaliation"
                             ? t("Ответный урон", "Retaliation damage")
                             : t("Урон за попадание", "Damage per hit")
-                }}</span
-                ><strong>{{ range(row.min, row.max) }}</strong>
+                }}</span><strong>{{ range(row.min, row.max) }}</strong>
               </div>
               <div
                 v-for="part in row.parts"
@@ -157,23 +156,25 @@
                 class="calculation-element"
                 :class="`calculation-element--${part.element}`"
               >
-                <span>{{ elementName(part.element) }}</span
-                ><b>{{ range(part.min, part.max) }}</b>
+                <span>{{ elementName(part.element) }}</span><b>{{
+                  range(part.min, part.max)
+                }}</b>
               </div>
               <div v-if="row.duration">
-                <span>{{ t("Длительность", "Duration") }}</span
-                ><b>{{ number(row.duration, 2) }} {{ t("сек.", "sec") }}</b>
+                <span>{{ t("Длительность", "Duration") }}</span><b
+                  >{{ number(row.duration, 2) }} {{ t("сек.", "sec") }}</b
+                >
               </div>
               <div v-if="row.frames">
-                <span>{{ t("Темп действий", "Action rate") }}</span
-                ><b
+                <span>{{ t("Темп действий", "Action rate") }}</span><b
                   >{{ row.frames }} {{ t("кадр.", "frames") }} ·
                   {{ number(25 / row.frames, 2) }}/{{ t("сек.", "sec") }}</b
                 >
               </div>
               <div v-if="row.dps !== undefined" class="calculation-dps">
-                <span>{{ t("Средний урон в секунду", "Average damage per second") }}</span
-                ><strong>{{ number(row.dps, 1) }}</strong>
+                <span>{{
+                  t("Средний урон в секунду", "Average damage per second")
+                }}</span><strong>{{ number(row.dps, 1) }}</strong>
               </div>
             </div>
             <p v-if="row.count" class="calculation-note">

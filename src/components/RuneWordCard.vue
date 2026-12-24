@@ -7,8 +7,9 @@
         aria-haspopup="dialog"
         @click="$emit('select')"
       >
-        {{ runeword.name?.[store.currentLang] }}</button
-      ><template v-else>{{ runeword.name?.[store.currentLang] }}</template>
+        {{ runeword.name?.[store.currentLang] }}</button><template v-else>{{
+        runeword.name?.[store.currentLang]
+      }}</template>
     </h3>
     <p v-if="showOld" class="runeword__translation">
       {{ runeword.name?.[store.currentLang === "en" ? "ru" : "en"] }}

@@ -38,8 +38,9 @@
         >
           <td class="table__name">
             <button class="name" @click.stop="$emit('select', item)">
-              {{ item.name[info.currentLang] }}</button
-            ><RunewordBadges :item="item" /><span
+              {{ item.name[info.currentLang] }}</button><RunewordBadges
+              :item="item"
+            /><span
               v-if="words.favorites.includes(item.id)"
               class="favorite"
               :aria-label="t('В избранном', 'Favorite')"
