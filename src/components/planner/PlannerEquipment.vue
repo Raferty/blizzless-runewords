@@ -4,7 +4,8 @@
       class="planner-panel planner-equipment-panel"
       :aria-label="t('Экипировка', 'Equipment')"
     >
-      <div class="planner-inventory-actions">
+      <div class="planner-panel-heading planner-inventory-actions">
+        <h3>{{ t("Экипировка", "Equipment") }}</h3>
         <button
           type="button"
           :disabled="!hasItems"
@@ -16,42 +17,45 @@
           "
           @click="resetInventory"
         >
-          <UiIcon name="reset" /> {{ t("Сбросить инвентарь", "Reset inventory") }}
+          <UiIcon name="reset" /> {{ t("Сбросить", "Reset") }}
         </button>
       </div>
       <div class="planner-equipment-art">
-        <div
-          v-for="side in ['left', 'right']"
-          :key="side"
-          class="planner-weapon-tabs"
-          :class="`planner-weapon-tabs--${side}`"
-        >
-          <button
-            v-for="set in [0, 1] as const"
-            :key="set"
-            :aria-pressed="store.build.weaponSet === set"
-            :aria-label="`${t('Комплект оружия', 'Weapon set')} ${set + 1} · ${side}`"
-            @click="store.build.weaponSet = set"
+        <div class="planner-paperdoll">
+          <div
+            v-for="side in ['left', 'right']"
+            :key="side"
+            class="planner-weapon-tabs"
+            :class="`planner-weapon-tabs--${side}`"
           >
-            {{ set === 0 ? "I" : "II" }}
-          </button>
+            <button
+              v-for="set in [0, 1] as const"
+              :key="set"
+              :aria-pressed="store.build.weaponSet === set"
+              :aria-label="`${t('Комплект оружия', 'Weapon set')} ${set + 1} · ${side}`"
+              @click="store.build.weaponSet = set"
+            >
+              {{ set === 0 ? "I" : "II" }}
+            </button>
+          </div>
+          <PlannerItemSlot
+            v-for="slot in equipmentSlots"
+            :key="slot.key"
+            class="planner-gear-slot"
+            :class="{
+              'planner-gear-slot--equipped': itemAt(slot.key),
+            }"
+            :style="paperdollStyle(slot.key)"
+            :item="itemAt(slot.key)"
+            :requirements="requirements(itemAt(slot.key))"
+            :capacity="paperdollCapacity[slot.key]"
+            :equipment-slot="slot.key"
+            :aria-label="`${t(slot.ru, slot.en)}: ${itemAt(slot.key)?.name || t('пусто, выбрать предмет', 'empty, choose an item')}`"
+            @click="$emit('equip', activeSlot(slot.key))"
+            @remove="removeEquipment(slot.key)"
+          />
         </div>
-        <PlannerItemSlot
-          v-for="slot in equipmentSlots"
-          :key="slot.key"
-          class="planner-gear-slot"
-          :class="{
-            'planner-gear-slot--equipped': itemAt(slot.key),
-          }"
-          :style="paperdollStyle(slot.key)"
-          :item="itemAt(slot.key)"
-          :requirements="requirements(itemAt(slot.key))"
-          :capacity="paperdollCapacity[slot.key]"
-          :equipment-slot="slot.key"
-          :aria-label="`${t(slot.ru, slot.en)}: ${itemAt(slot.key)?.name || t('пусто, выбрать предмет', 'empty, choose an item')}`"
-          @click="$emit('equip', activeSlot(slot.key))"
-          @remove="removeEquipment(slot.key)"
-        />
+        <div class="planner-equipment-divider" aria-hidden="true" />
         <div
           class="planner-charm-grid"
           :aria-label="t('Инвентарь, 10 на 4', 'Inventory, 10 by 4')"
@@ -191,8 +195,8 @@ const emptyCells = computed(() => {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  padding: 8px;
-  border-top: 1px solid #292929;
+  padding: 6px;
+  border-top: 1px solid #24272e;
   label {
     display: flex;
     flex: 1;
@@ -201,7 +205,9 @@ const emptyCells = computed(() => {
     min-width: 120px;
   }
   span {
-    color: #c7b377;
+    font-size: 11px;
+    font-weight: 600;
+    color: #cbb683;
   }
   input {
     @include controls.field;
@@ -210,8 +216,8 @@ const emptyCells = computed(() => {
     font-variant-numeric: tabular-nums;
     color: var(--color-text);
     text-align: center;
-    background: #0c0c0c;
-    border: 1px solid #383838;
+    background: #0b0c10;
+    border: 1px solid #2c2f36;
   }
   button {
     flex-shrink: 0;

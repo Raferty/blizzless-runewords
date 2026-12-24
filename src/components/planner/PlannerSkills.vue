@@ -10,133 +10,122 @@
         class="planner-tree"
         :style="{ '--class-color': store.character.color }"
       >
-        <PlannerSkillBackground />
-        <button
-          class="planner-tree-reset"
-          :disabled="!treePoints(treeIndex)"
-          :aria-label="`${t('Сбросить ветку', 'Reset tree')}: ${store.character.trees[treeIndex][lang]}`"
-          :title="t('Сбросить ветку', 'Reset tree')"
-          @click="store.resetSkillTree(treeIndex)"
-        />
-        <div class="planner-tree-title">
+        <header class="planner-tree-head">
           <h4>{{ store.character.trees[treeIndex][lang] }}</h4>
-          <span
-            >{{ treePoints(treeIndex) }} {{ t("очков вложено", "points spent") }}</span
-          >
-        </div>
-        <div class="planner-tree-grid">
-          <PlannerSkillBranches
-            v-if="treeGraphics[treeIndex]"
-            :art="treeGraphics[treeIndex]"
-          />
-          <PlannerNativeSkillBranches
-            v-else-if="nativeGraphics[treeIndex]"
-            :art="nativeGraphics[treeIndex]"
-          />
+          <div class="planner-tree-meta">
+            <span
+              :title="`${treePoints(treeIndex)} ${t('очков вложено', 'points spent')}`"
+              >{{ treePoints(treeIndex) }}</span
+            >
+            <strong
+              v-if="treeBonus(treeIndex) !== 0"
+              class="planner-tree-bonus-badge"
+              :title="t('от снаряжения', 'from equipment')"
+              >{{ treeBonus(treeIndex) > 0 ? "+" : "" }}{{ treeBonus(treeIndex) }}</strong
+            >
+            <button
+              type="button"
+              class="planner-tree-reset"
+              :disabled="!treePoints(treeIndex)"
+              :aria-label="`${t('Сбросить ветку', 'Reset tree')}: ${store.character.trees[treeIndex][lang]}`"
+              :title="t('Сбросить ветку', 'Reset tree')"
+              @click="store.resetSkillTree(treeIndex)"
+            >
+              ×
+            </button>
+          </div>
+        </header>
+        <div class="planner-tree-body">
           <svg
-            v-else
             class="planner-tree-lines"
-            viewBox="0 0 1162 1507"
+            viewBox="0 0 300 432"
             preserveAspectRatio="none"
             aria-hidden="true"
           >
             <defs>
               <marker
                 :id="`${uid}-arrow-${treeIndex}`"
-                viewBox="36 297 80 64"
-                refX="76"
-                refY="359"
-                markerWidth="64"
-                markerHeight="48"
-                markerUnits="userSpaceOnUse"
-                orient="0"
+                viewBox="0 0 10 10"
+                refX="7"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
               >
-                <image :href="`${base}${skillFrameTexture}`" width="740" height="1046" />
+                <path d="M1 1.5L9 5L1 8.5Z" fill="#3a3f4a" />
+              </marker>
+              <marker
+                :id="`${uid}-arrow-lit-${treeIndex}`"
+                viewBox="0 0 10 10"
+                refX="7"
+                refY="5"
+                markerWidth="6"
+                markerHeight="6"
+                orient="auto-start-reverse"
+              >
+                <path d="M1 1.5L9 5L1 8.5Z" fill="#9a7e4f" />
               </marker>
             </defs>
-            <path
+            <line
               v-for="edge in edges(treeIndex)"
               :key="edge.key"
-              :d="edge.path"
+              :x1="edge.x1"
+              :y1="edge.y1"
+              :x2="edge.x2"
+              :y2="edge.y2"
               :class="{ 'planner-tree-lines--learned': edge.learned }"
-              :marker-end="`url(#${uid}-arrow-${treeIndex})`"
+              :marker-end="`url(#${uid}-${edge.learned ? 'arrow-lit' : 'arrow'}-${treeIndex})`"
             />
           </svg>
-          <template v-if="!treeGraphics[treeIndex] && !nativeGraphics[treeIndex]">
-            <svg
+          <div class="planner-tree-grid">
+            <button
               v-for="skill in classSkills.filter((s) => s.tree === treeIndex)"
-              :key="`frame-${skill.id}`"
-              class="planner-tree-slot"
-              :style="{
-                left: `${17.5 + (skill.column - 1) * 23}%`,
-                top: `${18 + (skill.row - 1) * 12}%`,
+              :key="skill.id"
+              type="button"
+              class="planner-skill"
+              :class="{
+                'planner-skill--learned': store.build.skills[skill.id],
+                'planner-skill--boosted': hasEquipmentBonus(skill),
+                'planner-skill--selected':
+                  selectedId !== undefined && selected?.id === skill.id,
+                'planner-skill--locked': store.build.level < skill.requiredLevel,
+                'planner-skill--fallback': !skillSprites[skill.id],
               }"
-              viewBox="0 0 216 156"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <image :href="`${base}${skillFrameTexture}`" width="740" height="1046" />
-            </svg>
-          </template>
-          <button
-            v-for="skill in classSkills.filter((s) => s.tree === treeIndex)"
-            :key="skill.id"
-            class="planner-skill"
-            :class="{
-              'planner-skill--learned': store.build.skills[skill.id],
-              'planner-skill--boosted': hasEquipmentBonus(skill),
-              'planner-skill--selected':
-                selectedId !== undefined && selected?.id === skill.id,
-              'planner-skill--locked': store.build.level < skill.requiredLevel,
-              'planner-skill--fallback': !skillSprites[skill.id],
-            }"
-            :style="{
-              left: `${18.25 + (skill.column - 1) * 23}%`,
-              top: `${18.75 + (skill.row - 1) * 12}%`,
-            }"
-            :aria-label="skillLabel(skill)"
-            :aria-describedby="selected?.id === skill.id ? `${uid}-tooltip` : undefined"
-            @pointerenter="hoverSkill(skill, $event)"
-            @pointerleave="leaveSkill"
-            @pointerdown="startGesture($event)"
-            @focus="focusSkill(skill, $event)"
-            @blur="blurSkill"
-            @click="learn(skill, $event)"
-            @contextmenu.prevent="remove(skill, $event)"
-            @keydown.delete.prevent="changeSkill(skill, $event, false)"
-          >
-            <span
-              v-if="skillSprites[skill.id]"
-              class="planner-skill-image planner-skill-image--sprite"
-              :style="{ backgroundImage: `url('${base}${skillSprites[skill.id]}')` }"
-              aria-hidden="true"
-            />
-            <img
-              v-else
-              class="planner-skill-image"
-              :src="`${base}${skill.icon}`"
-              alt=""
-              width="34"
-              height="34"
-            />
-            <span class="planner-skill-name sr-only">{{ skill.name[lang] }}</span>
-            <span
-              class="planner-skill-rank"
               :style="{
-                '--rank-row-shift':
-                  treeGraphics[treeIndex] || nativeGraphics[treeIndex]
-                    ? `${(skill.row - 1) * 2}%`
-                    : '0%',
+                gridColumn: skill.column,
+                gridRow: skill.row,
               }"
-              >{{ skillRank(skill) }}</span
+              :aria-label="skillLabel(skill)"
+              :aria-describedby="selected?.id === skill.id ? `${uid}-tooltip` : undefined"
+              @pointerenter="hoverSkill(skill, $event)"
+              @pointerleave="leaveSkill"
+              @pointerdown="startGesture($event)"
+              @focus="focusSkill(skill, $event)"
+              @blur="blurSkill"
+              @click="learn(skill, $event)"
+              @contextmenu.prevent="remove(skill, $event)"
+              @keydown.delete.prevent="changeSkill(skill, $event, false)"
             >
-          </button>
-        </div>
-        <div class="planner-tree-bonus">
-          <strong
-            >{{ treeBonus(treeIndex) >= 0 ? "+" : "" }}{{ treeBonus(treeIndex) }}</strong
-          >
-          {{ t("от снаряжения", "from equipment") }}
+              <span class="planner-skill-frame">
+                <span
+                  v-if="skillSprites[skill.id]"
+                  class="planner-skill-image planner-skill-image--sprite"
+                  :style="{ backgroundImage: `url('${base}${skillSprites[skill.id]}')` }"
+                  aria-hidden="true"
+                />
+                <img
+                  v-else
+                  class="planner-skill-image"
+                  :src="`${base}${skill.icon}`"
+                  alt=""
+                  width="44"
+                  height="44"
+                />
+              </span>
+              <span class="planner-skill-name sr-only">{{ skill.name[lang] }}</span>
+              <span class="planner-skill-rank">{{ skillRank(skill) || "" }}</span>
+            </button>
+          </div>
         </div>
       </section>
     </div>
@@ -185,11 +174,7 @@
 </template>
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
-import PlannerSkillBackground from "./PlannerSkillBackground.vue";
 import UiIcon from "@/components/ui/UiIcon.vue";
-import PlannerSkillBranches from "./PlannerSkillBranches.vue";
-import PlannerNativeSkillBranches from "./PlannerNativeSkillBranches.vue";
-import { nativeSkillTreeArtwork } from "@/utils/planner-native-skill-art";
 import PlannerSkillTooltip from "./PlannerSkillTooltip.vue";
 import { useInfoStore } from "@/store";
 import { usePlannerStore } from "@/store/planner";
@@ -204,11 +189,7 @@ import {
   spentSkills,
 } from "@/utils/planner";
 import type { PlannerSkill } from "@/types/planner";
-import {
-  skillFrameTexture,
-  wowheadSkillSprite,
-  wowheadTreeArtwork,
-} from "@/utils/planner-skill-art";
+import { wowheadSkillSprite } from "@/utils/planner-skill-art";
 const store = usePlannerStore();
 const info = useInfoStore();
 const t = useText();
@@ -224,16 +205,6 @@ const treeOrder = computed(() =>
 );
 const classSkills = computed(() =>
   plannerSkills.filter((s) => s.classId === store.build.classId)
-);
-const treeGraphics = computed(() =>
-  [0, 1, 2].map((tree) => wowheadTreeArtwork(store.build.classId, tree))
-);
-const nativeGraphics = computed(() =>
-  store.build.classId === "warlock"
-    ? [0, 1, 2].map((tree) =>
-        nativeSkillTreeArtwork(classSkills.value.filter((skill) => skill.tree === tree))
-      )
-    : []
 );
 const skillSprites = computed(() =>
   Object.fromEntries(
@@ -374,21 +345,29 @@ onBeforeUnmount(() => {
   window.removeEventListener("pointerdown", outsidePointer);
 });
 function edges(tree: number) {
+  const cx = (c: number) => 8 + (c - 0.5) * (284 / 3);
+  const cy = (r: number) => 8 + (r - 0.5) * (416 / 6);
   return classSkills.value
     .filter((s) => s.tree === tree)
     .flatMap((skill) =>
       skill.requires.flatMap((id) => {
-        const parent = classSkills.value.find((s) => s.id === id)!;
-        if (parent.tree !== tree) return [];
-        const x1 = (24.25 + (parent.column - 1) * 23) * 11.62;
-        const y1 = (18.75 + (parent.row - 1) * 12 + 9.11) * 15.07;
-        const x2 = (24.25 + (skill.column - 1) * 23) * 11.62;
-        const y2 = (18.75 + (skill.row - 1) * 12) * 15.07;
+        const parent = classSkills.value.find((s) => s.id === id);
+        if (!parent || parent.tree !== tree) return [];
+        const x1 = cx(parent.column);
+        const y1 = cy(parent.row);
+        const x2 = cx(skill.column);
+        const y2 = cy(skill.row);
+        const dx = x2 - x1;
+        const dy = y2 - y1;
+        const len = Math.hypot(dx, dy) || 1;
         return [
           {
             key: `${id}-${skill.id}`,
-            learned: !!store.build.skills[skill.id],
-            path: `M${x1} ${y1 - 4} V${y2 - 35} H${x2} V${y2 - 8}`,
+            learned: !!store.build.skills[skill.id] && !!store.build.skills[parent.id],
+            x1: x1 + (dx / len) * 25,
+            y1: y1 + (dy / len) * 25,
+            x2: x2 - (dx / len) * 29,
+            y2: y2 - (dy / len) * 29,
           },
         ];
       })

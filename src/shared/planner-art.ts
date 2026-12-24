@@ -1,20 +1,24 @@
 import type { EquipmentSlot } from "@/types/planner";
 
-// Pixel bounds in the 1081 × 1200 visible crop of inventory-clear-v3.png.
+// Exact 10u × 6.85u proportional paperdoll coordinates matching the 10×4 inventory
+// grid unit (1u = 10% width). Weapon slots are 2u×4u, armor 2u×3u, helm/gloves/boots
+// 2u×2u, belt 2u×1u, amulet/rings 1u×1u.
 const paperdollPositions: Partial<
   Record<EquipmentSlot, [number, number, number, number]>
 > = {
-  head: [426, 39, 225, 226],
-  amulet: [667, 209, 124, 124],
-  mainHand: [47, 90, 224, 421],
-  armor: [426, 283, 225, 328],
-  offHand: [810, 90, 224, 421],
-  gloves: [47, 530, 224, 226],
-  ringLeft: [287, 630, 124, 126],
-  belt: [426, 630, 225, 126],
-  ringRight: [667, 630, 124, 126],
-  boots: [810, 530, 224, 226],
+  head: [4, 0, 2, 2],
+  amulet: [6.5, 1.15, 1, 1],
+  mainHand: [0, 0.65, 2, 4],
+  armor: [4, 2.25, 2, 3],
+  offHand: [8, 0.65, 2, 4],
+  gloves: [0, 4.85, 2, 2],
+  ringLeft: [2.5, 5.85, 1, 1],
+  belt: [4, 5.85, 2, 1],
+  ringRight: [6.5, 5.85, 1, 1],
+  boots: [8, 4.85, 2, 2],
 };
+const paperdollHeight = 6.85;
+
 export function slotBackgroundInset(
   width: number,
   height: number,
@@ -25,11 +29,10 @@ export function slotBackgroundInset(
 export function paperdollStyle(slot: EquipmentSlot) {
   const [left, top, width, height] = paperdollPositions[slot]!;
   return {
-    left: `${(left / 1081) * 100}%`,
-    top: `${(top / 1200) * 100}%`,
-    width: `${(width / 1081) * 100}%`,
-    height: `${(height / 1200) * 100}%`,
-    "--planner-slot-inset": slotBackgroundInset(width, height, [5, 10, 10, 10]),
+    left: `${(left / 10) * 100}%`,
+    top: `${(top / paperdollHeight) * 100}%`,
+    width: `${(width / 10) * 100}%`,
+    height: `${(height / paperdollHeight) * 100}%`,
   };
 }
 
