@@ -56,7 +56,10 @@
     <div v-if="store.message" class="planner-notification" role="status">
       <span>{{ messageText }}</span>
       <a
-        v-if="store.message === 'converted' && convertedSave"
+        v-if="
+          (store.message === 'converted' || store.message === 'stashUpdated') &&
+          convertedSave
+        "
         :href="convertedSave.url"
         :download="convertedSave.name"
       >
@@ -167,6 +170,8 @@
         <PlannerSharedStash
           v-if="section === 'sharedStash'"
           @import="importInput?.click()"
+          @clear="clearConvertedStash"
+          @updated="offerUpdatedStash"
         />
         <PlannerMaterials v-if="section === 'materials'" />
         <PlannerSkillPanel v-if="section === 'overview' || section === 'skills'" />
@@ -1041,6 +1046,25 @@ function clearConvertedSave() {
   if (convertedSave.value) URL.revokeObjectURL(convertedSave.value.url);
   convertedSave.value = undefined;
 }
+function clearConvertedStash() {
+  if (convertedSave.value?.name.toLowerCase().endsWith(".d2i")) {
+    clearConvertedSave();
+    if (store.message === "converted" || store.message === "stashUpdated")
+      store.message = "";
+  }
+}
+function offerUpdatedStash(bytes: Uint8Array, fileName: string) {
+  clearConvertedSave();
+  convertedSave.value = {
+    url: URL.createObjectURL(
+      new Blob([Uint8Array.from(bytes).buffer], {
+        type: "application/octet-stream",
+      })
+    ),
+    name: fileName,
+  };
+  store.message = "stashUpdated";
+}
 onBeforeUnmount(clearConvertedSave);
 function encodeStash(bytes: Uint8Array) {
   let binary = "";
@@ -1171,6 +1195,10 @@ const messageText = computed(() => {
     converted: [
       "Сейв из беты загружен. Готова копия в формате v105.",
       "Beta save loaded. A v105 copy is ready.",
+    ],
+    stashUpdated: [
+      "Общий сундук обновлён. Готов файл v105 для игры.",
+      "Shared stash updated. A v105 file is ready.",
     ],
     loaded: ["Сборка загружена.", "Build loaded."],
     reset: ["Персонаж сброшен.", "Character reset."],

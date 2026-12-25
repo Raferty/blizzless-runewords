@@ -186,6 +186,33 @@ try {
     assert.equal(sharedPages[0].items[0].containerQuantity, 42);
     assert.equal(sharedPages[0].items[0].stashPosition, 5);
     await assert.rejects(codec.importSharedStash(importedStash.bytes, true));
+    // Transfer from shared stash container (42 rvl) into Materials tab (starts at 70 -> 99, 13 remain).
+    const partialMaterials = Object.fromEntries(
+      Object.keys(importedStash.materials).map((code) => [code, code === "rvl" ? 70 : 0])
+    );
+    const partialTransfer = await codec.transferSharedMaterials(
+      importedStash.bytes,
+      false,
+      partialMaterials
+    );
+    assert.equal(partialTransfer.movedUnits, 29);
+    assert.equal(partialTransfer.removedSlots, 0);
+    assert.equal(partialTransfer.partialContainers, 1);
+    assert.equal(partialTransfer.materials.rvl, 99);
+    const afterPartial = codec.readSharedStash(partialTransfer.bytes);
+    assert.equal(afterPartial[0].items.length, 1);
+    assert.equal(afterPartial[0].items[0].containerQuantity, 13);
+    assert.equal(afterPartial[0].items[0].stashPosition, 5);
+    // Transfer the remaining 13 when rvl slot has room -> container removed completely.
+    const fullTransfer = await codec.transferSharedMaterials(
+      partialTransfer.bytes,
+      false,
+      { ...partialTransfer.materials, rvl: 0 }
+    );
+    assert.equal(fullTransfer.movedUnits, 13);
+    assert.equal(fullTransfer.removedSlots, 1);
+    assert.equal(fullTransfer.materials.rvl, 13);
+    assert.equal(codec.readSharedStash(fullTransfer.bytes)[0].items.length, 0);
     assertions++;
   }
   {

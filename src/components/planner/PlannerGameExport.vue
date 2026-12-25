@@ -63,6 +63,21 @@
           {{ t("Существующий общий сундук (.d2i)", "Existing shared stash (.d2i)") }}
           <input type="file" accept=".d2i" @change="selectStash" />
         </label>
+        <div
+          v-if="store.build.sharedStashData && !stashFile"
+          class="planner-shared-stash-attached"
+        >
+          <span>{{
+            t(
+              "Будет использован загруженный .d2i из сборки.",
+              "The loaded .d2i from this build will be used."
+            )
+          }}</span>
+          <button type="button" @click="delete store.build.sharedStashData">
+            <UiIcon name="reset" />
+            {{ t("Сбросить .d2i", "Clear .d2i") }}
+          </button>
+        </div>
         <p class="planner-help">
           {{
             t(

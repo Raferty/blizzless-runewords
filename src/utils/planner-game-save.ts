@@ -12,7 +12,7 @@ import {
   findPlannerRuneword,
   runeSequences,
 } from "./planner-runeword-recipes";
-import { materialSaveCodec } from "./planner-material-save";
+import { containerMaterialByIndex, materialSaveCodec } from "./planner-material-save";
 import { loadDataFromFile } from "./planner-data-loader";
 import { D2RSaver, type BinaryParsedItem, type D2SCharacterProfile } from "d2r-saver";
 import { read, write, writeItem, type types as SaveTypes } from "@d2runewizard/d2s";
@@ -2933,19 +2933,32 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       throw new GameSaveError("validation", check.warnings.join("; "));
     return bytes;
   }
+  const containerBySaveId: Record<number, string> = Object.fromEntries(
+    Object.entries(gd.uniqueItems).flatMap(([, row]) => {
+      const def = row as unknown as Definition;
+      const code =
+        typeof def.index === "string" ? containerMaterialByIndex[def.index] : undefined;
+      return code && typeof def.saveId === "number" ? [[def.saveId, code]] : [];
+    })
+  );
   return {
-    ...materialSaveCodec(constants, (code) => {
-      const base = gd.items[code];
-      const kinds = types(code);
-      return {
-        simple:
-          ("compactsave" in base && base.compactsave === 1) ||
-          kinds.has("rune") ||
-          kinds.has("gem") ||
-          kinds.has("poti"),
-        quest: kinds.has("ques") && "questdiffcheck" in base && !!base.questdiffcheck,
-      };
-    }),
+    ...materialSaveCodec(
+      constants,
+      (code) => {
+        const base = gd.items[code];
+        const kinds = types(code);
+        return {
+          simple:
+            ("compactsave" in base && base.compactsave === 1) ||
+            kinds.has("rune") ||
+            kinds.has("gem") ||
+            kinds.has("poti"),
+          quest: kinds.has("ques") && "questdiffcheck" in base && !!base.questdiffcheck,
+        };
+      },
+      containerBySaveId,
+      gd.itemStatCost.Add_one?.id
+    ),
     baseCharacteristics(code: string, classId: ClassId) {
       const base = gd.items[code] as unknown as Definition | undefined;
       if (!base) return;

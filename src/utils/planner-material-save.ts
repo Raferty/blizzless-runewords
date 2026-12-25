@@ -29,6 +29,335 @@ export interface ImportedSharedStash {
   fileName?: string;
 }
 
+export interface SharedMaterialTransferResult {
+  bytes: Uint8Array;
+  materials: Record<string, number>;
+  movedUnits: number;
+  removedSlots: number;
+  partialContainers: number;
+  skippedFull: number;
+  fileName: string;
+}
+
+export const materialSlotCodes: ReadonlySet<string> = codes;
+
+// Verified mapping from Blizzless bg1/bg2 unique container indices to RotW material slot codes.
+export const containerMaterialByIndex: Record<string, string> = {
+  cont_cx: "r01",
+  cont_cw: "r02",
+  cont_dx: "r03",
+  cont_dl: "r04",
+  cont_cy: "r05",
+  cont_de: "r06",
+  cont_dv: "r07",
+  cont_dq: "r08",
+  cont_do: "r09",
+  cont_dw: "r10",
+  cont_cs: "r11",
+  cont_dt: "r12",
+  cont_dr: "r13",
+  cont_cv: "r14",
+  cont_db: "r15",
+  cont_dc: "r16",
+  cont_dj: "r17",
+  cont_dg: "r18",
+  cont_cz: "r19",
+  cont_dh: "r20",
+  cont_dp: "r21",
+  cont_dy: "r22",
+  cont_dk: "r23",
+  cont_dd: "r24",
+  cont_da: "r25",
+  cont_dz: "r26",
+  cont_dn: "r27",
+  cont_di: "r28",
+  cont_du: "r29",
+  cont_ct: "r30",
+  cont_df: "r31",
+  cont_cu: "r32",
+  cont_ea: "r33",
+  cont_cf: "gpb",
+  cont_cg: "gpg",
+  cont_ch: "gpr",
+  cont_ci: "gpv",
+  cont_cj: "gpw",
+  cont_ck: "gpy",
+  cont_ed: "skz",
+  mephisto_stc: "pk1",
+  mephisto_stb: "pk2",
+  mephisto_sta: "pk3",
+  cont_beot: "bet",
+  cont_bra: "mbr",
+  cont_ceoh: "ceh",
+  cont_eye: "bey",
+  cont_fang: "dhn",
+  cont_feod: "fed",
+  cont_rvl: "rvl",
+  cont_teos: "tes",
+  cont_toa: "toa",
+  cont_std: "std",
+  cont_cra: "cr1",
+  cont_crb: "cr2",
+  cont_crc: "cr3",
+  cont_jwd: "jwd",
+  cont_sth: "sth",
+  cont_xaa: "xa1",
+  cont_xab: "xa2",
+  cont_xac: "xa3",
+  cont_xad: "xa4",
+  cont_xae: "xa5",
+  cont_uaa: "ua1",
+  cont_uab: "ua2",
+  cont_uac: "ua3",
+  cont_uad: "ua4",
+  cont_uae: "ua5",
+  cont_bloodscroll: "p14",
+  cont_bloodstone: "p20",
+  cont_demonpaw: "p21",
+  cont_elixirwealth: "p17",
+  cont_elixirwisdom: "p18",
+  cont_elixirlifemana: "p19",
+  cont_elixirfortune: "p22",
+};
+
+type HuffmanNode = string | HuffmanNode[];
+const huffmanTree: HuffmanNode = [
+  [
+    [
+      [
+        ["w", "u"],
+        [["8", ["y", ["5", ["j", []]]]], "h"],
+      ],
+      ["s", [["2", "n"], "x"]],
+    ],
+    [
+      [["c", ["k", "f"]], "b"],
+      [
+        ["t", "m"],
+        ["9", "7"],
+      ],
+    ],
+  ],
+  [
+    " ",
+    [
+      [
+        [["e", "d"], "p"],
+        [
+          "g",
+          [
+            [["z", "q"], "3"],
+            ["v", "6"],
+          ],
+        ],
+      ],
+      [
+        ["r", "l"],
+        [
+          "a",
+          [
+            ["1", ["4", "0"]],
+            ["i", "o"],
+          ],
+        ],
+      ],
+    ],
+  ],
+];
+const followStatCounts: Record<number, number> = {
+  17: 1,
+  48: 1,
+  50: 1,
+  52: 1,
+  54: 2,
+  57: 2,
+};
+
+interface ScannedV105Item {
+  raw: Uint8Array;
+  base: string;
+  quality: number;
+  uniqueId?: number;
+  addOneQty?: number;
+  addOneBitOffset?: number;
+}
+
+function writeBitsLE(
+  bytes: Uint8Array,
+  bitOffset: number,
+  value: number,
+  bitCount: number
+) {
+  for (let i = 0; i < bitCount; i++) {
+    const pos = bitOffset + i;
+    const byteIndex = pos >> 3;
+    const mask = 1 << (pos & 7);
+    if ((value >>> i) & 1) bytes[byteIndex] |= mask;
+    else bytes[byteIndex] &= ~mask;
+  }
+}
+
+function readHuffmanCode(reader: BitReader) {
+  let code = "";
+  for (let i = 0; i < 4; i++) {
+    let node: HuffmanNode = huffmanTree;
+    while (Array.isArray(node)) {
+      node = node[reader.ReadBit()];
+      if (node === undefined) throw new GameSaveError("validation", "item code");
+    }
+    code += node;
+  }
+  return code.trim().replace(/\0/g, "");
+}
+
+function scanV105Item(
+  reader: BitReader,
+  payload: Uint8Array,
+  constants: types.IConstantData,
+  addOneStatId?: number
+): ScannedV105Item {
+  const startBit = reader.offset;
+  if (startBit % 8 !== 0) throw new GameSaveError("validation", "alignment");
+  reader.SkipBits(11);
+  const socketed = reader.ReadBit();
+  reader.SkipBits(4);
+  const isEar = reader.ReadBit();
+  reader.SkipBits(4);
+  const simple = reader.ReadBit();
+  reader.SkipBits(2);
+  const personalized = reader.ReadBit();
+  reader.SkipBits(1);
+  const runeword = reader.ReadBit();
+  reader.SkipBits(1);
+  const extras = reader.ReadBit();
+  reader.SkipBits(3);
+  reader.SkipBits(3); // item version
+  reader.SkipBits(18); // location
+  if (isEar) {
+    reader.SkipBits(10);
+    while (reader.ReadUInt8(7) !== 0) {
+      /* ear name */
+    }
+    reader.Align();
+    return {
+      raw: payload.subarray(startBit / 8, reader.offset / 8),
+      base: "ear",
+      quality: 2,
+    };
+  }
+  const base = readHuffmanCode(reader);
+  const isArmor = !!constants.armor_items[base];
+  const isWeapon = !!constants.weapon_items[base];
+  const details =
+    constants.armor_items[base] ||
+    constants.weapon_items[base] ||
+    constants.other_items[base];
+  const isQuest = !!details?.c?.includes("Quest");
+  if (isQuest) {
+    reader.SkipBits(constants.magical_properties[356]?.sB ?? 2);
+  }
+  const socketedCount = reader.ReadUInt8(simple || isQuest ? 1 : 3);
+  let quality = 2;
+  let uniqueId: number | undefined;
+  let addOneQty: number | undefined;
+  let addOneBitOffset: number | undefined;
+  if (!simple) {
+    reader.SkipBits(32 + 7); // guid + ilvl
+    quality = reader.ReadUInt8(4);
+    if (reader.ReadBit()) reader.SkipBits(3); // custom icon
+    if (reader.ReadBit()) reader.SkipBits(11); // auto affix
+    switch (quality) {
+      case 1:
+      case 3:
+        reader.SkipBits(3);
+        break;
+      case 2:
+        if (base === "cm1" || base === "cm2" || base === "cm3") reader.SkipBits(12);
+        break;
+      case 4:
+        reader.SkipBits(22);
+        break;
+      case 5:
+        reader.SkipBits(12);
+        break;
+      case 7:
+        uniqueId = reader.ReadUInt16(12);
+        break;
+      case 6:
+      case 8:
+        reader.SkipBits(16);
+        for (let i = 0; i < 6; i++) {
+          if (reader.ReadBit()) reader.SkipBits(11);
+        }
+        break;
+    }
+    if (runeword) reader.SkipBits(16);
+    if (personalized) {
+      while (reader.ReadUInt8(8) !== 0) {
+        /* personalized name */
+      }
+    }
+    if (base === "ibk" || base === "tbk") reader.SkipBits(5);
+    if (reader.ReadBit()) reader.SkipBits(!isArmor && !isWeapon ? 128 : 3);
+    if (isArmor) reader.SkipBits(constants.magical_properties[31]?.sB ?? 11);
+    if (isArmor || isWeapon) {
+      const maxDur = reader.ReadUInt16(constants.magical_properties[73]?.sB ?? 8);
+      if (maxDur > 0) reader.SkipBits(constants.magical_properties[72]?.sB ?? 9);
+    }
+    if (reader.ReadBit()) reader.SkipBits(9); // v105 pre-stats quantity
+    if (socketed) reader.SkipBits(4);
+    const setFlags = quality === 5 ? reader.ReadUInt8(5) : 0;
+    const skipStatList = (recordAddOne: boolean) => {
+      for (;;) {
+        let id = reader.ReadUInt16(9);
+        if (id === 0x1ff) break;
+        const prop = constants.magical_properties[id];
+        if (!prop || prop.sB === undefined)
+          throw new GameSaveError("validation", `stat ${id}`);
+        if (prop.sP) reader.SkipBits(prop.sP);
+        if (recordAddOne && addOneStatId !== undefined && id === addOneStatId) {
+          addOneBitOffset = reader.offset - startBit;
+          addOneQty = reader.ReadUInt16(prop.sB) - (prop.sA ?? 0);
+        } else {
+          reader.SkipBits(prop.sB);
+        }
+        let follow = followStatCounts[id] ?? 0;
+        while (follow--) {
+          id++;
+          const nextProp = constants.magical_properties[id];
+          if (!nextProp || nextProp.sB === undefined) break;
+          if (nextProp.sP) reader.SkipBits(nextProp.sP);
+          reader.SkipBits(nextProp.sB);
+        }
+      }
+    };
+    skipStatList(true);
+    for (let bit = 0; bit < 5; bit++) {
+      if (setFlags & (1 << bit)) skipStatList(false);
+    }
+    if (runeword) skipStatList(false);
+  }
+  if (extras) {
+    reader.SkipBits(48);
+    const hasChronicle = reader.ReadBit();
+    reader.SkipBits(3);
+    if (hasChronicle) reader.SkipBits(64);
+  }
+  if (reader.ReadBit()) reader.SkipBits(8); // v105 post-stats quantity
+  reader.Align();
+  for (let i = 0; i < socketedCount; i++) {
+    scanV105Item(reader, payload, constants);
+  }
+  return {
+    raw: payload.subarray(startBit / 8, reader.offset / 8),
+    base,
+    quality,
+    uniqueId,
+    addOneQty,
+    addOneBitOffset,
+  };
+}
+
 function remapLegacyStats(item: types.IItem, shiftedIds: Set<number>) {
   const remapList = (list?: types.IMagicProperty[]) => {
     if (!list) return;
@@ -85,7 +414,9 @@ function materialSection(bytes: Uint8Array, hardcore: boolean) {
 
 export function materialSaveCodec(
   constants: types.IConstantData,
-  baseFor: (code: string) => { simple: boolean; quest: boolean }
+  baseFor: (code: string) => { simple: boolean; quest: boolean },
+  containerBySaveId: Record<number, string> = {},
+  addOneStatId?: number
 ) {
   // Custom quest items can share a vanilla code but use a different bit layout.
   const materialConstants = {
@@ -250,15 +581,10 @@ export function materialSaveCodec(
     return counts;
   }
 
-  async function makeArchive(
-    build: PlannerBuild,
-    name: string,
-    character: Uint8Array,
-    original?: Uint8Array
-  ) {
+  async function buildMaterialPayload(materials: Record<string, number>) {
     const items: types.IItem[] = [];
     for (const { code } of slots) {
-      const count = build.materials[code];
+      const count = materials[code];
       if (!Number.isInteger(count) || count < 0 || count > materialSlotLimit)
         throw new Error("Invalid material count");
       if (!count) continue;
@@ -280,11 +606,222 @@ export function materialSaveCodec(
         amount_in_shared_stash: count,
       } as unknown as types.IItem);
     }
+    return {
+      items,
+      payload: await writeItems(items, version, materialConstants, config),
+    };
+  }
+
+  async function transferSharedMaterials(
+    bytes: Uint8Array,
+    hardcore: boolean,
+    currentMaterials?: Record<string, number>
+  ): Promise<SharedMaterialTransferResult> {
+    const storedMaterials = await readMaterials(bytes, hardcore);
+    const materials = Object.fromEntries(
+      slots.map(({ code }) => [
+        code,
+        currentMaterials?.[code] ?? storedMaterials[code] ?? 0,
+      ])
+    );
+    const addOneProp =
+      addOneStatId !== undefined ? constants.magical_properties[addOneStatId] : undefined;
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    type ParsedSector =
+      | { kind: "raw"; data: Uint8Array }
+      | { kind: "materials"; header: Uint8Array }
+      | { kind: "grid"; header: Uint8Array; items: ScannedV105Item[]; changed: boolean };
+    const parsedSectors: ParsedSector[] = [];
+    let offset = 0;
+
+    while (offset + headerSize <= bytes.length) {
+      const length = view.getUint32(offset + 16, true);
+      if (
+        view.getUint32(offset, true) !== magic ||
+        view.getUint32(offset + 8, true) !== version ||
+        view.getUint32(offset + 4, true) !== (hardcore ? 0 : 2) ||
+        length < headerSize ||
+        length > bytes.length - offset
+      )
+        throw new GameSaveError("validation", "stash");
+      const pageType = bytes[offset + 20];
+      if (pageType === 0) {
+        const payload = Uint8Array.from(
+          bytes.subarray(offset + headerSize, offset + length)
+        );
+        if (payload.length < 4 || payload[0] !== 74 || payload[1] !== 77)
+          throw new GameSaveError("validation", "stash");
+        const count = new DataView(payload.buffer).getUint16(2, true);
+        const reader = new BitReader(payload.buffer);
+        reader.SkipBytes(4);
+        const items: ScannedV105Item[] = [];
+        for (let i = 0; i < count; i++) {
+          items.push(scanV105Item(reader, payload, constants, addOneStatId));
+        }
+        if (reader.offset !== payload.length * 8)
+          throw new GameSaveError("validation", "stash");
+        parsedSectors.push({
+          kind: "grid",
+          header: bytes.subarray(offset, offset + headerSize),
+          items,
+          changed: false,
+        });
+      } else if (pageType === 1) {
+        parsedSectors.push({
+          kind: "materials",
+          header: bytes.subarray(offset, offset + headerSize),
+        });
+      } else {
+        parsedSectors.push({
+          kind: "raw",
+          data: bytes.subarray(offset, offset + length),
+        });
+      }
+      offset += length;
+    }
+    if (offset !== bytes.length) throw new GameSaveError("validation", "stash");
+
+    let movedUnits = 0;
+    let removedSlots = 0;
+    let partialContainers = 0;
+    let skippedFull = 0;
+
+    // Pass 1: transfer loose material items first so grid cells are freed before
+    // topping up remaining space from compact bg1/bg2 containers.
+    for (const sector of parsedSectors) {
+      if (sector.kind !== "grid") continue;
+      const nextItems: ScannedV105Item[] = [];
+      for (const scanned of sector.items) {
+        if (codes.has(scanned.base) && scanned.quality <= 2) {
+          if (materials[scanned.base] < materialSlotLimit) {
+            materials[scanned.base] += 1;
+            movedUnits += 1;
+            removedSlots += 1;
+            sector.changed = true;
+            continue;
+          }
+          skippedFull += 1;
+        }
+        nextItems.push(scanned);
+      }
+      sector.items = nextItems;
+    }
+
+    // Pass 2: transfer from bg1/bg2 stack containers (partially if needed).
+    for (const sector of parsedSectors) {
+      if (sector.kind !== "grid") continue;
+      const nextItems: ScannedV105Item[] = [];
+      for (const scanned of sector.items) {
+        const containerCode =
+          (scanned.base === "bg1" || scanned.base === "bg2") &&
+          scanned.quality === 7 &&
+          scanned.uniqueId !== undefined
+            ? containerBySaveId[scanned.uniqueId]
+            : undefined;
+        if (
+          containerCode &&
+          codes.has(containerCode) &&
+          scanned.addOneQty !== undefined &&
+          scanned.addOneQty > 0 &&
+          scanned.addOneBitOffset !== undefined &&
+          addOneProp?.sB !== undefined
+        ) {
+          const space = materialSlotLimit - materials[containerCode];
+          if (space <= 0) {
+            skippedFull += 1;
+            nextItems.push(scanned);
+            continue;
+          }
+          if (scanned.addOneQty <= space) {
+            materials[containerCode] += scanned.addOneQty;
+            movedUnits += scanned.addOneQty;
+            removedSlots += 1;
+            sector.changed = true;
+            continue;
+          }
+          const remaining = scanned.addOneQty - space;
+          materials[containerCode] += space;
+          movedUnits += space;
+          partialContainers += 1;
+          sector.changed = true;
+          const patched = Uint8Array.from(scanned.raw);
+          writeBitsLE(
+            patched,
+            scanned.addOneBitOffset,
+            remaining + (addOneProp.sA ?? 0),
+            addOneProp.sB
+          );
+          nextItems.push({ ...scanned, raw: patched, addOneQty: remaining });
+          continue;
+        }
+        nextItems.push(scanned);
+      }
+      sector.items = nextItems;
+    }
+
+    const sectors: Uint8Array[] = [];
+    for (const sector of parsedSectors) {
+      if (sector.kind === "raw") {
+        sectors.push(sector.data);
+      } else if (sector.kind === "materials") {
+        const { payload } = await buildMaterialPayload(materials);
+        const nextSector = new Uint8Array(headerSize + payload.length);
+        nextSector.set(sector.header);
+        new DataView(nextSector.buffer).setUint32(16, nextSector.length, true);
+        nextSector.set(payload, headerSize);
+        sectors.push(nextSector);
+      } else {
+        const bodyLength = sector.items.reduce((sum, item) => sum + item.raw.length, 0);
+        const nextSector = new Uint8Array(headerSize + 4 + bodyLength);
+        nextSector.set(sector.header);
+        const dv = new DataView(nextSector.buffer);
+        dv.setUint32(16, nextSector.length, true);
+        nextSector[headerSize] = 74;
+        nextSector[headerSize + 1] = 77;
+        dv.setUint16(headerSize + 2, sector.items.length, true);
+        let cursor = headerSize + 4;
+        for (const item of sector.items) {
+          nextSector.set(item.raw, cursor);
+          cursor += item.raw.length;
+        }
+        sectors.push(nextSector);
+      }
+    }
+    const totalLength = sectors.reduce((sum, s) => sum + s.length, 0);
+    const updated = new Uint8Array(totalLength);
+    let writeOffset = 0;
+    for (const sector of sectors) {
+      updated.set(sector, writeOffset);
+      writeOffset += sector.length;
+    }
+    const verified = await readMaterials(updated, hardcore);
+    if (slots.some(({ code }) => verified[code] !== materials[code]))
+      throw new Error("Material verification failed");
+    return {
+      bytes: updated,
+      materials,
+      movedUnits,
+      removedSlots,
+      partialContainers,
+      skippedFull,
+      fileName: stashName(hardcore),
+    };
+  }
+
+  async function makeArchive(
+    build: PlannerBuild,
+    name: string,
+    character: Uint8Array,
+    original?: Uint8Array
+  ) {
+    const { items, payload: materialPayload } = await buildMaterialPayload(
+      build.materials
+    );
     let stash: Uint8Array;
     if (original) {
       await readMaterials(original, build.hardcore);
       const { offset, end } = materialSection(original, build.hardcore);
-      const payload = await writeItems(items, version, materialConstants, config);
+      const payload = materialPayload;
       stash = new Uint8Array(
         original.length - (end - offset - headerSize) + payload.length
       );
@@ -355,7 +892,7 @@ export function materialSaveCodec(
       throw new Error("Material verification failed");
     return zipSync({ [`${name}.d2s`]: character, [stashName(build.hardcore)]: stash });
   }
-  return { readMaterials, importSharedStash, makeArchive };
+  return { readMaterials, importSharedStash, transferSharedMaterials, makeArchive };
 }
 
 export function unpackMaterialArchive(bytes: Uint8Array) {
