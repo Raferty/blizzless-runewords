@@ -2,6 +2,7 @@
   <PlannerPanel
     class="planner-stash-panel planner-stash-page planner-shared-stash-page"
     :title="t('Общий сундук', 'Shared Stash')"
+    fixed-open
   >
     <template #actions>
       <span v-if="pages.length" class="planner-muted">
@@ -37,7 +38,6 @@
       <button
         v-if="store.build.sharedStashData"
         type="button"
-        :aria-label="t('Сбросить общий сундук', 'Clear shared stash')"
         :title="
           t(
             'Убрать загруженный .d2i из сборки (не будет добавлен при экспорте)',
