@@ -7,6 +7,9 @@
       alt=""
       draggable="false"
     />
+    <span v-if="quantityBadge !== undefined" class="planner-item-quantity">{{
+      quantityBadge
+    }}</span>
     <svg
       v-if="showSockets && sockets.length"
       class="planner-paperdoll-sockets"
@@ -60,6 +63,9 @@ const props = defineProps<{
 const words = useRunewordsStore();
 const sockets = computed(() => itemSockets(props.item, words.sortedRunewords));
 const base = import.meta.env.BASE_URL;
+const quantityBadge = computed(() =>
+  props.equipmentSlot ? undefined : (props.item.containerQuantity ?? props.item.quantity)
+);
 const fallback = computed(() => ({
   baseCode: props.item.baseCode ? undefined : props.fallbackBase,
   quality: "normal" as const,
