@@ -331,17 +331,18 @@ async function download() {
     const archive = exportArchive.value;
     if (archive && stashFile.value && stashFile.value.size > 4_000_000)
       throw new GameSaveError("validation");
+    const existingStash = stashFile.value
+      ? (
+          await native.value!.importSharedStash(
+            new Uint8Array(await stashFile.value.arrayBuffer()),
+            store.build.hardcore
+          )
+        ).bytes
+      : store.build.sharedStashData
+        ? Uint8Array.from(atob(store.build.sharedStashData), (c) => c.charCodeAt(0))
+        : undefined;
     const output = archive
-      ? await native.value!.makeArchive(
-          store.build,
-          characterName,
-          bytes,
-          stashFile.value
-            ? new Uint8Array(await stashFile.value.arrayBuffer())
-            : store.build.sharedStashData
-              ? Uint8Array.from(atob(store.build.sharedStashData), (c) => c.charCodeAt(0))
-              : undefined
-        )
+      ? await native.value!.makeArchive(store.build, characterName, bytes, existingStash)
       : bytes;
     const url = URL.createObjectURL(
       new Blob([Uint8Array.from(output).buffer], { type: "application/octet-stream" })

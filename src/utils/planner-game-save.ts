@@ -144,6 +144,11 @@ export interface GameSaveChoice {
   base: string;
   unique?: string;
 }
+export interface SharedStashPage {
+  index: number;
+  gold: number;
+  items: PlannerItem[];
+}
 export interface GameSaveOptions {
   name: string;
   choices: Record<string, string>;
@@ -250,7 +255,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
   }
   const hirelingExperience = (level: number, factor: number) =>
     factor * level ** 2 * (level + 1);
-  function readCharacter(bytes: Uint8Array) {
+  function ensureReader() {
     if (!reader) {
       const readData = structuredClone(data);
       for (const kind of ["uniqueItems", "setItems"] as const) {
@@ -272,7 +277,10 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       }
       reader = D2RSaver.fromData(readData, locale);
     }
-    const decoded = reader.readD2S(bytes);
+    return reader;
+  }
+  function readCharacter(bytes: Uint8Array) {
+    const decoded = ensureReader().readD2S(bytes);
     if (decoded.profile.merc) {
       // The dependency uses the first hireling row for every level. Blizzless
       // changes Exp/Lvl between brackets; the game derives the level from XP.
@@ -312,6 +320,542 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       }
     }
     return result;
+  }
+  const binaryQuality: Record<number, PlannerItem["quality"]> = {
+    1: "normal",
+    2: "normal",
+    3: "superior",
+    4: "magic",
+    5: "set",
+    6: "rare",
+    7: "unique",
+    8: "crafted",
+    9: "runeword",
+  };
+  const statBonuses: Record<string, keyof PlannerItem["bonuses"]> = {
+    strength: "strength",
+    dexterity: "dexterity",
+    vitality: "vitality",
+    energy: "energy",
+    maxhp: "life",
+    maxmana: "mana",
+    fireresist: "fireResist",
+    coldresist: "coldResist",
+    lightresist: "lightningResist",
+    poisonresist: "poisonResist",
+    item_allskills: "allSkills",
+    item_fastercastrate: "fcr",
+    item_fastergethitrate: "fhr",
+    item_fasterattackrate: "ias",
+    item_fastermovevelocity: "frw",
+    item_magicbonus: "magicFind",
+  };
+  function findCatalogId(kind: "uniqueItems" | "setItems", id?: string) {
+    if (!id) return undefined;
+    const prefix = kind === "uniqueItems" ? "unique" : "set";
+    const savedId = Number(id.slice(prefix.length));
+    return Object.entries(gd[kind]).find(([, value]) => {
+      const saved = (value as unknown as Definition).saveId;
+      return typeof saved === "number" && saved === savedId;
+    })?.[0];
+  }
+  function decodeBinaryItem(
+    native: BinaryParsedItem,
+    parsedItems: Record<number | string, BinaryParsedItem>,
+    classId: ClassId
+  ): PlannerItem {
+    const base = gd.items[native.base];
+    const itemQuality = binaryQuality[native.quality] ?? "normal";
+    const prefixId = plannerAffixId(native.magicPrefixCode);
+    const suffixId = plannerAffixId(native.magicSuffixCode);
+    for (const id of [
+      prefixId,
+      suffixId,
+      ...(native.prefixCodes ?? []).map(plannerAffixId),
+      ...(native.suffixCodes ?? []).map(plannerAffixId),
+    ])
+      if (id && !(id.startsWith("mp") ? gd.magicPrefix[id] : gd.magicSuffix[id]))
+        throw new GameSaveError("validation", "Unknown affix " + id);
+    const prefixKey = prefixId
+      ? (gd.magicPrefix[prefixId] as unknown as Definition | undefined)?.name
+      : undefined;
+    const suffixKey = suffixId
+      ? (gd.magicSuffix[suffixId] as unknown as Definition | undefined)?.name
+      : undefined;
+    const prefix = prefixKey ? gd.locale.strings[prefixKey] || prefixKey : undefined;
+    const suffix = suffixKey ? gd.locale.strings[suffixKey] || suffixKey : undefined;
+    const { autoAffixId, superiorId, baseStats } = native as BinaryParsedItem & {
+      autoAffixId?: number;
+      superiorId?: number;
+      baseStats?: Record<string, number>;
+    };
+    const remaining = { ...(baseStats ?? native.stats) };
+    const baseItem = {
+      quality: itemQuality,
+      baseCode: native.base,
+      itemLevel: native.ilvl,
+    } as PlannerItem;
+    function restoreModifier(field: "automod" | "superiorMod", id: string) {
+      // Magic/rare affixes and automods may contribute to the same saved stat.
+      // Keep the remaining contribution in the imported item after restoring the base.
+      const overlaps =
+        field === "automod" && ["magic", "rare", "crafted"].includes(itemQuality);
+      const fits = (key: string, value: number) =>
+        overlaps && value >= 0
+          ? (remaining[key] ?? 0) >= value
+          : (remaining[key] ?? 0) === value;
+      const option = baseModifierOptions(baseItem, field).find((row) => row.id === id);
+      if (!option) return;
+      const values = option.ranges.map(({ max }) => max);
+      for (const [i, range] of option.ranges.entries()) {
+        if (range.min === range.max) continue;
+        const def = Object.fromEntries(
+          ["prop", "par", "min", "max"].map((key) => [
+            key + "1",
+            option.definition[key + (i + 1)],
+          ])
+        );
+        for (let value = range.max; value >= range.min; value--) {
+          const stats = definitionStats(
+            { ...def, min1: value, max1: value },
+            native.base,
+            1
+          );
+          if (Object.entries(stats).every(([key, amount]) => fits(key, amount))) {
+            values[i] = value;
+            break;
+          }
+        }
+      }
+      const mod = { id, values };
+      const stats = selectedBaseModifierStats({ ...baseItem, [field]: mod });
+      if (!Object.entries(stats).every(([key, value]) => fits(key, value))) return;
+      const totals = { ...native.stats };
+      for (const [key, value] of Object.entries(stats)) {
+        remaining[key] -= value;
+        totals[key] -= value;
+      }
+      native = { ...native, stats: totals };
+      return mod;
+    }
+    const automod =
+      autoAffixId && restoreModifier("automod", plannerAffixId(`am${autoAffixId}`)!);
+    const superiorMod =
+      superiorId !== undefined &&
+      restoreModifier("superiorMod", `qm${String(superiorId).padStart(3, "0")}`);
+    if (!automod) {
+      // Some older exports omitted the auto-affix ID. Keep the mandatory base
+      // properties separate from preserved native totals, just like a selected
+      // automod, so another export cannot add them twice.
+      const stats = { ...native.stats };
+      for (const [key, value] of Object.entries(baseModifierStats(baseItem)))
+        stats[key] = Math.max(0, (stats[key] ?? 0) - value);
+      native = { ...native, stats };
+    }
+    const bonuses: PlannerItem["bonuses"] = {};
+    for (const [stat, key] of Object.entries(statBonuses)) {
+      const value = native.stats[stat];
+      if (typeof value === "number")
+        // Item life/mana stats returned by d2r-saver are already expressed in
+        // display points (unlike the fixed-point character resource fields).
+        bonuses[key] = value;
+    }
+    const catalogId =
+      itemQuality === "unique"
+        ? findCatalogId("uniqueItems", native.unique)
+        : itemQuality === "set"
+          ? findCatalogId("setItems", native.unique)
+          : undefined;
+    const nativeRuneword =
+      itemQuality === "runeword" ? gd.runes[native.unique ?? ""] : undefined;
+    const runewordName = nativeRuneword?.name;
+    const baseTypes = types(native.base);
+    const baseKind = baseTypes.has("weap")
+      ? "weapon"
+      : baseTypes.has("shld")
+        ? "shield"
+        : "armor";
+    const runeword =
+      typeof runewordName === "string"
+        ? plannerRunewords.find(
+            (candidate) =>
+              runewordNames(candidate).some(
+                (name) => normalize(name) === normalize(runewordName)
+              ) &&
+              word({
+                key: "import",
+                owner: "stash",
+                item: {
+                  name: runewordName,
+                  quality: "runeword",
+                  runewordId: candidate.id,
+                  baseKind,
+                  requiredLevel: 1,
+                  notes: "",
+                  bonuses: {},
+                },
+              })?.[0] === native.unique
+          )
+        : undefined;
+    const runewordId = runeword?.id;
+    const runeCodes =
+      itemQuality === "runeword"
+        ? native.socketedItems.map((value) =>
+            typeof value === "string" ? value : parsedItems[value].base
+          )
+        : [];
+    const socketJewels: Record<string, PlannerItem> = {};
+    if (itemQuality !== "runeword" && native.socketedItems.length) {
+      native.socketedItems.forEach((value, index) => {
+        const child = typeof value === "number" ? parsedItems[value] : undefined;
+        if (
+          child?.base === "jew" &&
+          (child.quality === 4 || child.quality === 6) &&
+          !magicSocketJewelCode(child)
+        )
+          socketJewels[index] = decodeBinaryItem(child, parsedItems, classId);
+      });
+    }
+    const item: PlannerItem = {
+      name: catalogId
+        ? gd.locale.strings[
+            (itemQuality === "set" ? gd.setItems : gd.uniqueItems)[catalogId].index
+          ] || (itemQuality === "set" ? gd.setItems : gd.uniqueItems)[catalogId].index
+        : runeword?.name.en ||
+          runewordName ||
+          ((itemQuality === "rare" || itemQuality === "crafted") && native.name) ||
+          (itemQuality === "magic" && (prefix || suffix)
+            ? `${prefix ? `${prefix} ` : ""}${gd.locale.strings[base?.namestr ?? ""] || base?.name || native.base}${suffix ? ` ${suffix}` : ""}`
+            : gd.locale.strings[base?.namestr ?? ""] || base?.name || native.base),
+      quality: itemQuality === "superior" && !superiorMod ? "normal" : itemQuality,
+      ...(automod ? { automod } : {}),
+      ...(superiorMod ? { superiorMod } : {}),
+      requiredLevel: Math.max(1, base?.levelreq || 1),
+      notes: "",
+      bonuses,
+      classBonuses: Object.fromEntries(
+        classes.flatMap((id, index) => {
+          const value = native.stats[`item_addclassskills#${index}`];
+          return value ? [[id, value]] : [];
+        })
+      ),
+      ...(catalogId ? { catalogId } : {}),
+      ...(Number.isInteger(runewordId) && runewordId! > 0 ? { runewordId } : {}),
+      ...(itemQuality === "runeword"
+        ? {
+            baseKind,
+            ...(runeCodes.some((code) => /^\d{2}r$/.test(code))
+              ? { runewordRunes: runeCodes }
+              : {}),
+          }
+        : {}),
+      baseCode: native.base,
+      itemLevel: Math.max(1, Math.min(99, native.ilvl || 1)),
+      ...(native.iconIndex === undefined ? {} : { iconIndex: native.iconIndex }),
+      ...(native.sockets ? { sockets: native.sockets } : {}),
+      ...(itemQuality !== "runeword" && native.socketedItems.length
+        ? {
+            socketedItems: native.socketedItems.map((value, index) =>
+              typeof value === "string"
+                ? value
+                : parsedItems[value]?.quality === 7
+                  ? (findCatalogId("uniqueItems", parsedItems[value]?.unique) ?? null)
+                  : parsedItems[value]?.base === "jew"
+                    ? (magicSocketJewelCode(parsedItems[value]) ??
+                      (socketJewels[index] ? "jew" : null))
+                    : (parsedItems[value]?.base ?? null)
+            ),
+            ...(Object.keys(socketJewels).length ? { socketJewels } : {}),
+          }
+        : {}),
+      ...(native.ethereal ? { ethereal: true } : {}),
+      ...(base?.stackable && native.quantity !== undefined
+        ? { quantity: native.quantity }
+        : {}),
+    };
+    // Native runeword stats exclude the inserted runes. The planner's flat
+    // bonuses include them; the exporter removes them again from the parent.
+    if (itemQuality === "runeword") {
+      const definition = itemDefinition(item);
+      if (definition) {
+        // Decode only rolls uniquely determined by a stat in the word's own
+        // property list. Base modifiers and inserted runes are separate lists.
+        const minimum = definitionStats(definition, native.base, 0);
+        const maximum = definitionStats(definition, native.base, 1);
+        const values: Record<number, number> = {};
+        for (let index = 1; index <= 7; index++) {
+          const property = gd.properties[String(definition[`prop${index}`])];
+          const range = property && propertyRange(definition, property, index);
+          if (!range) continue;
+          const raised = definitionStats(definition, native.base, 0, {
+            [index]: range.min + 1,
+          });
+          for (const [key, first] of Object.entries(minimum)) {
+            if (
+              raised[key] !== first + 1 ||
+              maximum[key] - first !== range.max - range.min
+            )
+              continue;
+            const amount =
+              (native.stats[key] ?? 0) - (baseStats ? (remaining[key] ?? 0) : 0);
+            const value = range.min + amount - first;
+            if (Number.isInteger(value) && value >= range.min && value <= range.max) {
+              values[index] = value;
+              break;
+            }
+          }
+        }
+        if (Object.keys(values).length) item.propertyValues = values;
+      }
+      const category =
+        baseKind === "weapon" ? "weapon" : baseKind === "shield" ? "shield" : "helm";
+      for (const value of native.socketedItems) {
+        const code = typeof value === "string" ? value : parsedItems[value]?.base;
+        if (!code) throw new GameSaveError("property", String(value));
+        const socket = socketBonuses(code, category);
+        for (const [key, value] of Object.entries(socket.bonuses)) {
+          const bonus = key as keyof PlannerItem["bonuses"];
+          bonuses[bonus] = (bonuses[bonus] ?? 0) + value!;
+        }
+        for (const [id, value] of Object.entries(socket.classBonuses)) {
+          const classId = id as ClassId;
+          item.classBonuses![classId] = (item.classBonuses![classId] ?? 0) + value!;
+        }
+      }
+    }
+    if (catalogId) {
+      const definition = (itemQuality === "set" ? gd.setItems : gd.uniqueItems)[
+        catalogId
+      ] as unknown as Definition;
+      if (
+        itemQuality === "unique" &&
+        isContainerBase(native.base) &&
+        definition.prop1 === "Add_one"
+      )
+        item.containerQuantity = native.stats.Add_one ?? 0;
+      const values: Record<number, number> = {};
+      for (let index = 1; index <= 12; index++) {
+        const property = gd.properties[String(definition[`prop${index}`])];
+        const range = property && propertyRange(definition, property, index);
+        const value =
+          definition[`prop${index}`] === "oskill"
+            ? native.stats[`item_nonclassskill#${definition[`par${index}`]}`]
+            : native.uniqueValues?.[index - 1];
+        if (
+          range &&
+          value !== undefined &&
+          Number.isInteger(value) &&
+          value >= range.min &&
+          value <= range.max
+        )
+          values[index] = value;
+      }
+      if (Object.keys(values).length) item.propertyValues = values;
+    }
+    if (item.socketedItems) {
+      const rolls: NonNullable<PlannerItem["socketPropertyValues"]> = {};
+      native.socketedItems.forEach((id, index) => {
+        const code = item.socketedItems?.[index];
+        const ranges = code && socketInsertByCode.get(code)?.ranges;
+        if (!code || !ranges || typeof id !== "number") return;
+        const child = parsedItems[id];
+        const definition = socketJewelDefinition(code);
+        if (!child || !definition) return;
+        for (const [key, range] of Object.entries(ranges)) {
+          const stat = gd.properties[String(definition[`prop${key}`])]?.stat1;
+          const value = stat && child.stats[stat];
+          if (typeof value !== "number" || value < range.min || value > range.max)
+            throw new GameSaveError("property", code);
+          (rolls[index] ??= {})[key] = value;
+        }
+      });
+      if (Object.keys(rolls).length) item.socketPropertyValues = rolls;
+    }
+    const socketIcons = Object.fromEntries(
+      native.socketedItems.flatMap((value, index) => {
+        const child = typeof value === "number" ? parsedItems[value] : undefined;
+        return child?.base === "jew" &&
+          child.quality === 4 &&
+          child.iconIndex !== undefined &&
+          item.socketedItems?.[index] !== "jew"
+          ? [[index, child.iconIndex]]
+          : [];
+      })
+    );
+    if (Object.keys(socketIcons).length) item.socketIconIndices = socketIcons;
+    if (itemQuality === "magic") {
+      const ids = [prefixId, suffixId];
+      let affixes = restoreMagicAffixes(item, ids, native.stats);
+      // Older planner saves wrote zero-based IDs. Recover them only when both
+      // the full affix list and every stat roll agree with the saved charm.
+      if (affixes.length < ids.filter(Boolean).length) {
+        const legacy = restoreMagicAffixes(
+          item,
+          [native.magicPrefixCode, native.magicSuffixCode],
+          native.stats
+        );
+        const stats = affixStats({ ...item, affixes: legacy });
+        if (
+          legacy.length === ids.filter(Boolean).length &&
+          Object.keys(stats).length === Object.keys(native.stats).length &&
+          Object.entries(stats).every(([key, value]) => value === native.stats[key])
+        ) {
+          affixes = legacy;
+          item.name = magicItemName(
+            { ...item, affixes },
+            gd.locale.strings[base.namestr] || base.name || native.base
+          );
+        }
+      }
+      if (affixes.length) {
+        item.affixes = affixes;
+        for (const stat of Object.keys(affixStats(item))) {
+          const key = statBonuses[stat];
+          if (key) delete bonuses[key];
+          const classIndex = /^item_addclassskills#(\d+)$/.exec(stat)?.[1];
+          if (classIndex) delete item.classBonuses?.[classes[Number(classIndex)]];
+        }
+      }
+    }
+    // Separate native base skill mods from the word/craft and random affixes.
+    const profile = baseSkillProfile(item);
+    if (profile) {
+      const reference = itemDefinition(item);
+      const values: Record<string, number> = {};
+      if (reference)
+        for (let index = 1; index <= 12; index++) {
+          const property = gd.properties[String(reference[`prop${index}`])];
+          const range = property && propertyRange(reference, property, index);
+          const value = native.uniqueValues?.[index - 1];
+          if (range && value !== undefined && value >= range.min && value <= range.max)
+            values[index] = value;
+        }
+      const fixed = reference
+        ? definitionStats(
+            reference,
+            native.base,
+            0,
+            values,
+            itemSkillClass(item, classId),
+            item.propertyChoices
+          )
+        : {};
+      const randomSkillStats = affixStats(item);
+      if (!item.affixes?.length && (itemQuality === "rare" || itemQuality === "crafted"))
+        for (const id of [...(native.prefixCodes ?? []), ...(native.suffixCodes ?? [])]) {
+          const affix = affixById.get(plannerAffixId(id)!);
+          for (const mod of affix?.mods ?? [])
+            for (const [key, value] of Object.entries(mod.low))
+              if (
+                /^item_(?:singleskill|addskill_tab)#/.test(key) &&
+                value === mod.high[key]
+              )
+                randomSkillStats[key] = (randomSkillStats[key] ?? 0) + value;
+        }
+      // Rare/crafted affixes are restored below. Their encoded fixed skill
+      // bonuses must not be mistaken for an Amazon base's native skill tab.
+      for (const [key, value] of Object.entries(randomSkillStats))
+        fixed[key] = (fixed[key] || 0) + value;
+      const staff: Record<string, number> = {};
+      for (const skill of baseSkillOptions(item)) {
+        const key = `item_singleskill#${skill.id}`,
+          value = (native.stats[key] || 0) - (fixed[key] || 0);
+        if (Number.isInteger(value) && value >= 1 && value <= 3) staff[skill.id] = value;
+      }
+      if (Object.keys(staff).length <= 3 && Object.keys(staff).length)
+        item.baseSkills = staff;
+      for (const tab of profile.skillTabs) {
+        const key = `item_addskill_tab#${tab.tab}`,
+          value = (native.stats[key] || 0) - (fixed[key] || 0);
+        if (Number.isInteger(value) && value >= tab.min && value <= tab.max)
+          item.baseSkillTab = { tab: tab.tab, value };
+      }
+    }
+    const extra = Object.fromEntries(
+      Object.entries(native.stats).filter(([stat]) => !isProjectedStat(stat))
+    );
+    for (const [key, value] of Object.entries(baseSkillStats(item)))
+      extra[key] = (extra[key] || 0) - value;
+    // d2r-saver adds the implicit blunt-weapon modifier while reading.
+    if (baseTypes.has("blun"))
+      extra.item_undeaddamage_percent = (extra.item_undeaddamage_percent ?? 0) - 50;
+    delete extra.item_numsockets;
+    delete extra.item_ethereal;
+    const affixIds =
+      itemQuality === "crafted" || itemQuality === "rare"
+        ? [...(native.prefixCodes ?? []), ...(native.suffixCodes ?? [])].map((id) =>
+            plannerAffixId(id)!
+          )
+        : [];
+    item.importedStats = {
+      ...(affixIds.length ? { affixIds } : {}),
+      signature: nativeStatsSignature(item),
+      values: Object.fromEntries(Object.entries(extra).filter(([, value]) => value)),
+    };
+    restoreImportedAffixes(item, { gd, propertyStats: definitionStats });
+    return item;
+  }
+  function fallbackSharedItem(native: BinaryParsedItem): PlannerItem {
+    const base = gd.items[native.base];
+    const itemQuality = binaryQuality[native.quality] ?? "normal";
+    const bonuses: PlannerItem["bonuses"] = {};
+    for (const [stat, key] of Object.entries(statBonuses)) {
+      const value = native.stats[stat];
+      if (typeof value === "number") bonuses[key] = value;
+    }
+    const item: PlannerItem = {
+      name:
+        native.name ||
+        gd.locale.strings[base?.namestr ?? ""] ||
+        base?.name ||
+        native.base,
+      quality: itemQuality === "superior" ? "normal" : itemQuality,
+      requiredLevel: Math.max(1, base?.levelreq || 1),
+      notes: "",
+      bonuses,
+      baseCode: native.base,
+      itemLevel: Math.max(1, Math.min(99, native.ilvl || 1)),
+      ...(native.iconIndex === undefined ? {} : { iconIndex: native.iconIndex }),
+      ...(native.sockets ? { sockets: native.sockets } : {}),
+      ...(native.ethereal ? { ethereal: true } : {}),
+      ...(base?.stackable && native.quantity !== undefined
+        ? { quantity: native.quantity }
+        : {}),
+    };
+    const extra = Object.fromEntries(
+      Object.entries(native.stats).filter(([stat, v]) => !isProjectedStat(stat) && v)
+    );
+    delete extra.item_numsockets;
+    delete extra.item_ethereal;
+    if (Object.keys(extra).length)
+      item.importedStats = { signature: nativeStatsSignature(item), values: extra };
+    return item;
+  }
+  function readSharedStash(
+    bytes: Uint8Array,
+    classId: ClassId = "amazon"
+  ): SharedStashPage[] {
+    const decoded = ensureReader().readD2I(bytes);
+    const parsedItems = decoded.items as Record<number | string, BinaryParsedItem>;
+    const pages: SharedStashPage[] = [];
+    for (const page of decoded.pages) {
+      if (page.pageType !== 0) continue;
+      const pageItems: PlannerItem[] = [];
+      for (const [position, id] of page.stash.entries()) {
+        if (id === undefined) continue;
+        const native = parsedItems[id];
+        if (!native) continue;
+        let item: PlannerItem;
+        try {
+          item = decodeBinaryItem(native, parsedItems, classId);
+        } catch {
+          item = fallbackSharedItem(native);
+        }
+        pageItems.push({ ...item, stashPosition: position });
+      }
+      pages.push({ index: pages.length, gold: page.gold, items: pageItems });
+    }
+    return pages;
   }
   /**
    * Turn a native v105 character save into a planner draft.  This deliberately
@@ -455,483 +999,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       }
     }
 
-    const quality: Record<number, PlannerItem["quality"]> = {
-      1: "normal",
-      2: "normal",
-      3: "superior",
-      4: "magic",
-      5: "set",
-      6: "rare",
-      7: "unique",
-      8: "crafted",
-      9: "runeword",
-    };
-    const statBonuses: Record<string, keyof PlannerItem["bonuses"]> = {
-      strength: "strength",
-      dexterity: "dexterity",
-      vitality: "vitality",
-      energy: "energy",
-      maxhp: "life",
-      maxmana: "mana",
-      fireresist: "fireResist",
-      coldresist: "coldResist",
-      lightresist: "lightningResist",
-      poisonresist: "poisonResist",
-      item_allskills: "allSkills",
-      item_fastercastrate: "fcr",
-      item_fastergethitrate: "fhr",
-      item_fasterattackrate: "ias",
-      item_fastermovevelocity: "frw",
-      item_magicbonus: "magicFind",
-    };
-    const findCatalogId = (kind: "uniqueItems" | "setItems", id?: string) => {
-      if (!id) return undefined;
-      const prefix = kind === "uniqueItems" ? "unique" : "set";
-      const savedId = Number(id.slice(prefix.length));
-      return Object.entries(gd[kind]).find(([, value]) => {
-        const saved = (value as unknown as Definition).saveId;
-        return typeof saved === "number" && saved === savedId;
-      })?.[0];
-    };
-    const makeItem = (native: BinaryParsedItem): PlannerItem => {
-      const base = gd.items[native.base];
-      const itemQuality = quality[native.quality] ?? "normal";
-      const prefixId = plannerAffixId(native.magicPrefixCode);
-      const suffixId = plannerAffixId(native.magicSuffixCode);
-      for (const id of [
-        prefixId,
-        suffixId,
-        ...(native.prefixCodes ?? []).map(plannerAffixId),
-        ...(native.suffixCodes ?? []).map(plannerAffixId),
-      ])
-        if (id && !(id.startsWith("mp") ? gd.magicPrefix[id] : gd.magicSuffix[id]))
-          throw new GameSaveError("validation", "Unknown affix " + id);
-      const prefixKey = prefixId
-        ? (gd.magicPrefix[prefixId] as unknown as Definition | undefined)?.name
-        : undefined;
-      const suffixKey = suffixId
-        ? (gd.magicSuffix[suffixId] as unknown as Definition | undefined)?.name
-        : undefined;
-      const prefix = prefixKey ? gd.locale.strings[prefixKey] || prefixKey : undefined;
-      const suffix = suffixKey ? gd.locale.strings[suffixKey] || suffixKey : undefined;
-      const { autoAffixId, superiorId, baseStats } = native as BinaryParsedItem & {
-        autoAffixId?: number;
-        superiorId?: number;
-        baseStats?: Record<string, number>;
-      };
-      const remaining = { ...(baseStats ?? native.stats) };
-      const baseItem = {
-        quality: itemQuality,
-        baseCode: native.base,
-        itemLevel: native.ilvl,
-      } as PlannerItem;
-      function restoreModifier(field: "automod" | "superiorMod", id: string) {
-        // Magic/rare affixes and automods may contribute to the same saved stat.
-        // Keep the remaining contribution in the imported item after restoring the base.
-        const overlaps =
-          field === "automod" && ["magic", "rare", "crafted"].includes(itemQuality);
-        const fits = (key: string, value: number) =>
-          overlaps && value >= 0
-            ? (remaining[key] ?? 0) >= value
-            : (remaining[key] ?? 0) === value;
-        const option = baseModifierOptions(baseItem, field).find((row) => row.id === id);
-        if (!option) return;
-        const values = option.ranges.map(({ max }) => max);
-        for (const [i, range] of option.ranges.entries()) {
-          if (range.min === range.max) continue;
-          const def = Object.fromEntries(
-            ["prop", "par", "min", "max"].map((key) => [
-              key + "1",
-              option.definition[key + (i + 1)],
-            ])
-          );
-          for (let value = range.max; value >= range.min; value--) {
-            const stats = definitionStats(
-              { ...def, min1: value, max1: value },
-              native.base,
-              1
-            );
-            if (Object.entries(stats).every(([key, amount]) => fits(key, amount))) {
-              values[i] = value;
-              break;
-            }
-          }
-        }
-        const mod = { id, values };
-        const stats = selectedBaseModifierStats({ ...baseItem, [field]: mod });
-        if (!Object.entries(stats).every(([key, value]) => fits(key, value))) return;
-        const totals = { ...native.stats };
-        for (const [key, value] of Object.entries(stats)) {
-          remaining[key] -= value;
-          totals[key] -= value;
-        }
-        native = { ...native, stats: totals };
-        return mod;
-      }
-      const automod =
-        autoAffixId && restoreModifier("automod", plannerAffixId(`am${autoAffixId}`)!);
-      const superiorMod =
-        superiorId !== undefined &&
-        restoreModifier("superiorMod", `qm${String(superiorId).padStart(3, "0")}`);
-      if (!automod) {
-        // Some older exports omitted the auto-affix ID. Keep the mandatory base
-        // properties separate from preserved native totals, just like a selected
-        // automod, so another export cannot add them twice.
-        const stats = { ...native.stats };
-        for (const [key, value] of Object.entries(baseModifierStats(baseItem)))
-          stats[key] = Math.max(0, (stats[key] ?? 0) - value);
-        native = { ...native, stats };
-      }
-      const bonuses: PlannerItem["bonuses"] = {};
-      for (const [stat, key] of Object.entries(statBonuses)) {
-        const value = native.stats[stat];
-        if (typeof value === "number")
-          // Item life/mana stats returned by d2r-saver are already expressed in
-          // display points (unlike the fixed-point character resource fields).
-          bonuses[key] = value;
-      }
-      const catalogId =
-        itemQuality === "unique"
-          ? findCatalogId("uniqueItems", native.unique)
-          : itemQuality === "set"
-            ? findCatalogId("setItems", native.unique)
-            : undefined;
-      const nativeRuneword =
-        itemQuality === "runeword" ? gd.runes[native.unique ?? ""] : undefined;
-      const runewordName = nativeRuneword?.name;
-      const baseTypes = types(native.base);
-      const baseKind = baseTypes.has("weap")
-        ? "weapon"
-        : baseTypes.has("shld")
-          ? "shield"
-          : "armor";
-      const runeword =
-        typeof runewordName === "string"
-          ? plannerRunewords.find(
-              (candidate) =>
-                runewordNames(candidate).some(
-                  (name) => normalize(name) === normalize(runewordName)
-                ) &&
-                word({
-                  key: "import",
-                  owner: "stash",
-                  item: {
-                    name: runewordName,
-                    quality: "runeword",
-                    runewordId: candidate.id,
-                    baseKind,
-                    requiredLevel: 1,
-                    notes: "",
-                    bonuses: {},
-                  },
-                })?.[0] === native.unique
-            )
-          : undefined;
-      const runewordId = runeword?.id;
-      const runeCodes =
-        itemQuality === "runeword"
-          ? native.socketedItems.map((value) =>
-              typeof value === "string" ? value : parsedItems[value].base
-            )
-          : [];
-      const socketJewels: Record<string, PlannerItem> = {};
-      if (itemQuality !== "runeword" && native.socketedItems.length) {
-        native.socketedItems.forEach((value, index) => {
-          const child = typeof value === "number" ? parsedItems[value] : undefined;
-          if (
-            child?.base === "jew" &&
-            (child.quality === 4 || child.quality === 6) &&
-            !magicSocketJewelCode(child)
-          )
-            socketJewels[index] = makeItem(child);
-        });
-      }
-      const item: PlannerItem = {
-        name: catalogId
-          ? gd.locale.strings[
-              (itemQuality === "set" ? gd.setItems : gd.uniqueItems)[catalogId].index
-            ] || (itemQuality === "set" ? gd.setItems : gd.uniqueItems)[catalogId].index
-          : runeword?.name.en ||
-            runewordName ||
-            ((itemQuality === "rare" || itemQuality === "crafted") && native.name) ||
-            (itemQuality === "magic" && (prefix || suffix)
-              ? `${prefix ? `${prefix} ` : ""}${gd.locale.strings[base?.namestr ?? ""] || base?.name || native.base}${suffix ? ` ${suffix}` : ""}`
-              : gd.locale.strings[base?.namestr ?? ""] || base?.name || native.base),
-        quality: itemQuality === "superior" && !superiorMod ? "normal" : itemQuality,
-        ...(automod ? { automod } : {}),
-        ...(superiorMod ? { superiorMod } : {}),
-        requiredLevel: Math.max(1, base?.levelreq || 1),
-        notes: "",
-        bonuses,
-        classBonuses: Object.fromEntries(
-          classes.flatMap((id, index) => {
-            const value = native.stats[`item_addclassskills#${index}`];
-            return value ? [[id, value]] : [];
-          })
-        ),
-        ...(catalogId ? { catalogId } : {}),
-        ...(Number.isInteger(runewordId) && runewordId! > 0 ? { runewordId } : {}),
-        ...(itemQuality === "runeword"
-          ? {
-              baseKind,
-              ...(runeCodes.some((code) => /^\d{2}r$/.test(code))
-                ? { runewordRunes: runeCodes }
-                : {}),
-            }
-          : {}),
-        baseCode: native.base,
-        itemLevel: Math.max(1, Math.min(99, native.ilvl || 1)),
-        ...(native.iconIndex === undefined ? {} : { iconIndex: native.iconIndex }),
-        ...(native.sockets ? { sockets: native.sockets } : {}),
-        ...(itemQuality !== "runeword" && native.socketedItems.length
-          ? {
-              socketedItems: native.socketedItems.map((value, index) =>
-                typeof value === "string"
-                  ? value
-                  : items[value]?.quality === 7
-                    ? (findCatalogId("uniqueItems", items[value]?.unique) ?? null)
-                    : items[value]?.base === "jew"
-                      ? (magicSocketJewelCode(items[value]) ??
-                        (socketJewels[index] ? "jew" : null))
-                      : (items[value]?.base ?? null)
-              ),
-              ...(Object.keys(socketJewels).length ? { socketJewels } : {}),
-            }
-          : {}),
-        ...(native.ethereal ? { ethereal: true } : {}),
-        ...(base?.stackable && native.quantity !== undefined
-          ? { quantity: native.quantity }
-          : {}),
-      };
-      // Native runeword stats exclude the inserted runes. The planner's flat
-      // bonuses include them; the exporter removes them again from the parent.
-      if (itemQuality === "runeword") {
-        const definition = itemDefinition(item);
-        if (definition) {
-          // Decode only rolls uniquely determined by a stat in the word's own
-          // property list. Base modifiers and inserted runes are separate lists.
-          const minimum = definitionStats(definition, native.base, 0);
-          const maximum = definitionStats(definition, native.base, 1);
-          const values: Record<number, number> = {};
-          for (let index = 1; index <= 7; index++) {
-            const property = gd.properties[String(definition[`prop${index}`])];
-            const range = property && propertyRange(definition, property, index);
-            if (!range) continue;
-            const raised = definitionStats(definition, native.base, 0, {
-              [index]: range.min + 1,
-            });
-            for (const [key, first] of Object.entries(minimum)) {
-              if (
-                raised[key] !== first + 1 ||
-                maximum[key] - first !== range.max - range.min
-              )
-                continue;
-              const amount =
-                (native.stats[key] ?? 0) - (baseStats ? (remaining[key] ?? 0) : 0);
-              const value = range.min + amount - first;
-              if (Number.isInteger(value) && value >= range.min && value <= range.max) {
-                values[index] = value;
-                break;
-              }
-            }
-          }
-          if (Object.keys(values).length) item.propertyValues = values;
-        }
-        const category =
-          baseKind === "weapon" ? "weapon" : baseKind === "shield" ? "shield" : "helm";
-        for (const value of native.socketedItems) {
-          const code = typeof value === "string" ? value : parsedItems[value]?.base;
-          if (!code) throw new GameSaveError("property", String(value));
-          const socket = socketBonuses(code, category);
-          for (const [key, value] of Object.entries(socket.bonuses)) {
-            const bonus = key as keyof PlannerItem["bonuses"];
-            bonuses[bonus] = (bonuses[bonus] ?? 0) + value!;
-          }
-          for (const [id, value] of Object.entries(socket.classBonuses)) {
-            const classId = id as ClassId;
-            item.classBonuses![classId] = (item.classBonuses![classId] ?? 0) + value!;
-          }
-        }
-      }
-      if (catalogId) {
-        const definition = (itemQuality === "set" ? gd.setItems : gd.uniqueItems)[
-          catalogId
-        ] as unknown as Definition;
-        if (
-          itemQuality === "unique" &&
-          isContainerBase(native.base) &&
-          definition.prop1 === "Add_one"
-        )
-          item.containerQuantity = native.stats.Add_one ?? 0;
-        const values: Record<number, number> = {};
-        for (let index = 1; index <= 12; index++) {
-          const property = gd.properties[String(definition[`prop${index}`])];
-          const range = property && propertyRange(definition, property, index);
-          const value =
-            definition[`prop${index}`] === "oskill"
-              ? native.stats[`item_nonclassskill#${definition[`par${index}`]}`]
-              : native.uniqueValues?.[index - 1];
-          if (
-            range &&
-            value !== undefined &&
-            Number.isInteger(value) &&
-            value >= range.min &&
-            value <= range.max
-          )
-            values[index] = value;
-        }
-        if (Object.keys(values).length) item.propertyValues = values;
-      }
-      if (item.socketedItems) {
-        const rolls: NonNullable<PlannerItem["socketPropertyValues"]> = {};
-        native.socketedItems.forEach((id, index) => {
-          const code = item.socketedItems?.[index];
-          const ranges = code && socketInsertByCode.get(code)?.ranges;
-          if (!code || !ranges || typeof id !== "number") return;
-          const child = parsedItems[id];
-          const definition = socketJewelDefinition(code);
-          if (!child || !definition) return;
-          for (const [key, range] of Object.entries(ranges)) {
-            const stat = gd.properties[String(definition[`prop${key}`])]?.stat1;
-            const value = stat && child.stats[stat];
-            if (typeof value !== "number" || value < range.min || value > range.max)
-              throw new GameSaveError("property", code);
-            (rolls[index] ??= {})[key] = value;
-          }
-        });
-        if (Object.keys(rolls).length) item.socketPropertyValues = rolls;
-      }
-      const socketIcons = Object.fromEntries(
-        native.socketedItems.flatMap((value, index) => {
-          const child = typeof value === "number" ? parsedItems[value] : undefined;
-          return child?.base === "jew" &&
-            child.quality === 4 &&
-            child.iconIndex !== undefined &&
-            item.socketedItems?.[index] !== "jew"
-            ? [[index, child.iconIndex]]
-            : [];
-        })
-      );
-      if (Object.keys(socketIcons).length) item.socketIconIndices = socketIcons;
-      if (itemQuality === "magic") {
-        const ids = [prefixId, suffixId];
-        let affixes = restoreMagicAffixes(item, ids, native.stats);
-        // Older planner saves wrote zero-based IDs. Recover them only when both
-        // the full affix list and every stat roll agree with the saved charm.
-        if (affixes.length < ids.filter(Boolean).length) {
-          const legacy = restoreMagicAffixes(
-            item,
-            [native.magicPrefixCode, native.magicSuffixCode],
-            native.stats
-          );
-          const stats = affixStats({ ...item, affixes: legacy });
-          if (
-            legacy.length === ids.filter(Boolean).length &&
-            Object.keys(stats).length === Object.keys(native.stats).length &&
-            Object.entries(stats).every(([key, value]) => value === native.stats[key])
-          ) {
-            affixes = legacy;
-            item.name = magicItemName(
-              { ...item, affixes },
-              gd.locale.strings[base.namestr] || base.name || native.base
-            );
-          }
-        }
-        if (affixes.length) {
-          item.affixes = affixes;
-          for (const stat of Object.keys(affixStats(item))) {
-            const key = statBonuses[stat];
-            if (key) delete bonuses[key];
-            const classIndex = /^item_addclassskills#(\d+)$/.exec(stat)?.[1];
-            if (classIndex) delete item.classBonuses?.[classes[Number(classIndex)]];
-          }
-        }
-      }
-      // Separate native base skill mods from the word/craft and random affixes.
-      const profile = baseSkillProfile(item);
-      if (profile) {
-        const reference = itemDefinition(item);
-        const values: Record<string, number> = {};
-        if (reference)
-          for (let index = 1; index <= 12; index++) {
-            const property = gd.properties[String(reference[`prop${index}`])];
-            const range = property && propertyRange(reference, property, index);
-            const value = native.uniqueValues?.[index - 1];
-            if (range && value !== undefined && value >= range.min && value <= range.max)
-              values[index] = value;
-          }
-        const fixed = reference
-          ? definitionStats(
-              reference,
-              native.base,
-              0,
-              values,
-              itemSkillClass(item, build.classId),
-              item.propertyChoices
-            )
-          : {};
-        const randomSkillStats = affixStats(item);
-        if (
-          !item.affixes?.length &&
-          (itemQuality === "rare" || itemQuality === "crafted")
-        )
-          for (const id of [
-            ...(native.prefixCodes ?? []),
-            ...(native.suffixCodes ?? []),
-          ]) {
-            const affix = affixById.get(plannerAffixId(id)!);
-            for (const mod of affix?.mods ?? [])
-              for (const [key, value] of Object.entries(mod.low))
-                if (
-                  /^item_(?:singleskill|addskill_tab)#/.test(key) &&
-                  value === mod.high[key]
-                )
-                  randomSkillStats[key] = (randomSkillStats[key] ?? 0) + value;
-          }
-        // Rare/crafted affixes are restored below. Their encoded fixed skill
-        // bonuses must not be mistaken for an Amazon base's native skill tab.
-        for (const [key, value] of Object.entries(randomSkillStats))
-          fixed[key] = (fixed[key] || 0) + value;
-        const staff: Record<string, number> = {};
-        for (const skill of baseSkillOptions(item)) {
-          const key = `item_singleskill#${skill.id}`,
-            value = (native.stats[key] || 0) - (fixed[key] || 0);
-          if (Number.isInteger(value) && value >= 1 && value <= 3)
-            staff[skill.id] = value;
-        }
-        if (Object.keys(staff).length <= 3 && Object.keys(staff).length)
-          item.baseSkills = staff;
-        for (const tab of profile.skillTabs) {
-          const key = `item_addskill_tab#${tab.tab}`,
-            value = (native.stats[key] || 0) - (fixed[key] || 0);
-          if (Number.isInteger(value) && value >= tab.min && value <= tab.max)
-            item.baseSkillTab = { tab: tab.tab, value };
-        }
-      }
-      const extra = Object.fromEntries(
-        Object.entries(native.stats).filter(([stat]) => !isProjectedStat(stat))
-      );
-      for (const [key, value] of Object.entries(baseSkillStats(item)))
-        extra[key] = (extra[key] || 0) - value;
-      // d2r-saver adds the implicit blunt-weapon modifier while reading.
-      if (baseTypes.has("blun"))
-        extra.item_undeaddamage_percent = (extra.item_undeaddamage_percent ?? 0) - 50;
-      delete extra.item_numsockets;
-      delete extra.item_ethereal;
-      const affixIds =
-        itemQuality === "crafted" || itemQuality === "rare"
-          ? [...(native.prefixCodes ?? []), ...(native.suffixCodes ?? [])].map((id) =>
-              plannerAffixId(id)!
-            )
-          : [];
-      item.importedStats = {
-        ...(affixIds.length ? { affixIds } : {}),
-        signature: nativeStatsSignature(item),
-        values: Object.fromEntries(Object.entries(extra).filter(([, value]) => value)),
-      };
-      restoreImportedAffixes(item, { gd, propertyStats: definitionStats });
-      return item;
-    };
+    const makeItem = (native: BinaryParsedItem): PlannerItem =>
+      decodeBinaryItem(native, parsedItems, build.classId);
     const slotByGame: Record<string, EquipmentSlot> = Object.fromEntries(
       Object.entries(slots).map(([slot, game]) => [game, slot as EquipmentSlot])
     );
@@ -2936,6 +3005,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     propertyStats: definitionStats,
     exportCharacter,
     readCharacter,
+    readSharedStash,
     importCharacter,
     importGameFile,
     saver,

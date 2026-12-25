@@ -6,16 +6,58 @@ import { unzipSync, zipSync } from "fflate";
 import slots from "@/shared/planner-material-slots.json";
 import { materialSlotLimit } from "@/shared/planner";
 import type { PlannerBuild } from "@/types/planner";
+import { GameSaveError } from "./planner-game-save-error";
 
 const version = 105;
+const legacyVersion = 99;
 const headerSize = 64;
 const sharedGridPages = 9;
 const magic = 0xaa55aa55;
+const legacyStatShift = 100;
+const legacyCustomStatStart = 461;
 const codes = new Set(slots.map((slot) => slot.code));
 export const maxStashSize = 4_000_000;
 const config = { disableItemEnhancements: true, extendedStash: true };
 const stashName = (hardcore: boolean) =>
   `ModernSharedStash${hardcore ? "Hard" : "Soft"}CoreV2.d2i`;
+
+export interface ImportedSharedStash {
+  bytes: Uint8Array;
+  materials: Record<string, number>;
+  hardcore: boolean;
+  converted?: Uint8Array;
+  fileName?: string;
+}
+
+function remapLegacyStats(item: types.IItem, shiftedIds: Set<number>) {
+  const remapList = (list?: types.IMagicProperty[]) => {
+    if (!list) return;
+    for (const stat of list) {
+      if (shiftedIds.has(stat.id)) stat.id += legacyStatShift;
+    }
+  };
+  remapList(item.magic_attributes);
+  remapList(item.runeword_attributes);
+  if (item.set_attributes) {
+    for (const list of item.set_attributes) remapList(list);
+  }
+  if (item.socketed_items) {
+    for (const child of item.socketed_items) remapLegacyStats(child, shiftedIds);
+  }
+}
+
+function buildLegacyConstants(constants: types.IConstantData) {
+  const legacy = structuredClone(constants);
+  const shiftedIds = new Set<number>();
+  for (let id = legacyCustomStatStart; id < constants.magical_properties.length; id++) {
+    const stat = constants.magical_properties[id];
+    if (!stat || stat.sB === undefined) continue;
+    const oldId = id - legacyStatShift;
+    shiftedIds.add(oldId);
+    legacy.magical_properties[oldId] = { ...stat };
+  }
+  return { legacy, shiftedIds };
+}
 
 function materialSection(bytes: Uint8Array, hardcore: boolean) {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -57,6 +99,128 @@ export function materialSaveCodec(
       c: baseFor(code).quest ? ["Quest"] : [],
     };
     materialConstants.stackables[code] = false;
+  }
+
+  let legacyCodec: { legacy: types.IConstantData; shiftedIds: Set<number> } | undefined;
+
+  async function convertLegacyStash(bytes: Uint8Array, hardcore: boolean) {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    const parsedPages: { gold: number; items: types.IItem[] }[] = [];
+    let offset = 0;
+    while (offset + headerSize <= bytes.length) {
+      const flags = view.getUint32(offset + 4, true);
+      const length = view.getUint32(offset + 16, true);
+      const modeMatches = hardcore ? flags === 0 : flags === 1 || flags === 2;
+      if (
+        view.getUint32(offset, true) !== magic ||
+        view.getUint32(offset + 8, true) !== legacyVersion ||
+        !modeMatches ||
+        length < headerSize ||
+        length > bytes.length - offset ||
+        bytes[offset + 64] !== 74 ||
+        bytes[offset + 65] !== 77
+      )
+        throw new GameSaveError("validation", "stash");
+      const gold = view.getUint32(offset + 12, true);
+      const payload = Uint8Array.from(
+        bytes.subarray(offset + headerSize, offset + length)
+      );
+      let pageItems: types.IItem[];
+      try {
+        const reader = new BitReader(payload.buffer);
+        pageItems = await readItems(reader, legacyVersion, constants, config);
+        if (reader.offset !== payload.length * 8)
+          throw new Error("Invalid legacy stash payload");
+      } catch {
+        // Pre-RotW Blizzless saves stored custom stats at IDs 361–377 before
+        // RotW shifted them by +100 to 461–477.
+        legacyCodec ??= buildLegacyConstants(constants);
+        const reader = new BitReader(payload.buffer);
+        pageItems = await readItems(reader, legacyVersion, legacyCodec.legacy, config);
+        if (reader.offset !== payload.length * 8)
+          throw new GameSaveError("validation", "stash");
+        for (const item of pageItems) remapLegacyStats(item, legacyCodec.shiftedIds);
+      }
+      parsedPages.push({ gold, items: pageItems });
+      offset += length;
+    }
+    if (!parsedPages.length || offset !== bytes.length)
+      throw new GameSaveError("validation", "stash");
+    const gridCount = Math.max(sharedGridPages, parsedPages.length);
+    const pages = Array.from({ length: gridCount + 1 }, (_, index) => ({
+      name: "",
+      type: 0,
+      isStackable: Number(index === gridCount),
+      items: index < parsedPages.length ? parsedPages[index].items : [],
+    }));
+    const stash = await writeStash(
+      {
+        version: String(version),
+        type: 0,
+        pageCount: pages.length,
+        sharedGold: 0,
+        hardcore,
+        pages,
+        chronicle: {
+          setItems: [],
+          uniqueItems: [],
+          runewords: [],
+          _unknown_data: {
+            envelopePadding: Uint8Array.of(2, ...new Uint8Array(43)),
+            trailing: new Uint8Array(64),
+            originalCounts: { setItems: 0, uniqueItems: 0, runewords: 0 },
+          },
+        },
+      },
+      constants,
+      version,
+      config
+    );
+    // Preserve exact gold stored on each original tab.
+    const outView = new DataView(stash.buffer, stash.byteOffset, stash.byteLength);
+    let outOffset = 0;
+    for (let index = 0; index < gridCount; index++) {
+      outView.setUint32(outOffset + 12, parsedPages[index]?.gold ?? 0, true);
+      outOffset += outView.getUint32(outOffset + 16, true);
+    }
+    return stash;
+  }
+
+  async function importSharedStash(
+    bytes: Uint8Array,
+    expectedHardcore?: boolean
+  ): Promise<ImportedSharedStash> {
+    if (bytes.length < headerSize) throw new GameSaveError("validation", "stash");
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+    if (view.getUint32(0, true) !== magic) throw new GameSaveError("validation", "stash");
+    const flags = view.getUint32(4, true);
+    const fileVersion = view.getUint32(8, true);
+    if (fileVersion !== version && fileVersion !== legacyVersion)
+      throw new GameSaveError("unsupportedVersion", String(fileVersion));
+    const validFlags =
+      fileVersion === version
+        ? flags === 0 || flags === 2
+        : flags === 0 || flags === 1 || flags === 2;
+    if (!validFlags) throw new GameSaveError("validation", "stash");
+    const fileHardcore = flags === 0;
+    if (expectedHardcore !== undefined && fileHardcore !== expectedHardcore)
+      throw new GameSaveError(
+        "validation",
+        fileHardcore ? "Hardcore stash" : "Softcore stash"
+      );
+    if (fileVersion === legacyVersion) {
+      const converted = await convertLegacyStash(bytes, fileHardcore);
+      const materials = await readMaterials(converted, fileHardcore);
+      return {
+        bytes: converted,
+        materials,
+        hardcore: fileHardcore,
+        converted,
+        fileName: stashName(fileHardcore),
+      };
+    }
+    const materials = await readMaterials(bytes, fileHardcore);
+    return { bytes, materials, hardcore: fileHardcore };
   }
 
   async function readMaterials(bytes: Uint8Array, hardcore: boolean) {
@@ -191,7 +355,7 @@ export function materialSaveCodec(
       throw new Error("Material verification failed");
     return zipSync({ [`${name}.d2s`]: character, [stashName(build.hardcore)]: stash });
   }
-  return { readMaterials, makeArchive };
+  return { readMaterials, importSharedStash, makeArchive };
 }
 
 export function unpackMaterialArchive(bytes: Uint8Array) {

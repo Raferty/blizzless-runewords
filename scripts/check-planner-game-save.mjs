@@ -120,6 +120,73 @@ try {
       original = stash;
       new DataView(original.buffer, original.byteOffset).setUint32(12, 12345, true);
     }
+    // Legacy v99 shared stash with shifted pre-RotW Blizzless stat IDs (361 -> 461).
+    const { writeItems } = await import("@d2runewizard/d2s/lib/d2/items.js");
+    const legacyConstants = structuredClone(constants);
+    const oldAddOneId = data.itemStatCost.Add_one.id - 100;
+    legacyConstants.magical_properties[oldAddOneId] = {
+      ...constants.magical_properties[data.itemStatCost.Add_one.id],
+    };
+    const containerHero = planner.createBuild("amazon");
+    containerHero.stash = [
+      {
+        name: "Full Rejuvenation Potion · Container",
+        quality: "unique",
+        baseCode: "bg1",
+        catalogId: "unique456",
+        containerQuantity: 42,
+        itemLevel: 99,
+        requiredLevel: 1,
+        bonuses: {},
+        notes: "",
+        stashPosition: 5,
+      },
+    ];
+    const { read: containerRead } = await verify(containerHero, {
+      ...opts,
+      choices: { "stash.0": "unique456" },
+    });
+    const legacyItem = structuredClone(
+      containerRead.items.find((item) => item.type === "bg1")
+    );
+    legacyItem.magic_attributes.find(
+      (stat) => stat.id === data.itemStatCost.Add_one.id
+    ).id = oldAddOneId;
+    const makeLegacySector = async (items, gold) => {
+      const payload = await writeItems(items, 99, legacyConstants, {
+        disableItemEnhancements: true,
+        extendedStash: true,
+      });
+      const sector = new Uint8Array(64 + payload.length);
+      const dv = new DataView(sector.buffer);
+      dv.setUint32(0, 0xaa55aa55, true);
+      dv.setUint32(4, 2, true);
+      dv.setUint32(8, 99, true);
+      dv.setUint32(12, gold, true);
+      dv.setUint32(16, sector.length, true);
+      sector.set(payload, 64);
+      return sector;
+    };
+    const sector0 = await makeLegacySector([legacyItem], 123456);
+    const sector1 = await makeLegacySector([], 654321);
+    const legacyStash = new Uint8Array(sector0.length + sector1.length);
+    legacyStash.set(sector0, 0);
+    legacyStash.set(sector1, sector0.length);
+    const importedStash = await codec.importSharedStash(legacyStash);
+    assert.equal(importedStash.hardcore, false);
+    assert.equal(importedStash.fileName, "ModernSharedStashSoftCoreV2.d2i");
+    assert(importedStash.converted instanceof Uint8Array);
+    const sharedPages = codec.readSharedStash(importedStash.bytes);
+    assert.equal(sharedPages.length, 9);
+    assert.equal(sharedPages[0].gold, 123456);
+    assert.equal(sharedPages[1].gold, 654321);
+    assert.equal(sharedPages[2].gold, 0);
+    assert.equal(sharedPages[0].items.length, 1);
+    assert.equal(sharedPages[0].items[0].baseCode, "bg1");
+    assert.equal(sharedPages[0].items[0].containerQuantity, 42);
+    assert.equal(sharedPages[0].items[0].stashPosition, 5);
+    await assert.rejects(codec.importSharedStash(importedStash.bytes, true));
+    assertions++;
   }
   {
     const hero = planner.createBuild("barbarian");

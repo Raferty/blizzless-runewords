@@ -164,6 +164,10 @@
           @edit="editStash"
           @manage="stashOpen = true"
         />
+        <PlannerSharedStash
+          v-if="section === 'sharedStash'"
+          @import="importInput?.click()"
+        />
         <PlannerMaterials v-if="section === 'materials'" />
         <PlannerSkillPanel v-if="section === 'overview' || section === 'skills'" />
         <template v-if="section === 'mercenary'">
@@ -675,6 +679,7 @@ import PlannerMercenary from "./planner/PlannerMercenary.vue";
 import PlannerMercenaryEquipment from "./planner/PlannerMercenaryEquipment.vue";
 import PlannerMercenarySelect from "./planner/PlannerMercenarySelect.vue";
 import PlannerStash from "./planner/PlannerStash.vue";
+import PlannerSharedStash from "./planner/PlannerSharedStash.vue";
 import PlannerPanel from "./planner/PlannerPanel.vue";
 import PlannerSkillPanel from "./planner/PlannerSkillPanel.vue";
 import PlannerWaypoints from "./planner/PlannerWaypoints.vue";
@@ -745,6 +750,7 @@ const tabs = [
   { key: "skills", ru: "Навыки", en: "Skills" },
   { key: "mercenary", ru: "Наёмник", en: "Mercenary" },
   { key: "stash", ru: "Сундук", en: "Stash" },
+  { key: "sharedStash", ru: "Общий сундук", en: "Shared Stash" },
   { key: "materials", ru: "Материалы", en: "Materials" },
   { key: "waypoints", ru: "Вейпоинты", en: "Waypoints" },
   { key: "quests", ru: "Задания", en: "Quests" },
@@ -1059,14 +1065,36 @@ async function importBuild(event: Event) {
       if (extension === "zip") {
         const { character, stash } = unpackMaterialArchive(bytes);
         const { build } = await native.importGameFile(character);
-        build.materials = await native.readMaterials(stash, build.hardcore);
-        build.sharedStashData = encodeStash(stash);
+        const imported = await native.importSharedStash(stash, build.hardcore);
+        build.materials = imported.materials;
+        build.sharedStashData = encodeStash(imported.bytes);
         store.loadBuild(build);
       } else {
-        store.build.materials = await native.readMaterials(bytes, store.build.hardcore);
-        store.build.sharedStashData = encodeStash(bytes);
-        section.value = "materials";
-        store.message = "loaded";
+        const imported = await native.importSharedStash(bytes);
+        store.build.hardcore = imported.hardcore;
+        store.build.materials = imported.materials;
+        store.build.sharedStashData = encodeStash(imported.bytes);
+        const hasMaterials = Object.values(imported.materials).some((count) => count > 0);
+        const hasSharedItems = native
+          .readSharedStash(imported.bytes, store.build.classId)
+          .some((page) => page.items.length > 0);
+        section.value =
+          section.value === "sharedStash" || (hasSharedItems && !hasMaterials)
+            ? "sharedStash"
+            : "materials";
+        if (imported.converted) {
+          convertedSave.value = {
+            url: URL.createObjectURL(
+              new Blob([Uint8Array.from(imported.converted).buffer], {
+                type: "application/octet-stream",
+              })
+            ),
+            name: imported.fileName ?? file.name,
+          };
+          store.message = "converted";
+        } else {
+          store.message = "loaded";
+        }
       }
       return;
     }

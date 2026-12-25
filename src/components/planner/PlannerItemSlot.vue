@@ -3,8 +3,8 @@
     ref="trigger"
     :class="{ 'planner-item-slot--unusable': requirements?.unmet }"
     :aria-describedby="open && item ? uid : undefined"
-    :aria-haspopup="item ? 'menu' : undefined"
-    :aria-expanded="item ? menuOpen : undefined"
+    :aria-haspopup="item && !readonly ? 'menu' : undefined"
+    :aria-expanded="item && !readonly ? menuOpen : undefined"
     :aria-controls="menuOpen ? `${uid}-menu` : undefined"
     @pointerenter="enter"
     @pointermove="move"
@@ -26,7 +26,7 @@
     />
     <slot v-else name="empty" />
     <PlannerItemContextMenu
-      v-if="menuOpen && item"
+      v-if="menuOpen && item && !readonly"
       :id="`${uid}-menu`"
       :name="item.name"
       :cloneable="cloneable"
@@ -64,6 +64,7 @@ const props = defineProps<{
   fallbackBase?: string;
   compact?: boolean;
   cloneable?: boolean;
+  readonly?: boolean;
   requirements?: ItemRequirementStatus;
 }>();
 const emit = defineEmits<{ click: [event: MouseEvent]; remove: []; clone: [] }>();
@@ -126,7 +127,7 @@ function click(event: MouseEvent) {
   emit("click", event);
 }
 function contextmenu(event: MouseEvent) {
-  if (!props.item) return;
+  if (!props.item || props.readonly) return;
   event.preventDefault();
   close();
   const rect = trigger.value!.getBoundingClientRect();
@@ -140,6 +141,7 @@ function slotKeydown(event: KeyboardEvent) {
   if (event.key === "Escape") close();
   if (
     props.item &&
+    !props.readonly &&
     (event.key === "ContextMenu" || (event.shiftKey && event.key === "F10"))
   ) {
     event.preventDefault();
