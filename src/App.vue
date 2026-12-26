@@ -6,6 +6,7 @@
   />
   <RunewordsCatalog v-if="route.section === 'runewords'" />
   <RecipesCatalog v-else-if="route.section === 'recipes'" v-model:search="recipeSearch" />
+  <IasCalculator v-else-if="route.section === 'ias'" />
   <CharacterPlanner v-else />
 </template>
 <script setup lang="ts">
@@ -20,6 +21,9 @@ const RecipesCatalog = defineAsyncComponent(
 );
 const CharacterPlanner = defineAsyncComponent(
   () => import("@/components/CharacterPlanner.vue")
+);
+const IasCalculator = defineAsyncComponent(
+  () => import("@/components/IasCalculator.vue")
 );
 const words = useRunewordsStore();
 const t = useText();

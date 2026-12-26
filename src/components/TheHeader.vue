@@ -16,9 +16,12 @@
       <a href="#/planner" :aria-current="section === 'planner' ? 'page' : undefined">{{
         t("Планнер", "Planner")
       }}</a>
+      <a href="#/ias" :aria-current="section === 'ias' ? 'page' : undefined">{{
+        t("IAS калькулятор", "IAS Calculator")
+      }}</a>
     </nav>
     <SearchInput
-      v-if="section !== 'planner'"
+      v-if="section !== 'planner' && section !== 'ias'"
       :model-value="search"
       :placeholder="searchPlaceholder"
       @update:model-value="$emit('update:search', $event)"
@@ -185,6 +188,7 @@ small {
 }
 @media (max-width: 600px) {
   .section-nav {
+    flex-wrap: wrap;
     grid-column: 1 / -1;
   }
   .search {
