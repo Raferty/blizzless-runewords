@@ -156,16 +156,18 @@
 
           <div class="ias-weapon-block">
             <div class="ias-field">
-              <label
-                class="ias-field__label ias-field__label--hint"
-                :title="
-                  t(
-                    'Основное оружие — слот над перчатками (левый слот)',
-                    'Primary Weapon, Gloves-side'
-                  )
-                "
-              >
-                <span>{{ t("Основное оружие", "Primary Weapon") }}</span>
+              <label class="ias-field__label">
+                <IasTooltip
+                  :title="t('Основное оружие', 'Primary Weapon')"
+                  :text="
+                    t(
+                      'Основное оружие — левый слот (над перчатками).',
+                      'Primary Weapon — left slot (gloves-side).'
+                    )
+                  "
+                >
+                  {{ t("Основное оружие", "Primary Weapon") }}
+                </IasTooltip>
                 <span class="ias-field__sub">{{
                   t("над перчатками", "gloves-side")
                 }}</span>
@@ -205,16 +207,18 @@
             class="ias-weapon-block ias-weapon-block--sep"
           >
             <div class="ias-field">
-              <label
-                class="ias-field__label ias-field__label--hint"
-                :title="
-                  t(
-                    'Дополнительное оружие — слот над сапогами (правый слот)',
-                    'Secondary Weapon, Boots-side'
-                  )
-                "
-              >
-                <span>{{ t("Доп. оружие", "Secondary Weapon") }}</span>
+              <label class="ias-field__label">
+                <IasTooltip
+                  :title="t('Доп. оружие', 'Secondary Weapon')"
+                  :text="
+                    t(
+                      'Дополнительное оружие — правый слот (над сапогами).',
+                      'Secondary Weapon — right slot (boots-side).'
+                    )
+                  "
+                >
+                  {{ t("Доп. оружие", "Secondary Weapon") }}
+                </IasTooltip>
                 <span class="ias-field__sub">{{ t("над сапогами", "boots-side") }}</span>
               </label>
               <IasWeaponSelect
@@ -381,22 +385,27 @@
           </div>
 
           <div v-if="visibility.markOfBear" class="ias-chips-row">
-            <button
-              type="button"
-              class="ias-toggle-chip ias-toggle-chip--buff"
-              :aria-pressed="state.markOfBear"
-              :title="
+            <IasTooltip
+              :title="t('Метка медведя', 'Mark of the Bear')"
+              :text="
                 t(
-                  'Метаморфоза даёт Метку медведя (+25 EIAS)',
-                  'Metamorphosis grants Mark of the Bear (+25 EIAS)'
+                  'Рунное слово Метаморфоза (Metamorphosis) даёт Метку медведя (+25 EIAS).',
+                  'Metamorphosis grants Mark of the Bear (+25 EIAS).'
                 )
               "
-              @click="setField('markOfBear', !state.markOfBear)"
+              plain
             >
-              <UiIcon v-if="state.markOfBear" name="check" :size="13" />
-              <span>{{ t("Метка медведя", "Mark of the Bear") }}</span>
-              <span class="ias-toggle-chip__delta">+25 EIAS</span>
-            </button>
+              <button
+                type="button"
+                class="ias-toggle-chip ias-toggle-chip--buff"
+                :aria-pressed="state.markOfBear"
+                @click="setField('markOfBear', !state.markOfBear)"
+              >
+                <UiIcon v-if="state.markOfBear" name="check" :size="13" />
+                <span>{{ t("Метка медведя", "Mark of the Bear") }}</span>
+                <span class="ias-toggle-chip__delta">+25 EIAS</span>
+              </button>
+            </IasTooltip>
           </div>
         </div>
 
@@ -470,23 +479,28 @@
               <span class="ias-toggle-chip__delta">-50</span>
             </button>
 
-            <button
+            <IasTooltip
               v-if="visibility.lethargy"
-              type="button"
-              class="ias-toggle-chip ias-toggle-chip--debuff"
-              :aria-pressed="state.lethargy"
-              :title="
+              :title="t('Печать: Вялость', 'Sigil: Lethargy')"
+              :text="
                 t(
-                  'Для PvP, также доступно через заряды',
-                  'For PvP, also obtainable through charges'
+                  'Замедление для PvP (-50 EIAS), также доступно через заряды.',
+                  'Slow for PvP (-50 EIAS), also obtainable through charges.'
                 )
               "
-              @click="setField('lethargy', !state.lethargy)"
+              plain
             >
-              <UiIcon v-if="state.lethargy" name="check" :size="13" />
-              <span>{{ t("Печать: Вялость", "Sigil: Lethargy") }}</span>
-              <span class="ias-toggle-chip__delta">-50</span>
-            </button>
+              <button
+                type="button"
+                class="ias-toggle-chip ias-toggle-chip--debuff"
+                :aria-pressed="state.lethargy"
+                @click="setField('lethargy', !state.lethargy)"
+              >
+                <UiIcon v-if="state.lethargy" name="check" :size="13" />
+                <span>{{ t("Печать: Вялость", "Sigil: Lethargy") }}</span>
+                <span class="ias-toggle-chip__delta">-50</span>
+              </button>
+            </IasTooltip>
           </div>
         </div>
       </section>
@@ -1190,10 +1204,6 @@ onMounted(loadInitialLinkData);
   align-items: baseline;
   font-size: 11px;
   color: var(--color-muted);
-}
-
-.ias-field__label--hint {
-  cursor: help;
 }
 
 .ias-field__sub {

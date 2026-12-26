@@ -1,10 +1,14 @@
 <template>
   <div class="ias-num-field" :class="{ 'ias-num-field--active': isActive }">
     <div class="ias-num-field__top">
-      <label :for="inputId" class="ias-num-field__label" :title="hint">
-        <span>{{ label }}</span>
-        <span v-if="hint" class="ias-num-field__hint-dot" aria-hidden="true">?</span>
-      </label>
+      <div class="ias-num-field__label-wrap">
+        <label :for="inputId" class="ias-num-field__label">
+          <span>{{ label }}</span>
+        </label>
+        <IasTooltip v-if="hint" :title="label" :text="hint" plain>
+          <span class="ias-num-field__hint-dot" aria-label="?">?</span>
+        </IasTooltip>
+      </div>
       <span
         v-if="badge"
         class="ias-num-field__badge"
@@ -53,6 +57,7 @@
 
 <script setup lang="ts">
 import { computed, useId } from "vue";
+import IasTooltip from "@/components/ias/IasTooltip.vue";
 import UiIcon from "@/components/ui/UiIcon.vue";
 
 const props = withDefaults(
@@ -128,9 +133,15 @@ function onBlur(event: Event) {
   min-width: 0;
 }
 
+.ias-num-field__label-wrap {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  min-width: 0;
+}
+
 .ias-num-field__label {
   display: inline-flex;
-  gap: 4px;
   align-items: center;
   min-width: 0;
   font-size: 11px;
@@ -138,7 +149,7 @@ function onBlur(event: Event) {
   white-space: nowrap;
 }
 
-.ias-num-field__label span:first-child {
+.ias-num-field__label span {
   overflow: hidden;
   text-overflow: ellipsis;
 }

@@ -2,11 +2,12 @@
   <span
     ref="trigger"
     class="ias-tooltip-trigger"
-    tabindex="0"
+    :class="{ 'ias-tooltip-trigger--plain': plain }"
+    :tabindex="plain ? undefined : 0"
     @mouseenter="show"
     @mouseleave="hide"
-    @focus="show"
-    @blur="hide"
+    @focusin="show"
+    @focusout="hide"
   >
     <slot />
     <Teleport to="body">
@@ -21,10 +22,17 @@
 <script setup lang="ts">
 import { ref, type CSSProperties } from "vue";
 
-defineProps<{
-  text: string;
-  title?: string;
-}>();
+withDefaults(
+  defineProps<{
+    text: string;
+    title?: string;
+    plain?: boolean;
+  }>(),
+  {
+    title: undefined,
+    plain: false,
+  }
+);
 
 const trigger = ref<HTMLElement | null>(null);
 const visible = ref(false);
@@ -62,6 +70,11 @@ function hide() {
   text-decoration: underline dotted #68859c;
   text-underline-offset: 3px;
   cursor: help;
+}
+
+.ias-tooltip-trigger--plain {
+  text-decoration: none;
+  cursor: inherit;
 }
 
 .ias-tooltip-trigger:hover,
