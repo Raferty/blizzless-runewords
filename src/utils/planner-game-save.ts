@@ -662,8 +662,14 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         const definition = socketJewelDefinition(code);
         if (!child || !definition) return;
         for (const [key, range] of Object.entries(ranges)) {
-          const stat = gd.properties[String(definition[`prop${key}`])]?.stat1;
-          const value = stat && child.stats[stat];
+          const propCode = String(definition[`prop${key}`]);
+          const stat = gd.properties[propCode]?.stat1;
+          const value =
+            propCode === "dmg%"
+              ? (child.stats.item_maxdamage_percent ??
+                child.stats.item_mindamage_percent ??
+                child.stats.damagepercent)
+              : stat && child.stats[stat];
           if (typeof value !== "number" || value < range.min || value > range.max)
             throw new GameSaveError("property", code);
           (rolls[index] ??= {})[key] = value;
@@ -1920,10 +1926,16 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       Object.entries(item.stats).filter(([, value]) => value !== 0)
     );
     return Object.entries(magicSocketJewels).find(([, preset]) => {
-      const expected = definitionStats(preset.definition, "jew", 1);
-      return (
-        Object.keys(actual).length === Object.keys(expected).length &&
-        Object.entries(expected).every(([stat, value]) => actual[stat] === value)
+      const variants = [
+        definitionStats(preset.definition, "jew", 1),
+        ...(preset.definition.prop1 === "dmg%"
+          ? [definitionStats({ ...preset.definition, prop1: "new-dmg" }, "jew", 1)]
+          : []),
+      ];
+      return variants.some(
+        (expected) =>
+          Object.keys(actual).length === Object.keys(expected).length &&
+          Object.entries(expected).every(([stat, value]) => actual[stat] === value)
       );
     })?.[0];
   }

@@ -1418,7 +1418,12 @@ export const RUNEWORDS = [
       en: "Heart of the Oak",
     },
     runes: [18, 26, 21, 10],
-    types: [ItemTypes.ITEM_TYPE_STAVES, ItemTypes.ITEM_TYPE_MACES],
+    types: [
+      ItemTypes.ITEM_TYPE_STAVES,
+      ItemTypes.ITEM_TYPE_MACES,
+      ItemTypes.ITEM_TYPE_SWORDS,
+      ItemTypes.ITEM_TYPE_AXES,
+    ],
     excluded: "",
     classes: [],
     patch: "1.10",
@@ -1455,6 +1460,7 @@ export const RUNEWORDS = [
       ],
     },
     complete: false,
+    reworked: true,
   },
 
   /**

@@ -1,5 +1,5 @@
 {
-  "gameDataSha256": "4f189311ebc2c1adff843ab122df643df4b7f975ce97b86ecb855772f11a2ab1",
+  "gameDataSha256": "fafc812d4bd87f659edd14a5b33f6d2bdb4fad4d7b7d69682e4f977f0153fd5d",
   "items": [
     {
       "code": "gcv",
@@ -2637,7 +2637,7 @@
         "ru": "Гром стража"
       },
       "requiredLevel": 75,
-      "image_url": "/images/planner/items/misc/body_part/fragment_lightning.webp",
+      "image_url": "/images/planner/items/uniques/body_part/fragment_magic.avif",
       "effects": {
         "weapon": {
           "skillBonuses": {
@@ -3322,7 +3322,7 @@
         "ru": "Свет стража"
       },
       "requiredLevel": 75,
-      "image_url": "/images/planner/items/misc/body_part/fragment_magic.webp",
+      "image_url": "/images/planner/items/uniques/body_part/fragment_lightning.avif",
       "effects": {
         "weapon": {
           "skillBonuses": {

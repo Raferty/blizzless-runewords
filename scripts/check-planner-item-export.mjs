@@ -35,6 +35,11 @@ const tables = await Promise.all(["uniqueItems", "setItems"].map(table));
 const skillIds = new Map(
   Object.entries(data.skills).map(([id, row]) => [row.skill.toLowerCase(), id])
 );
+// Season 5 changelog overrides applied ahead of the Jan 2, 2027 launcher manifest.
+const season5UniqueOverrides = {
+  Lavagout: { prop2: "", min2: "", max2: "" },
+  "Protector's Stone": { prop2: "dmg%" },
+};
 for (const [index, kind] of ["uniqueItems", "setItems"].entries()) {
   const rows = tables[index];
   const catalogNames = new Set(Object.values(data[kind]).map((row) => row.index));
@@ -52,12 +57,18 @@ for (const [index, kind] of ["uniqueItems", "setItems"].entries()) {
     );
     for (let i = 1; i <= 12; i++) {
       const row = rows[expected];
+      const override = kind === "uniqueItems" ? season5UniqueOverrides[def.index] : undefined;
       // The launcher references a missing group on Renewed Cold Rupture.
       const disabledGroup =
         row[`prop${i}`] === "Gelid-Affix5" && !data.propertyGroups["Gelid-Affix5"];
       for (const field of ["prop", "par", "min", "max"]) {
         const key = field + i;
-        let value = disabledGroup ? "" : row[key] || "";
+        let value =
+          override && key in override
+            ? override[key]
+            : disabledGroup
+              ? ""
+              : row[key] || "";
         if (field === "par") value = skillIds.get(value.toLowerCase()) ?? value;
         if (field === "prop" && row.code === "cjw") value = value.toLowerCase();
         assert.equal(String(def[key] ?? ""), value, `${id} (${def.index}): ${key}`);
@@ -145,19 +156,25 @@ try {
   const sourceVariants = {};
   const sourceRunes = (row) =>
     [1, 2, 3, 4, 5, 6].map((i) => row["Rune" + i]).filter(Boolean);
+  const season5RunewordOverrides = {
+    runeword077: { itype3: "swor", itype4: "axe" },
+    runeword192: { rune1: "r28", rune2: "r20", rune3: "r31" },
+  };
   for (const row of (await table("runes")).filter((row) => row.complete === "1")) {
     const number = Number(row.Name.slice(8));
     const id = "runeword" + String(number + (number > 75 ? 25 : 26)).padStart(3, "0");
     const canonical = data.runes[id];
     assert(canonical, row.Name);
     const pure = row["*Rune Name"].includes("(Pure)");
+    const override = season5RunewordOverrides[id];
     for (const [field, value] of Object.entries(row)) {
       const key = field.toLowerCase();
       if (!/^(?:t1(?:code|param|min|max)|itype|etype|rune)\d+$/.test(key)) continue;
       if (pure && key.startsWith("rune")) continue;
+      const sourceValue = override && key in override ? override[key] : value;
       const expected = key.startsWith("t1param")
-        ? (skillIds.get(value.toLowerCase()) ?? value)
-        : value;
+        ? (skillIds.get(sourceValue.toLowerCase()) ?? sourceValue)
+        : sourceValue;
       assert.equal(
         String(canonical[key] ?? "").toLowerCase(),
         String(expected).toLowerCase(),

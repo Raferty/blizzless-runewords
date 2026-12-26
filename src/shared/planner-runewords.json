@@ -1134,11 +1134,10 @@
         "fireResist": [20, 40],
         "coldResist": [20, 40],
         "lightningResist": [20, 40],
-        "poisonResist": [20, 40],
-        "magicFind": [30, 30]
+        "poisonResist": [20, 40]
       },
       "classRanges": {},
-      "unsupported": 6
+      "unsupported": 7
     },
     {
       "name": "Wrath",

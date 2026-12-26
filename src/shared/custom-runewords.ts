@@ -166,19 +166,18 @@ export const CUSTOM_RUNEWORDS = [
     complete: false,
   },
   {
-    // https://blizzless.info/changelogs/season4 — published 2026-10-23.
-    // The unpublished API entry differs: the announcement specifies on striking.
+    // https://blizzless.info/changelogs/season4 (added) & season5 (runes Lo + Lem + Jah).
     id: 106,
     name: {
       ru: "Чудо",
       en: "Wonder",
     },
-    runes: [27, 20, 24],
+    runes: [28, 20, 31],
     types: [ItemTypes.ITEM_TYPE_STAVES],
     excluded: "",
     classes: [],
     patch: "4th season",
-    level: 57,
+    level: 65,
     ladder: false,
     marked: true,
     stats: {
@@ -190,9 +189,9 @@ export const CUSTOM_RUNEWORDS = [
         "-10% к сопротивлению огню у врага",
         "+<span class='varies'>20-40</span>% к сопротивлению всем видам урона",
         "+1 к умению «Телекинез» (для любого класса)",
-        "+50% к урону",
+        "+20% к вероятности нанести смертельный удар",
         "+75% к золоту за убийство монстров",
-        "30% к вероятности найти магический предмет",
+        "Игнорирует защиту цели",
       ],
       en: [
         "Level 9 Conviction Aura When Equipped",
@@ -202,9 +201,9 @@ export const CUSTOM_RUNEWORDS = [
         "-10% To Enemy Fire Resistance",
         "All Resistances +<span class='varies'>20-40</span>% (varies)",
         "+1 To Telekinesis (any class)",
-        "+50% Enhanced Damage",
+        "+20% Deadly Strike",
         "75% Extra Gold from Monsters",
-        "30% Better Chance of Getting Magic Items",
+        "Ignore Target's Defense",
       ],
     },
     complete: false,

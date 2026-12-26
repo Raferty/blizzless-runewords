@@ -257,7 +257,9 @@ try {
   assert.equal(spiritMinimum.bonuses.fireResist, undefined);
   assert.equal(runewordBonuses(spirit, 1).bonuses.fcr, 35);
   const wonder = runewordBonuses(runewordTemplates("Wonder")[0], 0);
-  assert.equal(wonder.bonuses.magicFind, 30, "Includes socketed Ist rune");
+  assert.equal(wonder.bonuses.magicFind, undefined, "Season 5 Wonder uses Lo + Lem + Jah");
+  assert.equal(wonder.bonuses.allSkills, 2);
+  assert.equal(wonder.bonuses.fcr, 20);
   assert.equal(wonder.bonuses.fireResist, 20);
   const temptation = runewordBonuses(runewordTemplates("Temptation")[0], 0);
   assert.equal(temptation.classBonuses.warlock, 3);

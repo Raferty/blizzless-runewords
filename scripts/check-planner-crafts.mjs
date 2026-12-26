@@ -51,7 +51,7 @@ try {
     data,
     JSON.parse(await readFile("public/data/planner-save/strings.json"))
   );
-  assert.equal(plannerCrafts.length, 57);
+  assert.equal(plannerCrafts.length, 58);
   assert.deepEqual(
     unavailableCrafts.map((row) => [row.recipeKey, row.reason]),
     [["Envenomed Dagger", "disabled"]]

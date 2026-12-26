@@ -192,7 +192,7 @@ try {
     })
   );
   for (const [baseCode, stat, magicMax, rareMax] of [
-    ["jew", "damagepercent", 40, 30],
+    ["jew", "item_maxdamage_percent", 40, 30],
     ["jew", "item_fasterattackrate", 15, 0],
     ["uth", "maxhp", 100, 60],
     ["uth", "item_armor_percent", 200, 200],

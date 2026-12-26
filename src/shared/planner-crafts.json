@@ -2,7 +2,7 @@
   "source": {
     "url": "https://blizzless.info/api/launcher-mods/blobs/ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
     "sha256": "ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
-    "gameDataSha256": "4f189311ebc2c1adff843ab122df643df4b7f975ce97b86ecb855772f11a2ab1"
+    "gameDataSha256": "fafc812d4bd87f659edd14a5b33f6d2bdb4fad4d7b7d69682e4f977f0153fd5d"
   },
   "templates": [
     {
@@ -364,8 +364,8 @@
             "max1": 2,
             "prop2": "swing1",
             "par2": "",
-            "min2": 10,
-            "max2": 10
+            "min2": 20,
+            "max2": 20
           },
           "preferredAffixes": ["mp436", "mp330"],
           "levels": {
@@ -4603,6 +4603,36 @@
             "amf"
           ],
           "sourceRows": [2246, 2248]
+        }
+      ]
+    },
+    {
+      "id": "amulet_of_teleportation",
+      "name": {
+        "ru": "Амулет телепортации",
+        "en": "Amulet of Teleportation"
+      },
+      "variants": [
+        {
+          "ethereal": false,
+          "definition": {
+            "prop1": "charged",
+            "par1": "54",
+            "min1": 25,
+            "max1": 2,
+            "prop2": "mana",
+            "par2": "",
+            "min2": 40,
+            "max2": 60
+          },
+          "preferredAffixes": [],
+          "levels": {
+            "level": 0,
+            "character": 50,
+            "input": 50
+          },
+          "bases": ["amu"],
+          "sourceRows": []
         }
       ]
     }

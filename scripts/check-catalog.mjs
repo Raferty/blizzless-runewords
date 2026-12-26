@@ -26,7 +26,7 @@ try {
 
   assert.equal(words.sortedRunewords.length, 105);
   assert.equal(new Set(words.sortedRunewords.map((word) => word.id)).size, 105);
-  assert.equal(words.sortedRunewords.filter((word) => word.reworked).length, 51);
+  assert.equal(words.sortedRunewords.filter((word) => word.reworked).length, 52);
   assert.equal(words.sortedRunewords.filter((word) => word.marked).length, 6);
   assert.equal(words.sortedRunewords.filter((word) => word.patch === "rotw").length, 6);
   for (const [id, ru, en] of [
@@ -64,17 +64,17 @@ try {
     wonder,
     "Season 4 announcement adds Wonder even while its API entry is unpublished"
   );
-  assert.deepEqual(wonder.runes, [27, 20, 24], "Wonder requires Ohm → Lem → Ist");
+  assert.deepEqual(wonder.runes, [28, 20, 31], "Season 5 Wonder requires Lo → Lem → Jah");
   assert.deepEqual(wonder.types, [T.STAVES]);
   assert.deepEqual(wonder.classes, [], "Staves are usable by any class");
-  assert.equal(wonder.level, 57);
+  assert.equal(wonder.level, 65);
   assert(wonder.marked);
   assert(wonder.stats.en.includes("Level 9 Conviction Aura When Equipped"));
   assert(wonder.stats.en.includes("7% Chance to cast Level 33 Flame Wave on Striking"));
   assert(wonder.stats.en.includes("+1 To Telekinesis (any class)"));
-  assert(wonder.stats.en.includes("+50% Enhanced Damage"));
+  assert(wonder.stats.en.includes("+20% Deadly Strike"));
   assert(wonder.stats.en.includes("75% Extra Gold from Monsters"));
-  assert(wonder.stats.en.includes("30% Better Chance of Getting Magic Items"));
+  assert(wonder.stats.en.includes("Ignore Target's Defense"));
   const statNumbers = (lines) =>
     lines.map((line) => line.replace(/<[^>]+>/g, "").match(/-?\d+/g) ?? []);
   assert.deepEqual(statNumbers(wonder.stats.ru), statNumbers(wonder.stats.en));
@@ -93,11 +93,15 @@ try {
   words.itemTypeFilter = T.SORCERESS_ORBS;
   assert.equal(words.filteredRunewords.length, 0);
   words.resetFilters();
-  words.setSelectedRunes([27, 20]);
+  words.setSelectedRunes([28, 20]);
   assert(!words.sortedRunewords.find((word) => word.id === wonder.id).complete);
-  words.setSelectedRunes([27, 20, 24]);
+  words.setSelectedRunes([28, 20, 31]);
   assert(words.sortedRunewords.find((word) => word.id === wonder.id).complete);
   words.resetFilters();
+
+  const hoto = words.sortedRunewords.find((word) => word.name.en === "Heart of the Oak");
+  assert(hoto?.reworked);
+  assert.deepEqual(hoto.types, [T.STAVES, T.MACES, T.SWORDS, T.AXES]);
 
   const fortitude = words.sortedRunewords.find((word) => word.name.en === "Fortitude");
   const fortitudeStats = splitStatSections(fortitude.stats.en);
@@ -159,7 +163,7 @@ try {
   words.resetFilters();
 
   words.reworkedFilter = "changed";
-  assert.equal(words.filteredRunewords.length, 51);
+  assert.equal(words.filteredRunewords.length, 52);
   words.rotwFilter = true;
   assert.equal(words.filteredRunewords.length, 3, "Version filters combine");
   words.resetFilters();

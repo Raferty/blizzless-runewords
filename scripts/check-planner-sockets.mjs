@@ -255,7 +255,11 @@ try {
     };
     assert.deepEqual(planner.parseBuild(JSON.parse(JSON.stringify(build))), build);
     assert.deepEqual(planner.decodeBuild(planner.encodeBuild(build)), build);
-    const expected = { damagepercent: 40, [secondStat]: 15 };
+    const expected = {
+      item_mindamage_percent: 40,
+      item_maxdamage_percent: 40,
+      [secondStat]: 15,
+    };
     assert.deepEqual(
       combatItemStats(codec, build.equipment.mainHand, "barbarian"),
       expected
@@ -275,12 +279,17 @@ try {
       assert.equal(child.magic_prefix, 198);
       assert.equal(child.magic_suffix, Number(suffix.slice(2)) + 1);
       assert.equal(child.quality, 4);
-      for (const [stat, amount] of Object.entries(expected))
-        assert.deepEqual(
-          child.magic_attributes.find((row) => row.id === data.itemStatCost[stat].id)
-            .values,
-          [amount]
-        );
+      assert.deepEqual(
+        child.magic_attributes.find(
+          (row) => row.id === data.itemStatCost.item_maxdamage_percent.id
+        ).values,
+        [40, 40]
+      );
+      assert.deepEqual(
+        child.magic_attributes.find((row) => row.id === data.itemStatCost[secondStat].id)
+          .values,
+        [15]
+      );
       restored = planner.parseBuild(codec.importCharacter(bytes));
       assert.deepEqual(restored.equipment.mainHand.socketedItems, [code]);
       assert.deepEqual(

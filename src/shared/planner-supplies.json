@@ -2,7 +2,7 @@
   "source": {
     "url": "https://blizzless.info/api/launcher-mods/blobs/ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
     "sha256": "ce85790afb0ccab9ee74f4caf71df8f2a52a23b61bd8f70d10fa4e05520058e8",
-    "gameDataSha256": "4f189311ebc2c1adff843ab122df643df4b7f975ce97b86ecb855772f11a2ab1"
+    "gameDataSha256": "fafc812d4bd87f659edd14a5b33f6d2bdb4fad4d7b7d69682e4f977f0153fd5d"
   },
   "supplies": {
     "vps": {

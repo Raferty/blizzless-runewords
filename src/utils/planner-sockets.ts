@@ -46,7 +46,7 @@ export const magicSocketJewels: Record<
     requiredLevel: 58,
     affixIds: ["mp197", "ms170"],
     definition: {
-      prop1: "new-dmg",
+      prop1: "dmg%",
       min1: 40,
       max1: 40,
       prop2: "swing1",
@@ -62,7 +62,7 @@ export const magicSocketJewels: Record<
     requiredLevel: 58,
     affixIds: ["mp197", "ms221"],
     definition: {
-      prop1: "new-dmg",
+      prop1: "dmg%",
       min1: 40,
       max1: 40,
       prop2: "dmg-max",
