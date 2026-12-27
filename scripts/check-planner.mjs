@@ -107,7 +107,9 @@ try {
     wowheadSkillSprite(plannerSkills.find((skill) => skill.id === 86)),
     undefined
   );
-  const { parseCatalogHash } = await server.ssrLoadModule("/src/utils/navigation.ts");
+  const { parseCatalogHash, parseCatalogRoute, sectionPath } = await server.ssrLoadModule(
+    "/src/utils/navigation.ts"
+  );
   assert.equal(plannerClasses.length, 8);
   assert.equal(plannerSkills.length, 240);
   assert.equal(new Set(plannerSkills.map((s) => s.id)).size, 240);
@@ -257,7 +259,11 @@ try {
   assert.equal(spiritMinimum.bonuses.fireResist, undefined);
   assert.equal(runewordBonuses(spirit, 1).bonuses.fcr, 35);
   const wonder = runewordBonuses(runewordTemplates("Wonder")[0], 0);
-  assert.equal(wonder.bonuses.magicFind, undefined, "Season 5 Wonder uses Lo + Lem + Jah");
+  assert.equal(
+    wonder.bonuses.magicFind,
+    undefined,
+    "Season 5 Wonder uses Lo + Lem + Jah"
+  );
   assert.equal(wonder.bonuses.allSkills, 2);
   assert.equal(wonder.bonuses.fcr, 20);
   assert.equal(wonder.bonuses.fireResist, 20);
@@ -295,6 +301,29 @@ try {
   assert.deepEqual(parseBuild(warlock), warlock);
   assert.deepEqual(parseCatalogHash("#/planner"), { section: "planner" });
   assert.deepEqual(parseCatalogHash("#/planner?build=example"), { section: "planner" });
+  assert.deepEqual(parseCatalogRoute("/blizzless-runewords/planner/", ""), {
+    section: "planner",
+  });
+  assert.deepEqual(parseCatalogRoute("/blizzless-runewords/recipes/", ""), {
+    section: "recipes",
+  });
+  assert.deepEqual(parseCatalogRoute("/blizzless-runewords/ias/", ""), {
+    section: "ias",
+  });
+  assert.deepEqual(parseCatalogRoute("/blizzless-runewords/", ""), {
+    section: "runewords",
+  });
+  assert.deepEqual(parseCatalogRoute("/blizzless-runewords/", "#/planner?build=x"), {
+    section: "planner",
+  });
+  assert.equal(
+    sectionPath("runewords", "/blizzless-runewords/"),
+    "/blizzless-runewords/"
+  );
+  assert.equal(
+    sectionPath("planner", "/blizzless-runewords/"),
+    "/blizzless-runewords/planner/"
+  );
   for (const [hero, mercenary] of [
     [1, 1],
     [90, 90],
@@ -778,7 +807,7 @@ try {
   assert.equal(restored.build.name, build.name);
   assert.equal(
     replacedUrl,
-    "/blizzless-runewords/#/planner",
+    "/blizzless-runewords/planner/",
     "Shared snapshot becomes a local draft URL"
   );
   const compressedBuild = { ...build, name: "Compressed shared character" };

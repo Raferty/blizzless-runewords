@@ -4,7 +4,11 @@
 
 > **English:** Online **Blizzless Character Planner** (`.d2s` save export/import, skills, damage & stat calculator, crafting, presets), **Runewords catalog** (original, reworked and custom Blizzless recipes), **Horadric Cube recipes**, and **IAS Calculator** for Diablo II Resurrected Blizzless.
 
-**Опубликованная версия / Live site:** [raferty.github.io/blizzless-runewords](https://raferty.github.io/blizzless-runewords/)
+**Опубликованная версия / Live site:**
+- [Рунные слова / Runewords](https://raferty.github.io/blizzless-runewords/)
+- [Планнер персонажей / Character Planner (.d2s)](https://raferty.github.io/blizzless-runewords/planner/)
+- [Рецепты Хорадрического Куба / Horadric Cube Recipes](https://raferty.github.io/blizzless-runewords/recipes/)
+- [Калькулятор IAS / IAS Calculator](https://raferty.github.io/blizzless-runewords/ias/)
 
 ---
 

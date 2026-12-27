@@ -15,6 +15,7 @@ import {
   invalidUniqueSocketItems,
 } from "@/utils/planner-unique-sockets";
 import { decodeSharedBuild } from "@/utils/planner-share";
+import { sectionPath } from "@/utils/navigation";
 import {
   canEquipColossalItem,
   colossalJewelConflicts,
@@ -297,11 +298,7 @@ export const usePlannerStore = defineStore("planner", () => {
       if (window.location.hash !== hash) return;
       if (loadBuild(shared)) {
         // Once imported, the draft should survive edits and a page reload.
-        window.history.replaceState(
-          null,
-          "",
-          `${window.location.pathname}${window.location.search}#/planner`
-        );
+        window.history.replaceState(null, "", sectionPath("planner"));
       }
     } catch (error) {
       reportImportError(error);

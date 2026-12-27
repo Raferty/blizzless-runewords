@@ -1,0 +1,22 @@
+{
+  "name": "Blizzless Character Planner & Runewords",
+  "short_name": "Blizzless",
+  "description": "Character Planner (.d2s), Runewords catalog, Horadric Cube recipes, and IAS Calculator for Diablo II Resurrected Blizzless.",
+  "start_url": "/blizzless-runewords/",
+  "scope": "/blizzless-runewords/",
+  "display": "standalone",
+  "background_color": "#0c0e11",
+  "theme_color": "#0c0e11",
+  "icons": [
+    {
+      "src": "/blizzless-runewords/images/snowflake.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/blizzless-runewords/favicon.ico",
+      "sizes": "48x48",
+      "type": "image/x-icon"
+    }
+  ]
+}

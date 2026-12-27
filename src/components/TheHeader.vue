@@ -1,24 +1,39 @@
 <template>
   <header class="header">
-    <a class="brand" :href="base" aria-label="Blizzless runewords">
+    <a
+      class="brand"
+      :href="sectionPath('runewords')"
+      aria-label="Blizzless runewords"
+      @click="onNavigate($event, 'runewords')"
+    >
       <img :src="`${base}images/snowflake.png`" alt="" width="33" height="33" />
       <h1>BLIZZLESS<small>DIABLO II: RUNEWIZARD</small></h1>
     </a>
     <nav class="section-nav" :aria-label="t('Разделы', 'Sections')">
       <a
-        href="#/runewords"
+        :href="sectionPath('runewords')"
         :aria-current="section === 'runewords' ? 'page' : undefined"
+        @click="onNavigate($event, 'runewords')"
         >{{ t("Рунные слова", "Runewords") }}</a
       >
-      <a href="#/recipes" :aria-current="section === 'recipes' ? 'page' : undefined">{{
-        t("Рецепты", "Recipes")
-      }}</a>
-      <a href="#/planner" :aria-current="section === 'planner' ? 'page' : undefined">{{
-        t("Планнер", "Planner")
-      }}</a>
-      <a href="#/ias" :aria-current="section === 'ias' ? 'page' : undefined">{{
-        t("IAS калькулятор", "IAS Calculator")
-      }}</a>
+      <a
+        :href="sectionPath('recipes')"
+        :aria-current="section === 'recipes' ? 'page' : undefined"
+        @click="onNavigate($event, 'recipes')"
+        >{{ t("Рецепты", "Recipes") }}</a
+      >
+      <a
+        :href="sectionPath('planner')"
+        :aria-current="section === 'planner' ? 'page' : undefined"
+        @click="onNavigate($event, 'planner')"
+        >{{ t("Планнер", "Planner") }}</a
+      >
+      <a
+        :href="sectionPath('ias')"
+        :aria-current="section === 'ias' ? 'page' : undefined"
+        @click="onNavigate($event, 'ias')"
+        >{{ t("IAS калькулятор", "IAS Calculator") }}</a
+      >
     </nav>
     <SearchInput
       v-if="section !== 'planner' && section !== 'ias'"
@@ -50,18 +65,34 @@ import LangSwitcher from "@/components/LangSwitcher.vue";
 import SearchInput from "@/components/SearchInput.vue";
 import { useInfoStore } from "@/store";
 import { useText } from "@/composables/useText";
-import type { CatalogRoute } from "@/utils/navigation";
+import { sectionPath, type CatalogRoute, type CatalogSection } from "@/utils/navigation";
 defineProps<{
   search: string;
   searchPlaceholder: string;
   section: CatalogRoute["section"];
 }>();
-defineEmits<{ (event: "update:search", value: string): void }>();
+const emit = defineEmits<{
+  (event: "update:search", value: string): void;
+  (event: "navigate", section: CatalogSection): void;
+}>();
 const store = useInfoStore();
 const t = useText();
 const base = import.meta.env.BASE_URL;
 const releaseDate = import.meta.env.VITE_RELEASE_DATE;
 const formattedReleaseDate = releaseDate.split("-").reverse().join(".");
+const onNavigate = (event: MouseEvent, target: CatalogSection) => {
+  if (
+    event.defaultPrevented ||
+    event.button !== 0 ||
+    event.metaKey ||
+    event.ctrlKey ||
+    event.shiftKey ||
+    event.altKey
+  )
+    return;
+  event.preventDefault();
+  emit("navigate", target);
+};
 </script>
 <style scoped lang="scss">
 .header {

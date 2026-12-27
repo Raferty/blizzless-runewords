@@ -44,6 +44,12 @@ export default defineConfig(({ mode }) => {
     ],
     build: {
       rollupOptions: {
+        input: {
+          main: fileURLToPath(new URL("./index.html", import.meta.url)),
+          planner: fileURLToPath(new URL("./planner/index.html", import.meta.url)),
+          recipes: fileURLToPath(new URL("./recipes/index.html", import.meta.url)),
+          ias: fileURLToPath(new URL("./ias/index.html", import.meta.url)),
+        },
         output: {
           manualChunks(id) {
             if (id.endsWith("/src/shared/planner-affixes.json")) return "planner-affixes";
