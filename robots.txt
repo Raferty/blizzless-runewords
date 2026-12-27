@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://raferty.github.io/blizzless-runewords/sitemap.xml
