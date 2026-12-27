@@ -358,7 +358,7 @@ function scanV105Item(
   };
 }
 
-function remapLegacyStats(item: types.IItem, shiftedIds: Set<number>) {
+export function remapLegacyStats(item: types.IItem, shiftedIds: Set<number>) {
   const remapList = (list?: types.IMagicProperty[]) => {
     if (!list) return;
     for (const stat of list) {
@@ -375,7 +375,7 @@ function remapLegacyStats(item: types.IItem, shiftedIds: Set<number>) {
   }
 }
 
-function buildLegacyConstants(constants: types.IConstantData) {
+export function buildLegacyConstants(constants: types.IConstantData) {
   const legacy = structuredClone(constants);
   const shiftedIds = new Set<number>();
   for (let id = legacyCustomStatStart; id < constants.magical_properties.length; id++) {
@@ -458,19 +458,19 @@ export function materialSaveCodec(
       );
       let pageItems: types.IItem[];
       try {
-        const reader = new BitReader(payload.buffer);
-        pageItems = await readItems(reader, legacyVersion, constants, config);
-        if (reader.offset !== payload.length * 8)
-          throw new Error("Invalid legacy stash payload");
-      } catch {
         // Pre-RotW Blizzless saves stored custom stats at IDs 361–377 before
         // RotW shifted them by +100 to 461–477.
         legacyCodec ??= buildLegacyConstants(constants);
         const reader = new BitReader(payload.buffer);
         pageItems = await readItems(reader, legacyVersion, legacyCodec.legacy, config);
         if (reader.offset !== payload.length * 8)
-          throw new GameSaveError("validation", "stash");
+          throw new Error("Invalid legacy stash payload");
         for (const item of pageItems) remapLegacyStats(item, legacyCodec.shiftedIds);
+      } catch {
+        const reader = new BitReader(payload.buffer);
+        pageItems = await readItems(reader, legacyVersion, constants, config);
+        if (reader.offset !== payload.length * 8)
+          throw new GameSaveError("validation", "stash");
       }
       parsedPages.push({ gold, items: pageItems });
       offset += length;

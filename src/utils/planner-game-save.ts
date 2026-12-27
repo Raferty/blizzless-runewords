@@ -12,7 +12,12 @@ import {
   findPlannerRuneword,
   runeSequences,
 } from "./planner-runeword-recipes";
-import { containerMaterialByIndex, materialSaveCodec } from "./planner-material-save";
+import {
+  buildLegacyConstants,
+  containerMaterialByIndex,
+  materialSaveCodec,
+  remapLegacyStats,
+} from "./planner-material-save";
 import { loadDataFromFile } from "./planner-data-loader";
 import { D2RSaver, type BinaryParsedItem, type D2SCharacterProfile } from "d2r-saver";
 import { read, write, writeItem, type types as SaveTypes } from "@d2runewizard/d2s";
@@ -1074,15 +1079,27 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
   }
   const constants = structuredClone(originalConstants) as SaveTypes.IConstantData;
   for (const [name, stat] of Object.entries(gd.itemStatCost)) {
+    const prev = constants.magical_properties[stat.id];
+    const row = stat as unknown as { descstrpos?: string; descstrneg?: string };
+    const descPos =
+      prev?.dP ??
+      (row.descstrpos
+        ? (gd.locale.strings[row.descstrpos] ?? row.descstrpos)
+        : undefined);
+    const descNeg =
+      prev?.dN ??
+      (row.descstrneg ? (gd.locale.strings[row.descstrneg] ?? row.descstrneg) : descPos);
     constants.magical_properties[stat.id] = {
-      ...constants.magical_properties[stat.id],
+      ...prev,
       s: name,
       sB: stat.savebits,
       sA: stat.saveadd,
       sP: stat.saveparambits,
       cB: stat.csvbits,
       dF: stat.descfunc,
-      e: Number(stat.encode ?? constants.magical_properties[stat.id]?.e ?? 0),
+      ...(descPos !== undefined ? { dP: descPos } : {}),
+      ...(descNeg !== undefined ? { dN: descNeg } : {}),
+      e: Number(stat.encode ?? prev?.e ?? 0),
     };
   }
   // Register Blizzless custom item bases so v99 -> v105 conversion and item
@@ -1105,6 +1122,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       } as (typeof target)[string];
     }
   }
+  let legacyCodec:
+    { legacy: SaveTypes.IConstantData; shiftedIds: Set<number> } | undefined;
   async function importGameFile(bytes: Uint8Array) {
     const header = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
     if (bytes.length < 16 || header.getUint32(0, true) !== 0xaa55aa55)
@@ -1122,10 +1141,24 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
         throw new GameSaveError("validation", "game mode");
       return { build: importCharacter(bytes) };
     }
-    // Both layouts use Blizzless stat IDs. The binary codec switches header
-    // offsets, quantity bits and item trailers according to header.version.
+    // Pre-RotW Blizzless v99 saves stored custom stats at IDs 361–377 before
+    // RotW shifted them by +100 to 461–477. Try the shifted table first so IDs
+    // with colliding bit widths (e.g. 365 item_elemskill_cold) remap cleanly,
+    // and fall back to v105 stat IDs for v99 saves already using them.
     const config = { disableItemEnhancements: true, extendedStash: true };
-    const legacy = await read(bytes, constants, config);
+    const itemSections = ["items", "merc_items", "corpse_items", "golem_item"] as const;
+    let legacy: SaveTypes.ID2S;
+    try {
+      legacyCodec ??= buildLegacyConstants(constants);
+      legacy = await read(bytes, legacyCodec.legacy, config);
+      for (const section of itemSections) {
+        for (const item of [legacy[section] ?? []].flat()) {
+          remapLegacyStats(item, legacyCodec.shiftedIds);
+        }
+      }
+    } catch {
+      legacy = await read(bytes, constants, config);
+    }
     legacy.header.version = 105;
     const converted = await write(legacy, constants, config);
     // Preserve opaque quest/waypoint flags, hotkeys, mercenary metadata and
@@ -1148,12 +1181,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     // Verify the item payloads in their original layout, including socketed
     // children, before offering the converted file for download.
     const verified = await read(converted, constants, config);
-    for (const section of [
-      "items",
-      "merc_items",
-      "corpse_items",
-      "golem_item",
-    ] as const) {
+    for (const section of itemSections) {
       const before = [legacy[section] ?? []].flat();
       const after = [verified[section] ?? []].flat();
       if (before.length !== after.length) throw new GameSaveError("validation", section);

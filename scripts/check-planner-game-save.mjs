@@ -34,17 +34,25 @@ try {
   const codec = native.createGameSaveExporter(data, locale);
   // An independent reader uses the mod's bit widths rather than vanilla data.
   const constants = structuredClone(defaults);
-  for (const [name, s] of Object.entries(data.itemStatCost))
+  for (const [name, s] of Object.entries(data.itemStatCost)) {
+    const prev = constants.magical_properties[s.id];
+    const descPos =
+      prev?.dP ?? (s.descstrpos ? (locale[s.descstrpos] ?? s.descstrpos) : undefined);
+    const descNeg =
+      prev?.dN ?? (s.descstrneg ? (locale[s.descstrneg] ?? s.descstrneg) : descPos);
     constants.magical_properties[s.id] = {
-      ...constants.magical_properties[s.id],
+      ...prev,
       s: name,
       sB: s.savebits,
       sA: s.saveadd,
       sP: s.saveparambits,
       cB: s.csvbits,
       dF: s.descfunc,
-      e: s.encode ?? constants.magical_properties[s.id]?.e,
+      ...(descPos !== undefined ? { dP: descPos } : {}),
+      ...(descNeg !== undefined ? { dN: descNeg } : {}),
+      e: s.encode ?? prev?.e,
     };
+  }
   const opts = { name: "NativeTest", choices: {}, rolls: {} };
   let assertions = 0;
   async function verify(build, options = opts) {
@@ -1888,6 +1896,89 @@ try {
     });
     const migrated = await codec.importGameFile(v99Bytes);
     assert.equal(migrated.build.equipment.offHand.baseCode, "p01");
+  }
+  // v99 -> v105 conversion remaps shifted pre-RotW Blizzless custom stats (361-377 -> 461-477),
+  // including both unused368 (item_elemskill_fire) and colliding 6-bit 365 (item_elemskill_cold).
+  {
+    const fireId = data.itemStatCost.item_elemskill_fire.id;
+    const coldId = data.itemStatCost.item_elemskill_cold.id;
+    const oldFireId = fireId - 100;
+    const oldColdId = coldId - 100;
+    const legacyV99Constants = structuredClone(constants);
+    legacyV99Constants.magical_properties[oldFireId] = {
+      ...constants.magical_properties[fireId],
+    };
+    legacyV99Constants.magical_properties[oldColdId] = {
+      ...constants.magical_properties[coldId],
+    };
+    const shiftedHero = planner.createBuild("sorceress");
+    shiftedHero.equipment.gloves = {
+      name: "Magefist",
+      quality: "unique",
+      catalogId: "unique105",
+      baseCode: "tgl",
+      requiredLevel: 23,
+      itemLevel: 85,
+      notes: "",
+      bonuses: {},
+      propertyRoll: 1,
+    };
+    const v105Bytes = await codec.exportCharacter(shiftedHero, {
+      name: "LegacyFire",
+      choices: { "hero.gloves": "unique105" },
+      rolls: {},
+    });
+    const parsed = await readIndependent(v105Bytes, constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    const magefist = parsed.items.find((item) => item.type === "tgl");
+    assert(magefist);
+    let fireAttr = magefist.magic_attributes.find((stat) => stat.id === fireId);
+    if (!fireAttr) {
+      fireAttr = { id: oldFireId, name: "item_elemskill_fire", values: [1, 1] };
+      magefist.magic_attributes.push(fireAttr);
+    } else {
+      fireAttr.id = oldFireId;
+    }
+    parsed.header.version = 99;
+    const v99FireBytes = await writeIndependent(parsed, legacyV99Constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    const migratedFire = await codec.importGameFile(v99FireBytes);
+    assert.equal(migratedFire.build.equipment.gloves?.catalogId, "unique105");
+    assert.equal(migratedFire.converted[4], 105);
+    const verifiedFire = await readIndependent(migratedFire.converted, constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    assert(
+      verifiedFire.items
+        .find((item) => item.type === "tgl")
+        ?.magic_attributes.some((stat) => stat.id === fireId),
+      "Remapped v105 Magefist must carry v105 stat ID 468 (item_elemskill_fire)"
+    );
+    // Also verify 365 (item_elemskill_cold) remaps to 465 instead of silently
+    // decoding as unused 6-bit v105 stat 365 (item_magic_damagemax_perlevel).
+    fireAttr.id = oldColdId;
+    const v99ColdBytes = await writeIndependent(parsed, legacyV99Constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    const migratedCold = await codec.importGameFile(v99ColdBytes);
+    const verifiedCold = await readIndependent(migratedCold.converted, constants, {
+      disableItemEnhancements: true,
+      extendedStash: true,
+    });
+    const coldAttrs = verifiedCold.items.find(
+      (item) => item.type === "tgl"
+    )?.magic_attributes;
+    assert(
+      coldAttrs?.some((stat) => stat.id === coldId) &&
+        !coldAttrs.some((stat) => stat.id === oldColdId),
+      "Legacy v99 stat 365 must remap to v105 stat 465 (item_elemskill_cold)"
+    );
   }
   const artifact = new URL("../docs/audits/2026-10-27/planner-save/", import.meta.url);
   await mkdir(artifact, { recursive: true });
