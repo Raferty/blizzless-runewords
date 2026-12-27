@@ -1,8 +1,10 @@
-# Blizzless Runewords
+# Blizzless Character Planner & Runewords
 
-Справочник рунных слов, рецептов Хорадрического Куба и планнер персонажей для частного сервера Diablo II Blizzless. Каталог включает **оригинальные и переработанные рунворды**, которые реально используются на сервере — с рунами, типами предметов, уровнем и подсказками по отличиям от классики.
+Планнер персонажей (Character Planner с экспортом и импортом `.d2s`), справочник рунных слов (Runewords), рецепты Хорадрического Куба и калькулятор скорости атаки (IAS Calculator) для сервера Diablo II Resurrected Blizzless.
 
-**Опубликованная версия:** [raferty.github.io/blizzless-runewords](https://raferty.github.io/blizzless-runewords/)
+> **English:** Online **Blizzless Character Planner** (`.d2s` save export/import, skills, damage & stat calculator, crafting, presets), **Runewords catalog** (original, reworked and custom Blizzless recipes), **Horadric Cube recipes**, and **IAS Calculator** for Diablo II Resurrected Blizzless.
+
+**Опубликованная версия / Live site:** [raferty.github.io/blizzless-runewords](https://raferty.github.io/blizzless-runewords/)
 
 ---
 
