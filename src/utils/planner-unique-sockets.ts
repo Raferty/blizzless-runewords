@@ -4,11 +4,13 @@ import type { PlannerBuild, PlannerItem } from "@/types/planner";
 
 const socketableBases = new Set(data.socketableBases);
 const inherent = data.inherent as Record<string, number[]>;
+const setInherent = data.setInherent as Record<string, number[]>;
 export function uniqueSocketRange(item: PlannerItem) {
-  if (item.quality !== "unique") return;
+  if (item.quality !== "unique" && item.quality !== "set") return;
   const identity = plannerItemIdentity(item);
   if (!socketableBases.has(identity.baseCode ?? "")) return { min: 0, max: 0 };
-  const range = inherent[identity.catalogId ?? ""];
+  const table = item.quality === "set" ? setInherent : inherent;
+  const range = table[identity.catalogId ?? ""];
   return range ? { min: range[0], max: range[1] } : { min: 0, max: 1 };
 }
 export function invalidUniqueSockets(item: PlannerItem) {

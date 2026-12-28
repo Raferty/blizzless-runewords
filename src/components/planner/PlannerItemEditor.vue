@@ -452,8 +452,8 @@
           <p v-if="invalidUniqueSockets(item)" class="planner-error" role="alert">
             {{
               t(
-                "Недопустимое число сокетов для этого уника. Допустимо:",
-                "Invalid socket count for this unique. Allowed:"
+                "Недопустимое число сокетов для этого предмета. Допустимо:",
+                "Invalid socket count for this item. Allowed:"
               )
             }}
             {{ minSockets }}–{{ maxSockets }}.
@@ -1016,17 +1016,9 @@ const maxSockets = computed(
       ? 0
       : Math.min(
           6,
-          Math.max(
-            editableQuality(item.value.quality)
-              ? affixSocketLimit(item.value)
-              : (selectedBase.value?.maxSockets ?? 0),
-            native.value &&
-              item.value.catalogId &&
-              (item.value.quality === "unique" || item.value.quality === "set")
-              ? native.value.catalogBonuses(item.value.catalogId, item.value.quality, 1)
-                  .sockets
-              : 0
-          )
+          editableQuality(item.value.quality)
+            ? affixSocketLimit(item.value)
+            : (selectedBase.value?.maxSockets ?? 0)
         ))
 );
 const baseOptions = computed(() =>

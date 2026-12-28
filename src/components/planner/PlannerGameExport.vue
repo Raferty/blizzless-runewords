@@ -378,8 +378,8 @@ async function download() {
         "The weapon does not match its crafting recipe affixes. Fix the affixes in the item editor.",
       ],
       uniqueSockets: [
-        "Недопустимое число сокетов уникального предмета. Исправьте его в редакторе.",
-        "Invalid unique item socket count. Fix it in the item editor.",
+        "Недопустимое число сокетов уникального или сетового предмета. Исправьте его в редакторе.",
+        "Invalid unique or set item socket count. Fix it in the item editor.",
       ],
       etherealUnique: [
         "Уникальный предмет со встроенным Indestructible не может быть эфирным.",

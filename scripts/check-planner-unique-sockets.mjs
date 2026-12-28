@@ -32,37 +32,85 @@ try {
     bonuses: {},
     propertyRoll: 1,
   });
+  const setItem = (id) => ({
+    name: data.setItems[id].index,
+    quality: "set",
+    catalogId: id,
+    baseCode: data.setItems[id].item,
+    requiredLevel: 1,
+    notes: "",
+    bonuses: {},
+    propertyRoll: 1,
+  });
   let definitions = 0;
   for (const [id, row] of Object.entries(data.uniqueItems)) {
     const item = unique(id),
       base = codec.gd.items[row.code];
-    const supported =
-      !!(data.weapons[row.code] || data.armor[row.code]) && base?.gemsockets > 0;
-    const min = codec.propertyStats(row, row.code, 0).item_numsockets ?? 0;
-    const max = codec.propertyStats(row, row.code, 1).item_numsockets ?? 0;
-    const expected = supported
-      ? max
-        ? { min, max }
-        : { min: 0, max: 1 }
-      : { min: 0, max: 0 };
+    const cap =
+      (data.weapons[row.code] || data.armor[row.code]) && !Number(base?.quest || 0)
+        ? codec.baseMaxSockets(row.code)
+        : 0;
+    const min = Math.min(codec.propertyStats(row, row.code, 0).item_numsockets ?? 0, cap);
+    const max = Math.min(codec.propertyStats(row, row.code, 1).item_numsockets ?? 0, cap);
+    const expected = cap ? (max ? { min, max } : { min: 0, max: 1 }) : { min: 0, max: 0 };
     assert.deepEqual(s.uniqueSocketRange(item), expected, row.index);
     assert(!s.invalidUniqueSockets(item), "Unspecified sockets retain native defaults");
     assert(!s.invalidUniqueSockets({ ...item, sockets: expected.max }), row.index);
     assert(s.invalidUniqueSockets({ ...item, sockets: expected.max + 1 }), row.index);
     if (expected.min)
       assert(s.invalidUniqueSockets({ ...item, sockets: expected.min - 1 }), row.index);
-    if (supported && base.ultracode && codec.gd.items[base.ultracode]?.gemsockets)
+    if (cap && base.ultracode && codec.baseMaxSockets(base.ultracode))
       assert.deepEqual(
         s.uniqueSocketRange({ ...item, baseCode: base.ultracode, upgraded: true }),
         expected
       );
     definitions++;
   }
+  let setDefinitions = 0;
+  for (const [id, row] of Object.entries(data.setItems)) {
+    const item = setItem(id),
+      base = codec.gd.items[row.item];
+    const cap =
+      (data.weapons[row.item] || data.armor[row.item]) && !Number(base?.quest || 0)
+        ? codec.baseMaxSockets(row.item)
+        : 0;
+    const min = Math.min(codec.propertyStats(row, row.item, 0).item_numsockets ?? 0, cap);
+    const max = Math.min(codec.propertyStats(row, row.item, 1).item_numsockets ?? 0, cap);
+    const expected = cap ? (max ? { min, max } : { min: 0, max: 1 }) : { min: 0, max: 0 };
+    assert.deepEqual(s.uniqueSocketRange(item), expected, row.index);
+    assert(!s.invalidUniqueSockets({ ...item, sockets: expected.max }), row.index);
+    assert(s.invalidUniqueSockets({ ...item, sockets: expected.max + 1 }), row.index);
+    if (expected.min)
+      assert(s.invalidUniqueSockets({ ...item, sockets: expected.min - 1 }), row.index);
+    setDefinitions++;
+  }
   assert.deepEqual(s.uniqueSocketRange(unique("unique325")), { min: 0, max: 1 });
   assert.deepEqual(s.uniqueSocketRange(unique("unique344")), { min: 1, max: 2 });
   assert.deepEqual(s.uniqueSocketRange(unique("unique379")), { min: 1, max: 2 });
-  assert.deepEqual(s.uniqueSocketRange(unique("unique157")), { min: 3, max: 3 });
+  assert.deepEqual(s.uniqueSocketRange(unique("unique157")), { min: 2, max: 2 });
+  assert.deepEqual(s.uniqueSocketRange(unique("unique371")), { min: 1, max: 2 });
   assert.deepEqual(s.uniqueSocketRange(unique("unique313")), { min: 3, max: 5 });
+  assert.deepEqual(s.uniqueSocketRange(unique("unique126")), { min: 0, max: 0 });
+  assert.deepEqual(s.uniqueSocketRange(setItem("set068")), { min: 2, max: 3 });
+  assert.deepEqual(s.uniqueSocketRange(setItem("set079")), { min: 0, max: 1 });
+  assert.equal(codec.catalogBonuses("unique157", "unique", 1).sockets, 2);
+  assert.equal(codec.catalogBonuses("unique371", "unique", 1).sockets, 2);
+  assert.equal(codec.catalogBonuses("set068", "set", 1).sockets, 3);
+  const { catalogPropertyLines } = await server.ssrLoadModule(
+    "/src/utils/planner-item-catalog.ts"
+  );
+  assert(
+    catalogPropertyLines(codec, unique("unique157"), 1).includes("Socketed (2)"),
+    "Blade of Ali Baba displays 2 sockets"
+  );
+  assert(
+    catalogPropertyLines(codec, unique("unique371"), 1).includes("Socketed (2)"),
+    "Heaven's Light displays 2 sockets at max roll"
+  );
+  assert(
+    catalogPropertyLines(codec, setItem("set068"), 1).includes("Socketed (3)"),
+    "Aldur's Rhythm displays 3 sockets at max roll"
+  );
   const build = p.createBuild("barbarian");
   build.charms = [];
   build.stash = [
@@ -92,19 +140,21 @@ try {
     (error) => error.code === "uniqueSockets" && error.detail.includes("Demonhorn")
   );
   let exports = 0;
-  for (const [id, count] of [
-    ["unique325", 1],
-    ["unique344", 2],
-    ["unique379", 2],
-    ["unique157", 3],
-    ["unique313", 5],
-    ["unique298", 3],
-    ["unique371", 3],
+  for (const [factory, id, count] of [
+    [unique, "unique325", 1],
+    [unique, "unique344", 2],
+    [unique, "unique379", 2],
+    [unique, "unique157", 2],
+    [unique, "unique313", 5],
+    [unique, "unique298", 3],
+    [unique, "unique371", 2],
+    [setItem, "set068", 3],
+    [setItem, "set079", 1],
   ]) {
     const candidate = p.createBuild("barbarian");
     candidate.charms = [];
     candidate.stash = [
-      { ...unique(id), sockets: count, socketedItems: Array(count).fill("r22") },
+      { ...factory(id), sockets: count, socketedItems: Array(count).fill("r22") },
     ];
     const native = await codec.exportCharacter(candidate, options(candidate));
     assert.equal(codec.importCharacter(native).stash[0].sockets, count, id);
@@ -122,7 +172,7 @@ try {
   assert.equal(store.uniqueSocketConflicts.length, 0);
   assert(store.equipItem("hero", "head", repaired.stash[0]));
   console.log(
-    `Unique sockets: all ${definitions} definitions and upgraded bases, inherent ranges, ${exports} native boundaries, illegal-export rejection and legacy repair passed.`
+    `Unique/set sockets: all ${definitions} uniques, ${setDefinitions} sets and upgraded bases, clamped inherent ranges, ${exports} native boundaries, illegal-export rejection and legacy repair passed.`
   );
 } finally {
   await server.close();

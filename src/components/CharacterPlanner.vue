@@ -1177,8 +1177,8 @@ const messageText = computed(() => {
       "Fix the weapon affixes to match the crafting recipe.",
     ],
     uniqueSockets: [
-      "Этот уникальный предмет не поддерживает выбранное число сокетов.",
-      "This unique item does not support the selected socket count.",
+      "Этот предмет не поддерживает выбранное число сокетов.",
+      "This item does not support the selected socket count.",
     ],
     etherealUnique: [
       "Этот уникальный предмет со встроенным Indestructible не может быть эфирным.",

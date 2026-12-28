@@ -9,7 +9,7 @@ import {
   normalizeClassCharm,
   propertyRange,
 } from "./planner-properties";
-import { baseSupportsSockets, socketCategory } from "./planner-sockets";
+import { socketCategory } from "./planner-sockets";
 import type { RunewordTableItem } from "@/types";
 import { baseItemImage, isContainerBase } from "./planner-item-art";
 import { runewordTemplates } from "./planner-runewords";
@@ -396,12 +396,7 @@ export function createItemCatalog(
           : "ubercode" in item && item.ubercode === code
             ? "exceptional"
             : "normal",
-      maxSockets: baseSupportsSockets(code)
-        ? Math.min(
-            item.gemsockets || 0,
-            ...[...types].map((type) => gd.itemTypes[type]?.maxsock40 || 6)
-          )
-        : 0,
+      maxSockets: native.baseMaxSockets(code),
       height: item.invheight,
       image: baseItemImage(code),
     });
@@ -664,6 +659,13 @@ export function definitionPropertyLines(
     const min = Number(definition[`min${i}`] ?? 0),
       max = Number(definition[`max${i}`] ?? min);
     const par = String(definition[`par${i}`] ?? "");
+    if (code === "sock") {
+      const baseCode = String(definition.code ?? definition.item ?? "");
+      const raw = Number(par) || (roll ? max : min);
+      const count = baseCode ? Math.min(raw, native.baseMaxSockets(baseCode)) : raw;
+      lines.push(`Socketed (${count})`);
+      continue;
+    }
     if (code === "reanimate") {
       const monster = Object.values(native.gd.monsters).find(
         (row) => row.hcidx === Number(par)

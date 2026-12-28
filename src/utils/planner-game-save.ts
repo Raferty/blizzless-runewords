@@ -1782,6 +1782,17 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     void base;
     return stats;
   }
+  function baseMaxSockets(code: string) {
+    if (!code || !baseSupportsSockets(code)) return 0;
+    const base = gd.items[code] as unknown as Definition | undefined;
+    if (!base) return 0;
+    const typeCap = Math.min(
+      6,
+      ...[...types(code)].map((type) => gd.itemTypes[type]?.maxsock40 || 6)
+    );
+    const gridCap = Number(base.invwidth || 0) * Number(base.invheight || 0);
+    return Math.min(Number(base.gemsockets || 0), gridCap || 99, typeCap);
+  }
   function catalogBonuses(
     id: string,
     quality: "unique" | "set",
@@ -1803,6 +1814,8 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       if (!gd.properties[String(supported[`prop${i}`] ?? "")])
         delete supported[`prop${i}`];
     const stats = definitionStats(supported, "", roll, values, skillClass);
+    const rawDefinition = definition as unknown as Definition;
+    const code = String(rawDefinition.code ?? rawDefinition.item ?? "");
     return {
       bonuses: Object.fromEntries(
         Object.entries(bonusStats).map(([key, stat]) => [key, stats[stat] ?? 0])
@@ -1810,7 +1823,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       classBonuses: Object.fromEntries(
         classes.map((id, i) => [id, stats[`item_addclassskills#${i}`] ?? 0])
       ) as PlannerItem["classBonuses"],
-      sockets: stats.item_numsockets ?? 0,
+      sockets: Math.min(stats.item_numsockets ?? 0, baseMaxSockets(code)),
       ethereal: !!stats.item_ethereal,
     };
   }
@@ -2383,7 +2396,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
             stats[stat] = value;
       };
       const roll = mode === "planned" ? (entry.item.propertyRoll ?? 1) : mode;
-      let maxSockets = base.gemsockets || 0;
+      let maxSockets = baseMaxSockets(choice.base);
       if (choice.unique || entry.item.craftId) {
         if (choice.unique) item.unique = choice.unique;
         const definition = itemDefinition({
@@ -2398,10 +2411,6 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
           mode === "planned" ? entry.item.propertyValues : undefined,
           itemSkillClass(entry.item, build.classId),
           entry.item.propertyChoices
-        );
-        maxSockets = Math.max(
-          maxSockets,
-          definitionStats(definition, choice.base, 1).item_numsockets || 0
         );
       }
       if (!baseSupportsSockets(choice.base)) {
@@ -3046,6 +3055,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     choices,
     permitted,
     defaultChoice,
+    baseMaxSockets,
     catalogBonuses,
     itemDefinition,
     itemBonuses,

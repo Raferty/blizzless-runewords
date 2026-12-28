@@ -1605,7 +1605,7 @@ try {
     ...opts,
     choices: { [aldurEntry.key]: codec.defaultChoice(aldurEntry, browserBuild) },
   });
-  assert.equal(aldurSave.raw.items[aldurSave.raw.profile.items.rarm].sockets, 5);
+  assert.equal(aldurSave.raw.items[aldurSave.raw.profile.items.rarm].sockets, 3);
   const socketBuild = planner.createBuild("paladin");
   socketBuild.equipment.head = {
     name: "Bone Visage",
