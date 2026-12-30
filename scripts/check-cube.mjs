@@ -22,9 +22,9 @@ try {
   const { useRecipesStore } = await server.ssrLoadModule("/src/store/recipes.ts");
   const { parseCatalogHash } = await server.ssrLoadModule("/src/utils/navigation.ts");
   const { RUNES } = await server.ssrLoadModule("/src/shared/constants.ts");
-  assert.equal(cubeCatalog.recipes.length, 126);
+  assert.equal(cubeCatalog.recipes.length, 127);
   assert.equal(cubeCatalog.sourceVersionCount, 129);
-  assert.equal(new Set(cubeCatalog.recipes.map((recipe) => recipe.key)).size, 126);
+  assert.equal(new Set(cubeCatalog.recipes.map((recipe) => recipe.key)).size, 127);
   // Different glossary keys can produce the same card. Ignore ingredient order,
   // but keep quantities and notes that distinguish actual recipe variants.
   const formulas = new Map();
@@ -57,10 +57,10 @@ try {
   assert.equal(amulets.length, 1);
   assert.equal(amulets[0].key, "amulet");
   assert.equal(amulets[0].blizzlessVersion, 2);
-  assert.equal(cubeCatalog.ingredients.length, 196);
+  assert.equal(cubeCatalog.ingredients.length, 197);
   assert.equal(
     cubeCatalog.recipes.filter((recipe) => recipe.status === "added").length,
-    62
+    63
   );
   assert.equal(
     cubeCatalog.recipes.filter((recipe) => recipe.status === "changed").length,
@@ -141,15 +141,15 @@ try {
 
   setActivePinia(createPinia());
   const store = useRecipesStore();
-  assert.equal(store.filteredRecipes.length, 126);
+  assert.equal(store.filteredRecipes.length, 127);
   store.toggleStatus("added");
-  assert.equal(store.filteredRecipes.length, 62);
+  assert.equal(store.filteredRecipes.length, 63);
   store.toggleStatus("changed");
-  assert.equal(store.filteredRecipes.length, 92, "Statuses combine with OR");
+  assert.equal(store.filteredRecipes.length, 93, "Statuses combine with OR");
   store.resetFilters();
   for (const [material, count, resultRecipe] of [
     ["Horadric Sphere", 27, "hora_sphere"],
-    ["Resplendent Spark", 15, "resplendet_spark_rec"],
+    ["Resplendent Spark", 16, "resplendet_spark_rec"],
     ["blacksmith ingot", 4, "blacksmith_ingot_rec"],
   ]) {
     store.toggleMaterial(material);
@@ -165,11 +165,11 @@ try {
       "Every result must require the selected material"
     );
     store.toggleMaterial(material);
-    assert.equal(store.filteredRecipes.length, 126, "Toggle material off");
+    assert.equal(store.filteredRecipes.length, 127, "Toggle material off");
   }
   store.toggleMaterial("Horadric Sphere");
   store.toggleMaterial("Resplendent Spark");
-  assert.equal(store.filteredRecipes.length, 42, "Materials combine with OR");
+  assert.equal(store.filteredRecipes.length, 43, "Materials combine with OR");
   store.toggleStatus("unchanged");
   assert.deepEqual(
     store.filteredRecipes.map((recipe) => recipe.key),
@@ -191,11 +191,16 @@ try {
   );
   store.resetFilters();
   assert.equal(store.materials.length, 0);
-  assert.equal(store.filteredRecipes.length, 126);
+  assert.equal(store.filteredRecipes.length, 127);
   store.search = "caster helm";
   assert(store.filteredRecipes.some((recipe) => recipe.key === "caster_helm"));
   store.search = "шлем колдуна";
   assert(store.filteredRecipes.some((recipe) => recipe.key === "caster_helm"));
+  store.search = "soj";
+  assert(
+    store.filteredRecipes.some((recipe) => recipe.key === "spark_unique_ring"),
+    "Search finds Spark unique ring by SoJ"
+  );
   store.search = "50% chance";
   assert(
     store.filteredRecipes.some((recipe) => recipe.key === "mara_seraph"),
@@ -219,7 +224,7 @@ try {
   store.addTag("recipe", "armor");
   assert.equal(store.filteredRecipes.length, 0, "Recipe tags combine with AND");
   store.resetFilters();
-  assert.equal(store.filteredRecipes.length, 126);
+  assert.equal(store.filteredRecipes.length, 127);
 
   store.addTag("recipe", "armor");
   assert.equal(store.filteredRecipes.length, 20);
@@ -420,6 +425,12 @@ try {
   assert(find("socket_clear_hel").notes.en.includes("destroyed"));
   assert(find("socket_recover_um").notes.en.includes("Runewords are excluded"));
   assert.equal(find("socket_recover_um").result.length, 2);
+  assert.deepEqual(formula("spark_unique_ring"), [
+    ["Blue ring", 1],
+    ["Resplendent Spark", 1],
+  ]);
+  assert.equal(cubeResultQuality("spark_unique_ring"), "unique");
+  assert.deepEqual(cubeCatalog.nativeRecipeSource.rows.spark_unique_ring, [1387]);
   assert.deepEqual(formula("portal_bartuc"), [
     ["bartuc_scroll", 1],
     ["bartuc_bloodstone", 1],
@@ -443,7 +454,7 @@ try {
   });
   assert.deepEqual(parseCatalogHash(""), { section: "runewords" });
   console.log(
-    "Cube checks passed: 126 current recipes, 31 originals, item upgrades, assets, filters, translations and navigation."
+    "Cube checks passed: 127 current recipes, 31 originals, item upgrades, assets, filters, translations and navigation."
   );
 } finally {
   await server.close();

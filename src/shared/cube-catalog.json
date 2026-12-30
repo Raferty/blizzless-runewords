@@ -7764,8 +7764,8 @@
           "key": "spark_unique_amulet",
           "count": 1,
           "notes": {
-            "ru": "Один из трёх: Highlord’s Wrath, The Rising Sun, Atma’s Scarab",
-            "en": "One of three: Highlord’s Wrath, The Rising Sun, Atma’s Scarab"
+            "ru": "Один из трёх: Atma’s Scarab (50%), Highlord’s Wrath (30%), The Rising Sun (20%)",
+            "en": "One of three: Atma’s Scarab (50%), Highlord’s Wrath (30%), The Rising Sun (20%)"
           }
         }
       ]
@@ -8807,6 +8807,49 @@
           "notes": {
             "ru": "Аметист, алмаз, изумруд, рубин, сапфир, топаз или череп",
             "en": "Amethyst, Diamond, Emerald, Ruby, Sapphire, Topaz or Skull"
+          }
+        }
+      ]
+    },
+    {
+      "key": "spark_unique_ring",
+      "name": {
+        "ru": "Уникальное кольцо из искры",
+        "en": "Unique Ring from a Spark"
+      },
+      "notes": {
+        "ru": "",
+        "en": ""
+      },
+      "status": "added",
+      "tags": ["ring", "uniques"],
+      "officialVersion": null,
+      "blizzlessVersion": 1,
+      "ingredients": [
+        {
+          "key": "Blue ring",
+          "count": 1,
+          "notes": {
+            "ru": "",
+            "en": ""
+          }
+        },
+        {
+          "key": "Resplendent Spark",
+          "count": 1,
+          "notes": {
+            "ru": "",
+            "en": ""
+          }
+        }
+      ],
+      "result": [
+        {
+          "key": "spark_unique_ring",
+          "count": 1,
+          "notes": {
+            "ru": "Одно из четырёх: Raven Frost (50%), Bul-Kathos’ Wedding Band (20%), Wisp Projector (20%), The Stone of Jordan / SoJ (10%)",
+            "en": "One of four: Raven Frost (50%), Bul-Kathos’ Wedding Band (20%), Wisp Projector (20%), The Stone of Jordan / SoJ (10%)"
           }
         }
       ]
@@ -10576,6 +10619,15 @@
       },
       "tags": ["gem"],
       "image": "images/cube/766a787de3d61d9cb1.png"
+    },
+    {
+      "key": "spark_unique_ring",
+      "name": {
+        "ru": "Уникальное кольцо",
+        "en": "Unique Ring"
+      },
+      "tags": ["ring"],
+      "image": "images/cube/82a90020168a81b536.webp"
     }
   ],
   "recipeTags": [
@@ -10937,6 +10989,7 @@
       "caster_gloves": [85, 123, 1912, 1950],
       "battle_hardened_weapon": [2245, 2246, 2247, 2248],
       "andy": [2755],
+      "spark_unique_ring": [1387],
       "spark_unique_amulet": [1388]
     }
   }

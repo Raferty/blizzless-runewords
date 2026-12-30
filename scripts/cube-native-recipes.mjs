@@ -543,6 +543,32 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
     "5% chance to be ethereal"
   );
   ingredient(
+    "spark_unique_ring",
+    "Уникальное кольцо",
+    "Unique Ring",
+    ["ring"],
+    image("ring")
+  );
+  recipe(
+    "spark_unique_ring",
+    "Уникальное кольцо из искры",
+    "Unique Ring from a Spark",
+    ["ring", "uniques"],
+    [part("Blue ring"), part("Resplendent Spark")],
+    [
+      part(
+        "spark_unique_ring",
+        1,
+        "Одно из четырёх: Raven Frost (50%), Bul-Kathos’ Wedding Band (20%), Wisp Projector (20%), The Stone of Jordan / SoJ (10%)",
+        "One of four: Raven Frost (50%), Bul-Kathos’ Wedding Band (20%), Wisp Projector (20%), The Stone of Jordan / SoJ (10%)"
+      ),
+    ],
+    "",
+    "",
+    check([1387], ["rin,mag", "cr3"], "fin,uni", { lvl: "99" }),
+    true
+  );
+  ingredient(
     "spark_unique_amulet",
     "Уникальный амулет",
     "Unique Amulet",
@@ -559,8 +585,8 @@ export async function augmentNativeCubeRecipes(catalog, sourceBytes) {
       part(
         "spark_unique_amulet",
         1,
-        "Один из трёх: Highlord’s Wrath, The Rising Sun, Atma’s Scarab",
-        "One of three: Highlord’s Wrath, The Rising Sun, Atma’s Scarab"
+        "Один из трёх: Atma’s Scarab (50%), Highlord’s Wrath (30%), The Rising Sun (20%)",
+        "One of three: Atma’s Scarab (50%), Highlord’s Wrath (30%), The Rising Sun (20%)"
       ),
     ],
     "",
