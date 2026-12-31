@@ -88,6 +88,65 @@ try {
     socketedItems: ["r33", "r27"],
   };
   assert.equal(itemEtherealRule(crafted), "optional");
+  // Set items, bows/crossbows, and non-upgraded Phase Blades cannot be ethereal.
+  assert.equal(
+    itemEtherealRule({
+      name: "Tal Rasha's Guardianship",
+      quality: "set",
+      catalogId: "set083",
+      baseCode: "uth",
+      ethereal: true,
+      requiredLevel: 71,
+      notes: "",
+      bonuses: {},
+    }),
+    "forbidden"
+  );
+  for (const quality of ["normal", "superior", "magic", "rare", "crafted", "runeword"]) {
+    assert.equal(
+      itemEtherealRule({
+        name: "Grand Matron Bow",
+        quality,
+        baseCode: "amc",
+        ethereal: true,
+        requiredLevel: 58,
+        notes: "",
+        bonuses: {},
+      }),
+      "forbidden",
+      `bow ${quality} cannot be ethereal`
+    );
+  }
+  for (const quality of ["normal", "superior", "magic", "runeword"]) {
+    assert.equal(
+      itemEtherealRule({
+        name: "Phase Blade",
+        quality,
+        baseCode: "7cr",
+        ethereal: true,
+        requiredLevel: 54,
+        notes: "",
+        bonuses: {},
+      }),
+      "forbidden",
+      `Phase Blade ${quality} cannot be ethereal`
+    );
+  }
+  for (const quality of ["rare", "crafted"]) {
+    assert.equal(
+      itemEtherealRule({
+        name: "Phase Blade",
+        quality,
+        baseCode: "7cr",
+        ethereal: true,
+        requiredLevel: 54,
+        notes: "",
+        bonuses: {},
+      }),
+      "optional",
+      `Phase Blade ${quality} can be upgraded from ethereal Dimensional Blade`
+    );
+  }
   const b = planner.createBuild("barbarian");
   b.level = 99;
   b.charms = [];

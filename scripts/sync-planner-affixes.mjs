@@ -72,6 +72,42 @@ try {
       });
     }
   }
+  const firstClassSkillId = {};
+  for (const [id, skill] of Object.entries(gd.skills)) {
+    if (!skill.charclass) continue;
+    const num = Number(id);
+    if (
+      firstClassSkillId[skill.charclass] === undefined ||
+      num < firstClassSkillId[skill.charclass]
+    )
+      firstClassSkillId[skill.charclass] = num;
+  }
+  const staffSkills = {};
+  for (const [id, skill] of Object.entries(gd.skills)) {
+    if (!skill.charclass) continue;
+    const req = Number(skill.reqlevel || 1);
+    const tier =
+      skill.charclass === "war"
+        ? req <= 1
+          ? 1
+          : req <= 6
+            ? 2
+            : req <= 12
+              ? 3
+              : req <= 18
+                ? 4
+                : req <= 24
+                  ? 5
+                  : 6
+        : Math.floor((Number(id) - firstClassSkillId[skill.charclass]) / 5) + 1;
+    const itypes = [skill.itypea1, skill.itypea2, skill.itypea3].filter(Boolean);
+    const etypes = [skill.etypea1, skill.etypea2].filter(Boolean);
+    staffSkills[id] = {
+      tier,
+      ...(itypes.length ? { itypes } : {}),
+      ...(etypes.length ? { etypes } : {}),
+    };
+  }
   const bases = {};
   for (const [code, row] of Object.entries(gd.items)) {
     const types = new Set();
@@ -82,13 +118,42 @@ try {
       visit(gd.itemTypes[type]?.equiv2);
     };
     visit(row.type);
+    const typeList = [...types];
+    const gridCap = Number(row.invwidth || 0) * Number(row.invheight || 0) || 99;
+    const itemType = gd.itemTypes[row.type];
+    const socketCap = (field) =>
+      code === "rin" || code === "amu"
+        ? 0
+        : Math.min(
+            Number(row.gemsockets || 0),
+            gridCap,
+            Math.min(6, Number(itemType?.[field] ?? 0))
+          );
+    const socketsByLevel = [
+      socketCap("maxsock1"),
+      socketCap("maxsock25"),
+      socketCap("maxsock40"),
+    ];
+    const isEquip = !!(gd.armor[code] || gd.weapons[code]);
+    const noDurability = isEquip && (!!row.nodurability || !row.durability);
+    const predecessor = (predCode) =>
+      predCode &&
+      predCode !== code &&
+      gd.items[predCode] &&
+      !gd.items[predCode].nodurability &&
+      Number(gd.items[predCode].durability || 0) > 0;
+    const canUpgradeEthereal =
+      noDurability && (predecessor(row.normcode) || predecessor(row.ubercode));
     bases[code] = {
       level: row.level || 1,
       magicLevel: row.magiclvl || row.magiclevel || 0,
-      types: [...types],
+      types: typeList,
       classSpecific: gd.itemTypes[row.type]?.class || "",
       rare: !!gd.itemTypes[row.type]?.rare,
-      maxSockets: row.gemsockets || 0,
+      maxSockets: socketsByLevel[2],
+      socketsByLevel,
+      ...(noDurability ? { noDurability: true } : {}),
+      ...(canUpgradeEthereal ? { canUpgradeEthereal: true } : {}),
       ...(gd.itemTypes[row.type]?.staffmods
         ? { staffClass: gd.itemTypes[row.type].staffmods }
         : {}),
@@ -106,7 +171,9 @@ try {
                 min: Number(mod.mod1min),
                 max: Number(mod.mod1max),
                 level: Number(mod.level || 1),
+                maxLevel: Number(mod.maxlevel || 0),
                 requiredLevel: Number(mod.levelreq || 1),
+                rare: !!mod.rare,
               })),
           }
         : {}),
@@ -119,6 +186,7 @@ try {
         gameDataSha256: createHash("sha256").update(bytes).digest("hex"),
         affixes,
         bases,
+        staffSkills,
       },
       null,
       2

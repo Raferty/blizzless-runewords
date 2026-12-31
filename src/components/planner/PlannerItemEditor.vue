@@ -235,15 +235,25 @@
                 >
                 <small v-if="etherealRule !== 'optional'" class="planner-muted">
                   {{
-                    etherealRule === "forbidden"
+                    etherealRule === "required"
                       ? t(
-                          "Этот уникальный предмет со встроенным Indestructible не может быть эфирным.",
-                          "This unique item has inherent Indestructible and cannot be ethereal."
-                        )
-                      : t(
                           "Этот уникальный предмет всегда эфирный.",
                           "This unique item is always ethereal."
                         )
+                      : item.quality === "set"
+                        ? t(
+                            "Комплектные предметы не могут быть эфирными.",
+                            "Set items cannot be ethereal."
+                          )
+                        : item.quality === "unique"
+                          ? t(
+                              "Этот уникальный предмет со встроенным Indestructible не может быть эфирным.",
+                              "This unique item has inherent Indestructible and cannot be ethereal."
+                            )
+                          : t(
+                              "Эта основа без прочности не может быть эфирной в данном качестве.",
+                              "This indestructible base cannot be ethereal in this quality."
+                            )
                   }}
                 </small>
               </div>
@@ -449,7 +459,11 @@
               )
             }}
           </p>
-          <p v-if="invalidUniqueSockets(item)" class="planner-error" role="alert">
+          <p
+            v-if="invalidUniqueSockets(item) || invalidBaseSockets"
+            class="planner-error"
+            role="alert"
+          >
             {{
               t(
                 "Недопустимое число сокетов для этого предмета. Допустимо:",
@@ -481,6 +495,7 @@
             colossalConflict ||
             invalidItemEthereal(item) ||
             invalidUniqueSockets(item) ||
+            invalidBaseSockets ||
             !craftAffixesComplete
           "
         >
@@ -523,6 +538,7 @@ import {
   affixSockets,
   affixSocketLimit,
   affixById,
+  baseMaxSocketsForLevel,
 } from "@/utils/planner-affixes";
 import PlannerSocketEditor from "./PlannerSocketEditor.vue";
 import { baseSupportsSockets, itemRequiredLevel } from "@/utils/planner-sockets";
@@ -775,17 +791,30 @@ function updateAffixes(value: PlannerAffix[]) {
     );
 }
 function reconcileAffixes() {
+  const previousBaseSkills = JSON.stringify([
+    item.value.baseSkills ?? null,
+    item.value.baseSkillTab ?? null,
+  ]);
   retainBaseSkills(item.value);
   reconcileBaseModifiers();
   const previous = item.value.affixes ?? [];
   const next = retainCompatibleAffixes(item.value);
-  if (next.length !== previous.length) {
+  const baseSkillsChanged =
+    JSON.stringify([item.value.baseSkills ?? null, item.value.baseSkillTab ?? null]) !==
+    previousBaseSkills;
+  if (next.length !== previous.length || baseSkillsChanged) {
     affixNotice.value = t(
-      "Несовместимые свойства удалены после изменения основы, качества или уровня.",
-      "Incompatible mods were removed after changing the base, quality or item level."
+      "Несовместимые свойства или навыки основы удалены после изменения основы, качества или уровня.",
+      "Incompatible mods or base skills were removed after changing the base, quality or item level."
     );
   }
   updateAffixes(next);
+  if (
+    item.value.quality !== "runeword" &&
+    !uniqueSocketRange(item.value) &&
+    selectedBase.value
+  )
+    item.value.sockets = Math.min(item.value.sockets ?? 0, maxSockets.value);
 }
 function changeQuality(value: string) {
   if (
@@ -1018,8 +1047,14 @@ const maxSockets = computed(
           6,
           editableQuality(item.value.quality)
             ? affixSocketLimit(item.value)
-            : (selectedBase.value?.maxSockets ?? 0)
+            : baseMaxSocketsForLevel(selectedBase.value?.code, item.value.itemLevel)
         ))
+);
+const invalidBaseSockets = computed(
+  () =>
+    !uniqueSocketRange(item.value) &&
+    !!selectedBase.value &&
+    (item.value.sockets ?? 0) > maxSockets.value
 );
 const baseOptions = computed(() =>
   [...(catalog.value?.bases.values() ?? [])]
@@ -1318,6 +1353,7 @@ function save() {
     colossalConflict.value ||
     invalidItemEthereal(item.value) ||
     invalidUniqueSockets(item.value) ||
+    invalidBaseSockets.value ||
     !craftAffixesComplete.value
   )
     return;

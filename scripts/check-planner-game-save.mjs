@@ -573,7 +573,7 @@ try {
       ["am3", "Solar Weapon", "mp438", 2],
       ["am5", "weapon", "mp438", 2],
     ])
-      for (const intrinsic of [0, 1, 3]) {
+      for (const intrinsic of [0, 1, 2]) {
         const item = createCraftedItem(codec, recipe, base, 99, "amazon");
         item.affixes.push(newAffix(affixById.get(prefix)));
         while (item.affixes.length < 4) {

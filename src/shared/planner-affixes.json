@@ -27841,7 +27841,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "skp": {
       "level": 5,
@@ -27849,7 +27850,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "hlm": {
       "level": 11,
@@ -27857,7 +27859,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "fhl": {
       "level": 15,
@@ -27865,7 +27868,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "ghm": {
       "level": 23,
@@ -27873,7 +27877,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "crn": {
       "level": 29,
@@ -27881,7 +27886,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "msk": {
       "level": 19,
@@ -27889,7 +27895,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "qui": {
       "level": 1,
@@ -27897,7 +27904,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "lea": {
       "level": 3,
@@ -27905,7 +27913,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "hla": {
       "level": 5,
@@ -27913,7 +27922,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "stu": {
       "level": 8,
@@ -27921,7 +27931,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "rng": {
       "level": 11,
@@ -27930,6 +27941,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "scl": {
@@ -27939,6 +27951,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "chn": {
@@ -27948,6 +27961,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "brs": {
@@ -27956,7 +27970,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "spl": {
       "level": 20,
@@ -27965,6 +27980,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "plt": {
@@ -27974,6 +27990,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "fld": {
@@ -27983,6 +28000,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "gth": {
@@ -27992,6 +28010,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "ful": {
@@ -28001,6 +28020,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "aar": {
@@ -28010,6 +28030,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "ltp": {
@@ -28018,7 +28039,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "buc": {
       "level": 1,
@@ -28026,7 +28048,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 1
+      "maxSockets": 1,
+      "socketsByLevel": [1, 1, 1]
     },
     "sml": {
       "level": 5,
@@ -28034,7 +28057,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "lrg": {
       "level": 11,
@@ -28042,7 +28066,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "kit": {
       "level": 15,
@@ -28050,7 +28075,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "tow": {
       "level": 22,
@@ -28058,7 +28084,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "gts": {
       "level": 30,
@@ -28066,7 +28093,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "lgl": {
       "level": 3,
@@ -28074,7 +28102,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "vgl": {
       "level": 7,
@@ -28082,7 +28111,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mgl": {
       "level": 12,
@@ -28090,7 +28120,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tgl": {
       "level": 20,
@@ -28098,7 +28129,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hgl": {
       "level": 27,
@@ -28106,7 +28138,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "lbt": {
       "level": 3,
@@ -28114,7 +28147,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "vbt": {
       "level": 7,
@@ -28122,7 +28156,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mbt": {
       "level": 12,
@@ -28130,7 +28165,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tbt": {
       "level": 20,
@@ -28138,7 +28174,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hbt": {
       "level": 27,
@@ -28146,7 +28183,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "lbl": {
       "level": 3,
@@ -28154,7 +28192,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "vbl": {
       "level": 7,
@@ -28162,7 +28201,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mbl": {
       "level": 12,
@@ -28170,7 +28210,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tbl": {
       "level": 20,
@@ -28178,7 +28219,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hbl": {
       "level": 27,
@@ -28186,7 +28228,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bhm": {
       "level": 22,
@@ -28194,7 +28237,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "bsh": {
       "level": 19,
@@ -28202,7 +28246,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "spk": {
       "level": 11,
@@ -28210,7 +28255,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xap": {
       "level": 34,
@@ -28218,7 +28264,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xkp": {
       "level": 37,
@@ -28226,7 +28273,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xlm": {
       "level": 42,
@@ -28234,7 +28282,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xhl": {
       "level": 45,
@@ -28242,7 +28291,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xhm": {
       "level": 51,
@@ -28250,7 +28300,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "xrn": {
       "level": 55,
@@ -28258,7 +28309,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "xsk": {
       "level": 48,
@@ -28266,7 +28318,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "xui": {
       "level": 34,
@@ -28274,7 +28327,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xea": {
       "level": 36,
@@ -28282,7 +28336,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xla": {
       "level": 37,
@@ -28290,7 +28345,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xtu": {
       "level": 40,
@@ -28298,7 +28354,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "xng": {
       "level": 42,
@@ -28307,6 +28364,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xcl": {
@@ -28316,6 +28374,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xhn": {
@@ -28325,6 +28384,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xrs": {
@@ -28333,7 +28393,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "xpl": {
       "level": 49,
@@ -28342,6 +28403,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xlt": {
@@ -28351,6 +28413,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xld": {
@@ -28360,6 +28423,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xth": {
@@ -28369,6 +28433,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "xul": {
@@ -28378,6 +28443,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "xar": {
@@ -28387,6 +28453,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "xtp": {
@@ -28395,7 +28462,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "xuc": {
       "level": 34,
@@ -28403,7 +28471,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 1
+      "maxSockets": 1,
+      "socketsByLevel": [1, 1, 1]
     },
     "xml": {
       "level": 37,
@@ -28411,7 +28480,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xrg": {
       "level": 42,
@@ -28419,7 +28489,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "xit": {
       "level": 45,
@@ -28427,7 +28498,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "xow": {
       "level": 50,
@@ -28436,6 +28508,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xts": {
@@ -28445,6 +28518,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "xlg": {
@@ -28453,7 +28527,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xvg": {
       "level": 39,
@@ -28461,7 +28536,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xmg": {
       "level": 43,
@@ -28469,7 +28545,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xtg": {
       "level": 49,
@@ -28477,7 +28554,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xhg": {
       "level": 54,
@@ -28485,7 +28563,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xlb": {
       "level": 36,
@@ -28493,7 +28572,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xvb": {
       "level": 39,
@@ -28501,7 +28581,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xmb": {
       "level": 43,
@@ -28509,7 +28590,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xtb": {
       "level": 49,
@@ -28517,7 +28599,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xhb": {
       "level": 54,
@@ -28525,7 +28608,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "zlb": {
       "level": 36,
@@ -28533,7 +28617,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "zvb": {
       "level": 39,
@@ -28541,7 +28626,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "zmb": {
       "level": 43,
@@ -28549,7 +28635,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ztb": {
       "level": 49,
@@ -28557,7 +28644,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "zhb": {
       "level": 54,
@@ -28565,7 +28653,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xh9": {
       "level": 50,
@@ -28573,7 +28662,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xsh": {
       "level": 48,
@@ -28581,7 +28671,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "xpk": {
       "level": 42,
@@ -28589,7 +28680,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "dr1": {
       "level": 4,
@@ -28598,6 +28690,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dr2": {
@@ -28607,6 +28700,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dr3": {
@@ -28616,6 +28710,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dr4": {
@@ -28625,6 +28720,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dr5": {
@@ -28634,6 +28730,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "ba1": {
@@ -28643,6 +28740,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "ba2": {
@@ -28652,6 +28750,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "ba3": {
@@ -28661,6 +28760,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "ba4": {
@@ -28670,6 +28770,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "ba5": {
@@ -28679,6 +28780,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "pa1": {
@@ -28688,6 +28790,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pa2": {
@@ -28697,6 +28800,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pa3": {
@@ -28706,6 +28810,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pa4": {
@@ -28715,6 +28820,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pa5": {
@@ -28724,6 +28830,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "ne1": {
@@ -28733,6 +28840,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -28743,6 +28851,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -28753,6 +28862,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -28763,6 +28873,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -28773,6 +28884,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -28782,7 +28894,8 @@
       "types": ["circ", "helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [1, 2, 2]
     },
     "ci1": {
       "level": 52,
@@ -28790,7 +28903,8 @@
       "types": ["circ", "helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [1, 2, 2]
     },
     "ci2": {
       "level": 70,
@@ -28798,7 +28912,8 @@
       "types": ["circ", "helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [1, 2, 3]
     },
     "ci3": {
       "level": 85,
@@ -28806,7 +28921,8 @@
       "types": ["circ", "helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [1, 2, 3]
     },
     "uap": {
       "level": 58,
@@ -28814,7 +28930,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "ukp": {
       "level": 63,
@@ -28822,7 +28939,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "ulm": {
       "level": 68,
@@ -28830,7 +28948,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "uhl": {
       "level": 54,
@@ -28838,7 +28957,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "uhm": {
       "level": 79,
@@ -28846,7 +28966,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "urn": {
       "level": 85,
@@ -28854,7 +28975,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "usk": {
       "level": 74,
@@ -28862,7 +28984,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "uui": {
       "level": 65,
@@ -28870,7 +28993,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "uea": {
       "level": 67,
@@ -28878,7 +29002,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "ula": {
       "level": 68,
@@ -28886,7 +29011,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "utu": {
       "level": 70,
@@ -28894,7 +29020,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "ung": {
       "level": 72,
@@ -28903,6 +29030,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "ucl": {
@@ -28912,6 +29040,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "uhn": {
@@ -28921,6 +29050,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "urs": {
@@ -28929,7 +29059,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "upl": {
       "level": 76,
@@ -28938,6 +29069,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "ult": {
@@ -28947,6 +29079,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "uld": {
@@ -28956,6 +29089,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "uth": {
@@ -28965,6 +29099,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "uul": {
@@ -28974,6 +29109,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "uar": {
@@ -28983,6 +29119,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "utp": {
@@ -28991,7 +29128,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "uuc": {
       "level": 58,
@@ -28999,7 +29137,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "uml": {
       "level": 61,
@@ -29007,7 +29146,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "urg": {
       "level": 64,
@@ -29016,6 +29156,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "uit": {
@@ -29024,7 +29165,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 3, 4]
     },
     "uow": {
       "level": 79,
@@ -29033,6 +29175,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 3, 4],
       "skillTabs": []
     },
     "uts": {
@@ -29042,6 +29185,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 3, 4],
       "skillTabs": []
     },
     "ulg": {
@@ -29050,7 +29194,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "uvg": {
       "level": 63,
@@ -29058,7 +29203,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "umg": {
       "level": 69,
@@ -29066,7 +29212,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "utg": {
       "level": 76,
@@ -29074,7 +29221,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "uhg": {
       "level": 85,
@@ -29082,7 +29230,8 @@
       "types": ["glov", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ulb": {
       "level": 60,
@@ -29090,7 +29239,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "uvb": {
       "level": 66,
@@ -29098,7 +29248,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "umb": {
       "level": 72,
@@ -29106,7 +29257,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "utb": {
       "level": 81,
@@ -29114,7 +29266,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "uhb": {
       "level": 85,
@@ -29122,7 +29275,8 @@
       "types": ["boot", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ulc": {
       "level": 61,
@@ -29130,7 +29284,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "uvc": {
       "level": 68,
@@ -29138,7 +29293,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "umc": {
       "level": 75,
@@ -29146,7 +29302,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "utc": {
       "level": 82,
@@ -29154,7 +29311,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "uhc": {
       "level": 85,
@@ -29162,7 +29320,8 @@
       "types": ["belt", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "uh9": {
       "level": 84,
@@ -29170,7 +29329,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 2, 3]
     },
     "ush": {
       "level": 76,
@@ -29178,7 +29338,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "upk": {
       "level": 68,
@@ -29186,7 +29347,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "dr6": {
       "level": 35,
@@ -29195,6 +29357,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dr7": {
@@ -29204,6 +29367,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dr8": {
@@ -29213,6 +29377,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dr9": {
@@ -29222,6 +29387,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dra": {
@@ -29231,6 +29397,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "ba6": {
@@ -29240,6 +29407,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "ba7": {
@@ -29249,6 +29417,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "ba8": {
@@ -29258,6 +29427,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "ba9": {
@@ -29267,6 +29437,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "baa": {
@@ -29276,6 +29447,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "pa6": {
@@ -29285,6 +29457,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pa7": {
@@ -29294,6 +29467,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pa8": {
@@ -29303,6 +29477,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pa9": {
@@ -29312,6 +29487,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "paa": {
@@ -29321,6 +29497,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "ne6": {
@@ -29330,6 +29507,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29340,6 +29518,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29350,6 +29529,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29360,6 +29540,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29370,6 +29551,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29380,6 +29562,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "drc": {
@@ -29389,6 +29572,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "drd": {
@@ -29398,6 +29582,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "dre": {
@@ -29407,6 +29592,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "drf": {
@@ -29416,6 +29602,7 @@
       "classSpecific": "dru",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "dru"
     },
     "bab": {
@@ -29425,6 +29612,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "bac": {
@@ -29434,6 +29622,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "bad": {
@@ -29443,6 +29632,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "bae": {
@@ -29452,6 +29642,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "baf": {
@@ -29461,6 +29652,7 @@
       "classSpecific": "bar",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "bar"
     },
     "pab": {
@@ -29470,6 +29662,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pac": {
@@ -29479,6 +29672,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pad": {
@@ -29488,6 +29682,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "pae": {
@@ -29497,6 +29692,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "paf": {
@@ -29506,6 +29702,7 @@
       "classSpecific": "pal",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "neb": {
@@ -29515,6 +29712,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29525,6 +29723,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29535,6 +29734,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29545,6 +29745,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29555,6 +29756,7 @@
       "classSpecific": "nec",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec",
       "skillTabs": []
     },
@@ -29565,6 +29767,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29575,6 +29778,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29585,6 +29789,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29595,6 +29800,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29605,6 +29811,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29615,6 +29822,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29625,6 +29833,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29635,6 +29844,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29645,6 +29855,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29655,6 +29866,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29665,6 +29877,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29675,6 +29888,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29685,6 +29899,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29695,6 +29910,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29705,6 +29921,7 @@
       "classSpecific": "war",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war",
       "skillTabs": []
     },
@@ -29714,7 +29931,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 3, 4]
     },
     "p02": {
       "level": 52,
@@ -29723,6 +29941,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "p03": {
@@ -29731,7 +29950,8 @@
       "types": ["helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "p05": {
       "level": 36,
@@ -29739,7 +29959,8 @@
       "types": ["tors", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "p06": {
       "level": 52,
@@ -29747,7 +29968,8 @@
       "types": ["circ", "helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [1, 2, 2]
     },
     "p07": {
       "level": 37,
@@ -29756,6 +29978,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "p08": {
@@ -29764,7 +29987,8 @@
       "types": ["circ", "helm", "armo"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [1, 2, 3]
     },
     "p11": {
       "level": 22,
@@ -29773,6 +29997,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "p12": {
@@ -29782,6 +30007,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "skillTabs": []
     },
     "p13": {
@@ -29791,6 +30017,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "p23": {
@@ -29800,6 +30027,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "p24": {
@@ -29809,6 +30037,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "p25": {
@@ -29818,6 +30047,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "skillTabs": []
     },
     "p26": {
@@ -29827,6 +30057,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
       "skillTabs": []
     },
     "p27": {
@@ -29835,7 +30066,8 @@
       "types": ["shie", "shld", "armo", "seco"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 3, 4]
     },
     "elx": {
       "level": 21,
@@ -29843,7 +30075,8 @@
       "types": ["elix", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hpo": {
       "level": 1,
@@ -29851,7 +30084,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mpo": {
       "level": 1,
@@ -29859,7 +30093,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hpf": {
       "level": 1,
@@ -29867,7 +30102,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mpf": {
       "level": 1,
@@ -29875,7 +30111,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "vps": {
       "level": 1,
@@ -29883,7 +30120,8 @@
       "types": ["spot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "yps": {
       "level": 1,
@@ -29891,7 +30129,8 @@
       "types": ["apot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "rvs": {
       "level": 1,
@@ -29899,7 +30138,8 @@
       "types": ["rpot", "hpot", "poti", "misc", "mpot"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "rvl": {
       "level": 1,
@@ -29907,7 +30147,8 @@
       "types": ["rpot", "hpot", "poti", "misc", "mpot"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "wms": {
       "level": 1,
@@ -29915,7 +30156,8 @@
       "types": ["wpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tbk": {
       "level": 1,
@@ -29923,7 +30165,8 @@
       "types": ["book", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ibk": {
       "level": 1,
@@ -29931,7 +30174,8 @@
       "types": ["book", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "amu": {
       "level": 1,
@@ -29939,7 +30183,8 @@
       "types": ["amul", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 1
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "vip": {
       "level": 15,
@@ -29947,7 +30192,8 @@
       "types": ["amul", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "rin": {
       "level": 1,
@@ -29955,7 +30201,8 @@
       "types": ["ring", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 1
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gld": {
       "level": 1,
@@ -29963,7 +30210,8 @@
       "types": ["gold", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bks": {
       "level": 1,
@@ -29971,7 +30219,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bkd": {
       "level": 1,
@@ -29979,7 +30228,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "aqv": {
       "level": 1,
@@ -29987,7 +30237,8 @@
       "types": ["bowq", "misl", "misc", "seco"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tch": {
       "level": 1,
@@ -29995,7 +30246,8 @@
       "types": ["torc", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cqv": {
       "level": 1,
@@ -30003,7 +30255,8 @@
       "types": ["xboq", "misl", "misc", "seco"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tsc": {
       "level": 1,
@@ -30011,7 +30264,8 @@
       "types": ["scro", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "isc": {
       "level": 1,
@@ -30019,7 +30273,8 @@
       "types": ["scro", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hrt": {
       "level": 1,
@@ -30027,7 +30282,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "brz": {
       "level": 1,
@@ -30035,7 +30291,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "jaw": {
       "level": 1,
@@ -30043,7 +30300,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "eyz": {
       "level": 1,
@@ -30051,7 +30309,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hrn": {
       "level": 1,
@@ -30059,7 +30318,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tal": {
       "level": 1,
@@ -30067,7 +30327,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "flg": {
       "level": 1,
@@ -30075,7 +30336,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "fng": {
       "level": 1,
@@ -30083,7 +30345,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "qll": {
       "level": 1,
@@ -30091,7 +30354,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "sol": {
       "level": 1,
@@ -30099,7 +30363,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "scz": {
       "level": 1,
@@ -30107,7 +30372,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "spe": {
       "level": 1,
@@ -30115,7 +30381,8 @@
       "types": ["body", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "key": {
       "level": 1,
@@ -30123,7 +30390,8 @@
       "types": ["key", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "luv": {
       "level": 1,
@@ -30131,7 +30399,8 @@
       "types": ["key", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xyz": {
       "level": 1,
@@ -30139,7 +30408,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "j34": {
       "level": 1,
@@ -30147,7 +30417,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "g34": {
       "level": 1,
@@ -30155,7 +30426,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bbb": {
       "level": 1,
@@ -30163,7 +30435,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "box": {
       "level": 1,
@@ -30171,7 +30444,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tr1": {
       "level": 1,
@@ -30179,7 +30453,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mss": {
       "level": 1,
@@ -30187,7 +30462,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ass": {
       "level": 1,
@@ -30195,7 +30471,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "qey": {
       "level": 1,
@@ -30203,7 +30480,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "qhr": {
       "level": 1,
@@ -30211,7 +30489,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "qbr": {
       "level": 1,
@@ -30219,7 +30498,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ear": {
       "level": 1,
@@ -30227,7 +30507,8 @@
       "types": ["play", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gcv": {
       "level": 1,
@@ -30235,7 +30516,8 @@
       "types": ["gema", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gfv": {
       "level": 1,
@@ -30243,7 +30525,8 @@
       "types": ["gema", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gsv": {
       "level": 1,
@@ -30251,7 +30534,8 @@
       "types": ["gema", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gzv": {
       "level": 1,
@@ -30259,7 +30543,8 @@
       "types": ["gema", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gpv": {
       "level": 1,
@@ -30267,7 +30552,8 @@
       "types": ["gema", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gcy": {
       "level": 1,
@@ -30275,7 +30561,8 @@
       "types": ["gemt", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gfy": {
       "level": 1,
@@ -30283,7 +30570,8 @@
       "types": ["gemt", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gsy": {
       "level": 1,
@@ -30291,7 +30579,8 @@
       "types": ["gemt", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gly": {
       "level": 1,
@@ -30299,7 +30588,8 @@
       "types": ["gemt", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gpy": {
       "level": 1,
@@ -30307,7 +30597,8 @@
       "types": ["gemt", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gcb": {
       "level": 1,
@@ -30315,7 +30606,8 @@
       "types": ["gems", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gfb": {
       "level": 1,
@@ -30323,7 +30615,8 @@
       "types": ["gems", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gsb": {
       "level": 1,
@@ -30331,7 +30624,8 @@
       "types": ["gems", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "glb": {
       "level": 1,
@@ -30339,7 +30633,8 @@
       "types": ["gems", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gpb": {
       "level": 1,
@@ -30347,7 +30642,8 @@
       "types": ["gems", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gcg": {
       "level": 1,
@@ -30355,7 +30651,8 @@
       "types": ["geme", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gfg": {
       "level": 1,
@@ -30363,7 +30660,8 @@
       "types": ["geme", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gsg": {
       "level": 1,
@@ -30371,7 +30669,8 @@
       "types": ["geme", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "glg": {
       "level": 1,
@@ -30379,7 +30678,8 @@
       "types": ["geme", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gpg": {
       "level": 1,
@@ -30387,7 +30687,8 @@
       "types": ["geme", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gcr": {
       "level": 1,
@@ -30395,7 +30696,8 @@
       "types": ["gemr", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gfr": {
       "level": 1,
@@ -30403,7 +30705,8 @@
       "types": ["gemr", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gsr": {
       "level": 1,
@@ -30411,7 +30714,8 @@
       "types": ["gemr", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "glr": {
       "level": 1,
@@ -30419,7 +30723,8 @@
       "types": ["gemr", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gpr": {
       "level": 1,
@@ -30427,7 +30732,8 @@
       "types": ["gemr", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gcw": {
       "level": 1,
@@ -30435,7 +30741,8 @@
       "types": ["gemd", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gfw": {
       "level": 1,
@@ -30443,7 +30750,8 @@
       "types": ["gemd", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gsw": {
       "level": 1,
@@ -30451,7 +30759,8 @@
       "types": ["gemd", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "glw": {
       "level": 1,
@@ -30459,7 +30768,8 @@
       "types": ["gemd", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "gpw": {
       "level": 1,
@@ -30467,7 +30777,8 @@
       "types": ["gemd", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hp1": {
       "level": 1,
@@ -30475,7 +30786,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hp2": {
       "level": 1,
@@ -30483,7 +30795,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hp3": {
       "level": 1,
@@ -30491,7 +30804,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hp4": {
       "level": 1,
@@ -30499,7 +30813,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hp5": {
       "level": 1,
@@ -30507,7 +30822,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mp1": {
       "level": 1,
@@ -30515,7 +30831,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mp2": {
       "level": 1,
@@ -30523,7 +30840,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mp3": {
       "level": 1,
@@ -30531,7 +30849,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mp4": {
       "level": 1,
@@ -30539,7 +30858,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mp5": {
       "level": 1,
@@ -30547,7 +30867,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "skc": {
       "level": 1,
@@ -30555,7 +30876,8 @@
       "types": ["gemz", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "skf": {
       "level": 1,
@@ -30563,7 +30885,8 @@
       "types": ["gemz", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "sku": {
       "level": 1,
@@ -30571,7 +30894,8 @@
       "types": ["gemz", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "skl": {
       "level": 1,
@@ -30579,7 +30903,8 @@
       "types": ["gemz", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "skz": {
       "level": 1,
@@ -30587,7 +30912,8 @@
       "types": ["gemz", "gem", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hrb": {
       "level": 3,
@@ -30595,7 +30921,8 @@
       "types": ["herb", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cm1": {
       "level": 28,
@@ -30603,7 +30930,8 @@
       "types": ["scha", "char", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cm2": {
       "level": 14,
@@ -30611,7 +30939,8 @@
       "types": ["mcha", "char", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cm3": {
       "level": 1,
@@ -30619,7 +30948,8 @@
       "types": ["lcha", "char", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "rps": {
       "level": 1,
@@ -30627,7 +30957,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "rpl": {
       "level": 1,
@@ -30635,7 +30966,8 @@
       "types": ["hpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bps": {
       "level": 1,
@@ -30643,7 +30975,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bpl": {
       "level": 1,
@@ -30651,7 +30984,8 @@
       "types": ["mpot", "poti", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r01": {
       "level": 11,
@@ -30659,7 +30993,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r02": {
       "level": 11,
@@ -30667,7 +31002,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r03": {
       "level": 13,
@@ -30675,7 +31011,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r04": {
       "level": 13,
@@ -30683,7 +31020,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r05": {
       "level": 15,
@@ -30691,7 +31029,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r06": {
       "level": 15,
@@ -30699,7 +31038,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r07": {
       "level": 17,
@@ -30707,7 +31047,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r08": {
       "level": 19,
@@ -30715,7 +31056,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r09": {
       "level": 21,
@@ -30723,7 +31065,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r10": {
       "level": 23,
@@ -30731,7 +31074,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r11": {
       "level": 25,
@@ -30739,7 +31083,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r12": {
       "level": 27,
@@ -30747,7 +31092,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r13": {
       "level": 29,
@@ -30755,7 +31101,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r14": {
       "level": 31,
@@ -30763,7 +31110,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r15": {
       "level": 33,
@@ -30771,7 +31119,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r16": {
       "level": 35,
@@ -30779,7 +31128,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r17": {
       "level": 37,
@@ -30787,7 +31137,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r18": {
       "level": 39,
@@ -30795,7 +31146,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r19": {
       "level": 41,
@@ -30803,7 +31155,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r20": {
       "level": 43,
@@ -30811,7 +31164,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r21": {
       "level": 45,
@@ -30819,7 +31173,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r22": {
       "level": 47,
@@ -30827,7 +31182,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r23": {
       "level": 49,
@@ -30835,7 +31191,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r24": {
       "level": 51,
@@ -30843,7 +31200,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r25": {
       "level": 53,
@@ -30851,7 +31209,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r26": {
       "level": 55,
@@ -30859,7 +31218,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r27": {
       "level": 57,
@@ -30867,7 +31227,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r28": {
       "level": 59,
@@ -30875,7 +31236,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r29": {
       "level": 61,
@@ -30883,7 +31245,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r30": {
       "level": 63,
@@ -30891,7 +31254,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r31": {
       "level": 65,
@@ -30899,7 +31263,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r32": {
       "level": 67,
@@ -30907,7 +31272,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "r33": {
       "level": 69,
@@ -30915,7 +31281,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "jew": {
       "level": 1,
@@ -30923,7 +31290,8 @@
       "types": ["jewl", "sock", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ice": {
       "level": 1,
@@ -30931,7 +31299,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "0sc": {
       "level": 1,
@@ -30939,7 +31308,8 @@
       "types": ["scro", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tr2": {
       "level": 1,
@@ -30947,7 +31317,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "pk1": {
       "level": 1,
@@ -30955,7 +31326,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "pk2": {
       "level": 1,
@@ -30963,7 +31335,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "pk3": {
       "level": 1,
@@ -30971,7 +31344,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "dhn": {
       "level": 1,
@@ -30979,7 +31353,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bey": {
       "level": 1,
@@ -30987,7 +31362,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "mbr": {
       "level": 1,
@@ -30995,7 +31371,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "toa": {
       "level": 1,
@@ -31003,7 +31380,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tes": {
       "level": 1,
@@ -31011,7 +31389,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ceh": {
       "level": 1,
@@ -31019,7 +31398,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bet": {
       "level": 1,
@@ -31027,7 +31407,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "fed": {
       "level": 1,
@@ -31035,7 +31416,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "std": {
       "level": 90,
@@ -31043,7 +31425,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xa1": {
       "level": 75,
@@ -31051,7 +31434,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xa2": {
       "level": 75,
@@ -31059,7 +31443,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xa3": {
       "level": 75,
@@ -31067,7 +31452,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xa4": {
       "level": 75,
@@ -31075,7 +31461,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "xa5": {
       "level": 75,
@@ -31083,7 +31470,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ua1": {
       "level": 1,
@@ -31091,7 +31479,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ua2": {
       "level": 1,
@@ -31099,7 +31488,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ua3": {
       "level": 1,
@@ -31107,7 +31497,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ua4": {
       "level": 1,
@@ -31115,7 +31506,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ua5": {
       "level": 1,
@@ -31123,7 +31515,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "um1": {
       "level": 1,
@@ -31131,7 +31524,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "um2": {
       "level": 1,
@@ -31139,7 +31533,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "um3": {
       "level": 1,
@@ -31147,7 +31542,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "um4": {
       "level": 1,
@@ -31155,7 +31551,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "um5": {
       "level": 1,
@@ -31163,7 +31560,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "um6": {
       "level": 1,
@@ -31171,7 +31569,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cjw": {
       "level": 1,
@@ -31179,7 +31578,8 @@
       "types": ["cjwl", "jewl", "sock", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cs2": {
       "level": 1,
@@ -31187,7 +31587,8 @@
       "types": ["csch", "char", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cm4": {
       "level": 1,
@@ -31195,7 +31596,8 @@
       "types": ["lcha", "char", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bg1": {
       "level": 1,
@@ -31203,7 +31605,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bg2": {
       "level": 1,
@@ -31211,7 +31614,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "04r": {
       "level": 13,
@@ -31219,7 +31623,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "14r": {
       "level": 31,
@@ -31227,7 +31632,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "29r": {
       "level": 61,
@@ -31235,7 +31641,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "32r": {
       "level": 67,
@@ -31243,7 +31650,8 @@
       "types": ["rune", "sock", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cm5": {
       "level": 1,
@@ -31251,7 +31659,8 @@
       "types": ["scha", "char", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "fin": {
       "level": 1,
@@ -31259,7 +31668,8 @@
       "types": ["ring", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 1
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cr1": {
       "level": 1,
@@ -31267,7 +31677,8 @@
       "types": ["misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cr2": {
       "level": 1,
@@ -31275,7 +31686,8 @@
       "types": ["misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "cr3": {
       "level": 1,
@@ -31283,7 +31695,8 @@
       "types": ["misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "fmu": {
       "level": 1,
@@ -31291,7 +31704,8 @@
       "types": ["amul", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 1
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "jwd": {
       "level": 1,
@@ -31299,7 +31713,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "sth": {
       "level": 90,
@@ -31307,7 +31722,8 @@
       "types": ["GBAG", "BAG"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p14": {
       "level": 80,
@@ -31315,7 +31731,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p15": {
       "level": 1,
@@ -31323,7 +31740,8 @@
       "types": ["amul", "misc"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 1
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p17": {
       "level": 1,
@@ -31331,7 +31749,8 @@
       "types": ["elix", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p18": {
       "level": 1,
@@ -31339,7 +31758,8 @@
       "types": ["elix", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p19": {
       "level": 1,
@@ -31347,7 +31767,8 @@
       "types": ["elix", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p20": {
       "level": 1,
@@ -31355,7 +31776,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p21": {
       "level": 1,
@@ -31363,7 +31785,8 @@
       "types": ["ques"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "p22": {
       "level": 1,
@@ -31371,7 +31794,8 @@
       "types": ["elix", "misc"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hax": {
       "level": 3,
@@ -31379,7 +31803,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "axe": {
       "level": 7,
@@ -31387,7 +31812,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4]
     },
     "2ax": {
       "level": 13,
@@ -31395,7 +31821,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "mpi": {
       "level": 19,
@@ -31403,7 +31830,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "wax": {
       "level": 25,
@@ -31411,7 +31839,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "lax": {
       "level": 6,
@@ -31419,7 +31848,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4]
     },
     "bax": {
       "level": 12,
@@ -31427,7 +31857,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "btx": {
       "level": 17,
@@ -31435,7 +31866,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "gax": {
       "level": 23,
@@ -31443,7 +31875,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "gix": {
       "level": 27,
@@ -31451,7 +31884,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "wnd": {
       "level": 2,
@@ -31460,6 +31894,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 1,
+      "socketsByLevel": [1, 1, 1],
       "staffClass": "nec"
     },
     "ywn": {
@@ -31469,6 +31904,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 1,
+      "socketsByLevel": [1, 1, 1],
       "staffClass": "nec"
     },
     "bwn": {
@@ -31478,6 +31914,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "gwn": {
@@ -31487,6 +31924,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "clb": {
@@ -31495,7 +31933,8 @@
       "types": ["club", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "scp": {
       "level": 3,
@@ -31504,6 +31943,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "pal"
     },
     "gsc": {
@@ -31513,6 +31953,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "staffClass": "pal"
     },
     "wsp": {
@@ -31522,6 +31963,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 5, 5],
       "staffClass": "pal"
     },
     "spc": {
@@ -31530,7 +31972,8 @@
       "types": ["club", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "mac": {
       "level": 8,
@@ -31538,7 +31981,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "mst": {
       "level": 13,
@@ -31546,7 +31990,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "fla": {
       "level": 19,
@@ -31554,7 +31999,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "whm": {
       "level": 25,
@@ -31562,7 +32008,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "mau": {
       "level": 21,
@@ -31570,7 +32017,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "gma": {
       "level": 32,
@@ -31578,7 +32026,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "ssd": {
       "level": 1,
@@ -31586,7 +32035,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "scm": {
       "level": 5,
@@ -31594,7 +32044,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "sbr": {
       "level": 8,
@@ -31602,7 +32053,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "flc": {
       "level": 11,
@@ -31610,7 +32062,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "crs": {
       "level": 11,
@@ -31618,7 +32071,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "bsd": {
       "level": 15,
@@ -31626,7 +32080,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "lsd": {
       "level": 20,
@@ -31634,7 +32089,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "wsd": {
       "level": 27,
@@ -31642,7 +32098,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "2hs": {
       "level": 10,
@@ -31650,7 +32107,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "clm": {
       "level": 17,
@@ -31658,7 +32116,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "gis": {
       "level": 21,
@@ -31666,7 +32125,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "bsw": {
       "level": 24,
@@ -31674,7 +32134,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "flb": {
       "level": 27,
@@ -31682,7 +32143,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "gsd": {
       "level": 33,
@@ -31690,7 +32152,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "dgr": {
       "level": 3,
@@ -31699,6 +32162,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 1,
+      "socketsByLevel": [1, 1, 1],
       "staffClass": "war"
     },
     "dir": {
@@ -31708,6 +32172,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 1,
+      "socketsByLevel": [1, 1, 1],
       "staffClass": "war"
     },
     "kri": {
@@ -31717,6 +32182,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "war"
     },
     "bld": {
@@ -31726,6 +32192,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "war"
     },
     "tkf": {
@@ -31734,7 +32201,8 @@
       "types": ["tkni", "comb", "mele", "weap", "thro", "knif", "blde"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tax": {
       "level": 7,
@@ -31742,7 +32210,8 @@
       "types": ["taxe", "comb", "mele", "weap", "thro", "axe"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bkf": {
       "level": 13,
@@ -31750,7 +32219,8 @@
       "types": ["tkni", "comb", "mele", "weap", "thro", "knif", "blde"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "bal": {
       "level": 16,
@@ -31758,7 +32228,8 @@
       "types": ["taxe", "comb", "mele", "weap", "thro", "axe"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "jav": {
       "level": 1,
@@ -31766,7 +32237,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "pil": {
       "level": 10,
@@ -31774,7 +32246,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "ssp": {
       "level": 15,
@@ -31782,7 +32255,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "glv": {
       "level": 23,
@@ -31790,7 +32264,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "tsp": {
       "level": 29,
@@ -31798,7 +32273,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "spr": {
       "level": 5,
@@ -31806,7 +32282,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "tri": {
       "level": 9,
@@ -31814,7 +32291,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "brn": {
       "level": 16,
@@ -31822,7 +32300,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "spt": {
       "level": 20,
@@ -31830,7 +32309,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "pik": {
       "level": 24,
@@ -31838,7 +32318,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "bar": {
       "level": 5,
@@ -31846,7 +32327,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "vou": {
       "level": 11,
@@ -31854,7 +32336,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "scy": {
       "level": 15,
@@ -31862,7 +32345,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "pax": {
       "level": 21,
@@ -31870,7 +32354,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "hal": {
       "level": 29,
@@ -31878,7 +32363,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "wsc": {
       "level": 34,
@@ -31886,7 +32372,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "sst": {
       "level": 1,
@@ -31895,6 +32382,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor"
     },
     "lst": {
@@ -31904,6 +32392,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "staffClass": "sor"
     },
     "cst": {
@@ -31913,6 +32402,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4],
       "staffClass": "sor"
     },
     "bst": {
@@ -31922,6 +32412,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4],
       "staffClass": "sor"
     },
     "wst": {
@@ -31931,6 +32422,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [5, 6, 6],
       "staffClass": "sor"
     },
     "sbw": {
@@ -31939,7 +32431,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
+      "noDurability": true
     },
     "hbw": {
       "level": 5,
@@ -31947,7 +32441,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "lbw": {
       "level": 8,
@@ -31955,7 +32451,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "cbw": {
       "level": 12,
@@ -31963,7 +32461,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "sbb": {
       "level": 18,
@@ -31971,7 +32471,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "lbb": {
       "level": 23,
@@ -31979,7 +32481,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "swb": {
       "level": 27,
@@ -31987,7 +32491,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "lwb": {
       "level": 31,
@@ -31995,7 +32501,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "lxb": {
       "level": 6,
@@ -32003,7 +32511,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
+      "noDurability": true
     },
     "mxb": {
       "level": 15,
@@ -32011,7 +32521,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "hxb": {
       "level": 24,
@@ -32019,7 +32531,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "rxb": {
       "level": 33,
@@ -32027,7 +32541,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "gps": {
       "level": 32,
@@ -32035,7 +32551,9 @@
       "types": ["tpot", "thro", "weap"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
+      "noDurability": true
     },
     "ops": {
       "level": 28,
@@ -32043,7 +32561,9 @@
       "types": ["tpot", "thro", "weap"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
+      "noDurability": true
     },
     "gpm": {
       "level": 20,
@@ -32051,7 +32571,9 @@
       "types": ["tpot", "thro", "weap"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
+      "noDurability": true
     },
     "opm": {
       "level": 16,
@@ -32059,7 +32581,9 @@
       "types": ["tpot", "thro", "weap"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
+      "noDurability": true
     },
     "gpl": {
       "level": 8,
@@ -32067,7 +32591,9 @@
       "types": ["tpot", "thro", "weap"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
+      "noDurability": true
     },
     "opl": {
       "level": 4,
@@ -32075,7 +32601,9 @@
       "types": ["tpot", "thro", "weap"],
       "classSpecific": "",
       "rare": false,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
+      "noDurability": true
     },
     "d33": {
       "level": 1,
@@ -32084,6 +32612,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
       "staffClass": "war"
     },
     "g33": {
@@ -32093,6 +32622,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
       "staffClass": "war"
     },
     "leg": {
@@ -32101,7 +32631,8 @@
       "types": ["club", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "hdm": {
       "level": 1,
@@ -32109,7 +32640,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "hfh": {
       "level": 1,
@@ -32117,7 +32649,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "hst": {
       "level": 1,
@@ -32126,6 +32659,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
       "staffClass": "sor"
     },
     "msf": {
@@ -32135,6 +32669,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
       "staffClass": "sor"
     },
     "9ha": {
@@ -32143,7 +32678,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9ax": {
       "level": 34,
@@ -32151,7 +32687,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4]
     },
     "92a": {
       "level": 39,
@@ -32159,7 +32696,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "9mp": {
       "level": 43,
@@ -32167,7 +32705,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "9wa": {
       "level": 48,
@@ -32175,7 +32714,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "9la": {
       "level": 34,
@@ -32183,7 +32723,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4]
     },
     "9ba": {
       "level": 38,
@@ -32191,7 +32732,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "9bt": {
       "level": 42,
@@ -32199,7 +32741,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "9ga": {
       "level": 46,
@@ -32207,7 +32750,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "9gi": {
       "level": 51,
@@ -32215,7 +32759,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "9wn": {
       "level": 31,
@@ -32224,6 +32769,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 1,
+      "socketsByLevel": [1, 1, 1],
       "staffClass": "nec"
     },
     "9yw": {
@@ -32233,6 +32779,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "9bw": {
@@ -32242,6 +32789,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "9gw": {
@@ -32251,6 +32799,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "9cl": {
@@ -32259,7 +32808,8 @@
       "types": ["club", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9sc": {
       "level": 31,
@@ -32268,6 +32818,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "pal"
     },
     "9qs": {
@@ -32277,6 +32828,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "staffClass": "pal"
     },
     "9ws": {
@@ -32286,6 +32838,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 5, 5],
       "staffClass": "pal"
     },
     "9sp": {
@@ -32294,7 +32847,8 @@
       "types": ["club", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "9ma": {
       "level": 35,
@@ -32302,7 +32856,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9mt": {
       "level": 39,
@@ -32310,7 +32865,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "9fl": {
       "level": 43,
@@ -32318,7 +32874,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "9wh": {
       "level": 48,
@@ -32326,7 +32883,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9m9": {
       "level": 45,
@@ -32334,7 +32892,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "9gm": {
       "level": 53,
@@ -32342,7 +32901,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "9ss": {
       "level": 30,
@@ -32350,7 +32910,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9sm": {
       "level": 43,
@@ -32358,7 +32919,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9sb": {
       "level": 35,
@@ -32366,7 +32928,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9fc": {
       "level": 37,
@@ -32374,7 +32937,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9cr": {
       "level": 37,
@@ -32382,7 +32946,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "9bs": {
       "level": 40,
@@ -32390,7 +32955,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9ls": {
       "level": 44,
@@ -32398,7 +32964,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9wd": {
       "level": 49,
@@ -32406,7 +32973,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "92h": {
       "level": 37,
@@ -32414,7 +32982,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "9cm": {
       "level": 42,
@@ -32422,7 +32991,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9gs": {
       "level": 45,
@@ -32430,7 +33000,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9b9": {
       "level": 48,
@@ -32438,7 +33009,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9fb": {
       "level": 49,
@@ -32446,7 +33018,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "9gd": {
       "level": 54,
@@ -32454,7 +33027,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "9dg": {
       "level": 31,
@@ -32463,6 +33037,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war"
     },
     "9di": {
@@ -32472,6 +33047,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war"
     },
     "9kr": {
@@ -32481,6 +33057,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "war"
     },
     "9bl": {
@@ -32490,6 +33067,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "war"
     },
     "9tk": {
@@ -32498,7 +33076,8 @@
       "types": ["tkni", "comb", "mele", "weap", "thro", "knif", "blde"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9ta": {
       "level": 34,
@@ -32506,7 +33085,8 @@
       "types": ["taxe", "comb", "mele", "weap", "thro", "axe"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9bk": {
       "level": 39,
@@ -32514,7 +33094,8 @@
       "types": ["tkni", "comb", "mele", "weap", "thro", "knif", "blde"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9b8": {
       "level": 41,
@@ -32522,7 +33103,8 @@
       "types": ["taxe", "comb", "mele", "weap", "thro", "axe"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9ja": {
       "level": 30,
@@ -32530,7 +33112,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9pi": {
       "level": 37,
@@ -32538,7 +33121,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9s9": {
       "level": 40,
@@ -32546,7 +33130,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9gl": {
       "level": 46,
@@ -32554,7 +33139,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9ts": {
       "level": 51,
@@ -32562,7 +33148,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "9sr": {
       "level": 33,
@@ -32570,7 +33157,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "9tr": {
       "level": 36,
@@ -32578,7 +33166,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9br": {
       "level": 41,
@@ -32586,7 +33175,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "9st": {
       "level": 44,
@@ -32594,7 +33184,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "9p9": {
       "level": 47,
@@ -32602,7 +33193,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "9b7": {
       "level": 33,
@@ -32610,7 +33202,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "9vo": {
       "level": 37,
@@ -32618,7 +33211,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "9s8": {
       "level": 40,
@@ -32626,7 +33220,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "9pa": {
       "level": 35,
@@ -32634,7 +33229,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "9h9": {
       "level": 51,
@@ -32642,7 +33238,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "9wc": {
       "level": 55,
@@ -32650,7 +33247,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "8ss": {
       "level": 30,
@@ -32659,6 +33257,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor"
     },
     "8ls": {
@@ -32668,6 +33267,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "staffClass": "sor"
     },
     "8cs": {
@@ -32677,6 +33277,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4],
       "staffClass": "sor"
     },
     "8bs": {
@@ -32686,6 +33287,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4],
       "staffClass": "sor"
     },
     "8ws": {
@@ -32695,6 +33297,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [5, 6, 6],
       "staffClass": "sor"
     },
     "8sb": {
@@ -32703,7 +33306,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
+      "noDurability": true
     },
     "8hb": {
       "level": 33,
@@ -32711,7 +33316,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "8lb": {
       "level": 35,
@@ -32719,7 +33326,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "8cb": {
       "level": 39,
@@ -32727,7 +33336,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "8s8": {
       "level": 43,
@@ -32735,7 +33346,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "8l8": {
       "level": 46,
@@ -32743,7 +33356,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "8sw": {
       "level": 49,
@@ -32751,7 +33366,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "8lw": {
       "level": 52,
@@ -32759,7 +33376,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "8lx": {
       "level": 34,
@@ -32767,7 +33386,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
+      "noDurability": true
     },
     "8mx": {
       "level": 40,
@@ -32775,7 +33396,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "8hx": {
       "level": 47,
@@ -32783,7 +33406,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "8rx": {
       "level": 54,
@@ -32791,7 +33416,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "qf1": {
       "level": 1,
@@ -32799,7 +33426,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "qf2": {
       "level": 1,
@@ -32807,7 +33435,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "ktr": {
       "level": 1,
@@ -32815,7 +33444,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "wrb": {
       "level": 9,
@@ -32823,7 +33453,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "axf": {
       "level": 12,
@@ -32831,7 +33462,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "ces": {
       "level": 15,
@@ -32839,7 +33471,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "clw": {
       "level": 18,
@@ -32847,7 +33480,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3]
     },
     "btl": {
       "level": 21,
@@ -32855,7 +33489,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3]
     },
     "skr": {
       "level": 24,
@@ -32863,7 +33498,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3]
     },
     "9ar": {
       "level": 28,
@@ -32871,7 +33507,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3]
     },
     "9wb": {
       "level": 32,
@@ -32879,7 +33516,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9xf": {
       "level": 36,
@@ -32887,7 +33525,8 @@
       "types": ["h2h", "mele", "weap", "assn", "clas"],
       "classSpecific": "ass",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "9cs": {
       "level": 41,
@@ -32896,6 +33535,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "ass"
     },
     "9lw": {
@@ -32905,6 +33545,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "9tw": {
@@ -32914,6 +33555,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "9qr": {
@@ -32923,6 +33565,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "7ar": {
@@ -32932,6 +33575,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "7wb": {
@@ -32941,6 +33585,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "7xf": {
@@ -32950,6 +33595,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "ass"
     },
     "7cs": {
@@ -32959,6 +33605,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "ass"
     },
     "7lw": {
@@ -32968,6 +33615,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "7tw": {
@@ -32977,6 +33625,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "7qr": {
@@ -32986,6 +33635,7 @@
       "classSpecific": "ass",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "ass"
     },
     "7ha": {
@@ -32994,7 +33644,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "7ax": {
       "level": 61,
@@ -33002,7 +33653,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4]
     },
     "72a": {
       "level": 70,
@@ -33010,7 +33662,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "7mp": {
       "level": 79,
@@ -33018,7 +33671,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "7wa": {
       "level": 85,
@@ -33026,7 +33680,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "7la": {
       "level": 57,
@@ -33034,7 +33689,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4]
     },
     "7ba": {
       "level": 65,
@@ -33042,7 +33698,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "7bt": {
       "level": 73,
@@ -33050,7 +33707,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [4, 5, 5]
     },
     "7ga": {
       "level": 82,
@@ -33058,7 +33716,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "7gi": {
       "level": 85,
@@ -33066,7 +33725,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [4, 5, 6]
     },
     "7wn": {
       "level": 55,
@@ -33075,6 +33735,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "7yw": {
@@ -33084,6 +33745,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "7bw": {
@@ -33093,6 +33755,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "7gw": {
@@ -33102,6 +33765,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "nec"
     },
     "7cl": {
@@ -33110,7 +33774,8 @@
       "types": ["club", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "7sc": {
       "level": 62,
@@ -33119,6 +33784,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "pal"
     },
     "7qs": {
@@ -33128,6 +33794,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "staffClass": "pal"
     },
     "7ws": {
@@ -33137,6 +33804,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 5, 5],
       "staffClass": "pal"
     },
     "7sp": {
@@ -33145,7 +33813,8 @@
       "types": ["club", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "7ma": {
       "level": 63,
@@ -33153,7 +33822,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "7mt": {
       "level": 70,
@@ -33161,7 +33831,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "7fl": {
       "level": 76,
@@ -33169,7 +33840,8 @@
       "types": ["mace", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "7wh": {
       "level": 82,
@@ -33177,7 +33849,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7m7": {
       "level": 69,
@@ -33185,7 +33858,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "7gm": {
       "level": 85,
@@ -33193,7 +33867,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "7ss": {
       "level": 56,
@@ -33201,7 +33876,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "7sm": {
       "level": 61,
@@ -33209,7 +33885,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "7sb": {
       "level": 63,
@@ -33217,7 +33894,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "7fc": {
       "level": 69,
@@ -33225,7 +33903,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 2
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2]
     },
     "7cr": {
       "level": 73,
@@ -33233,7 +33912,10 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true,
+      "canUpgradeEthereal": true
     },
     "7bs": {
       "level": 78,
@@ -33241,7 +33923,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7ls": {
       "level": 82,
@@ -33249,7 +33932,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7wd": {
       "level": 85,
@@ -33257,7 +33941,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "72h": {
       "level": 59,
@@ -33265,7 +33950,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "7cm": {
       "level": 66,
@@ -33273,7 +33959,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7gs": {
       "level": 71,
@@ -33281,7 +33968,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7b7": {
       "level": 77,
@@ -33289,7 +33977,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7fb": {
       "level": 80,
@@ -33297,7 +33986,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "7gd": {
       "level": 85,
@@ -33305,7 +33995,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "7dg": {
       "level": 58,
@@ -33314,6 +34005,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war"
     },
     "7di": {
@@ -33323,6 +34015,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "war"
     },
     "7kr": {
@@ -33332,6 +34025,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "war"
     },
     "7bl": {
@@ -33341,6 +34035,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "war"
     },
     "7tk": {
@@ -33349,7 +34044,8 @@
       "types": ["tkni", "comb", "mele", "weap", "thro", "knif", "blde"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7ta": {
       "level": 56,
@@ -33357,7 +34053,8 @@
       "types": ["taxe", "comb", "mele", "weap", "thro", "axe"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7bk": {
       "level": 77,
@@ -33365,7 +34062,8 @@
       "types": ["tkni", "comb", "mele", "weap", "thro", "knif", "blde"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7b8": {
       "level": 80,
@@ -33373,7 +34071,8 @@
       "types": ["taxe", "comb", "mele", "weap", "thro", "axe"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7ja": {
       "level": 54,
@@ -33381,7 +34080,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7pi": {
       "level": 62,
@@ -33389,7 +34089,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7s7": {
       "level": 71,
@@ -33397,7 +34098,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7gl": {
       "level": 79,
@@ -33405,7 +34107,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7ts": {
       "level": 85,
@@ -33413,7 +34116,8 @@
       "types": ["jave", "comb", "mele", "weap", "thro", "spea", "sppl"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 0
+      "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0]
     },
     "7sr": {
       "level": 58,
@@ -33421,7 +34125,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "7tr": {
       "level": 66,
@@ -33429,7 +34134,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7br": {
       "level": 74,
@@ -33437,7 +34143,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "7st": {
       "level": 83,
@@ -33445,7 +34152,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "7p7": {
       "level": 85,
@@ -33453,7 +34161,8 @@
       "types": ["spea", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "7o7": {
       "level": 60,
@@ -33461,7 +34170,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "7vo": {
       "level": 64,
@@ -33469,7 +34179,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "7s8": {
       "level": 71,
@@ -33477,7 +34188,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "7pa": {
       "level": 79,
@@ -33485,7 +34197,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5]
     },
     "7h7": {
       "level": 84,
@@ -33493,7 +34206,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "7wc": {
       "level": 85,
@@ -33501,7 +34215,8 @@
       "types": ["pole", "sppl", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "6ss": {
       "level": 58,
@@ -33510,6 +34225,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor"
     },
     "6ls": {
@@ -33519,6 +34235,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
       "staffClass": "sor"
     },
     "6cs": {
@@ -33528,6 +34245,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4],
       "staffClass": "sor"
     },
     "6bs": {
@@ -33537,6 +34255,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 4,
+      "socketsByLevel": [4, 4, 4],
       "staffClass": "sor"
     },
     "6ws": {
@@ -33546,6 +34265,7 @@
       "classSpecific": "",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [5, 6, 6],
       "staffClass": "sor"
     },
     "6sb": {
@@ -33554,7 +34274,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
+      "noDurability": true
     },
     "6hb": {
       "level": 60,
@@ -33562,7 +34284,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "6lb": {
       "level": 63,
@@ -33570,7 +34294,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "6cb": {
       "level": 68,
@@ -33578,7 +34304,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "6s7": {
       "level": 72,
@@ -33586,7 +34314,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "6l7": {
       "level": 77,
@@ -33594,7 +34324,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "6sw": {
       "level": 80,
@@ -33602,7 +34334,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "6lw": {
       "level": 85,
@@ -33610,7 +34344,9 @@
       "types": ["bow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "6lx": {
       "level": 57,
@@ -33618,7 +34354,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3],
+      "noDurability": true
     },
     "6mx": {
       "level": 67,
@@ -33626,7 +34364,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4],
+      "noDurability": true
     },
     "6hx": {
       "level": 75,
@@ -33634,7 +34374,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
+      "noDurability": true
     },
     "6rx": {
       "level": 84,
@@ -33642,7 +34384,9 @@
       "types": ["xbow", "miss", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 5
+      "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true
     },
     "ob1": {
       "level": 1,
@@ -33650,7 +34394,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33660,7 +34405,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33670,7 +34416,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33680,7 +34427,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33690,7 +34438,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33701,27 +34450,35 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true,
       "skillTabs": [
         {
           "tab": 0,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -33732,27 +34489,35 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true,
       "skillTabs": [
         {
           "tab": 0,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -33763,27 +34528,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -33794,27 +34566,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -33836,27 +34615,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -33866,7 +34652,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33876,7 +34663,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33886,7 +34674,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33896,7 +34685,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33906,7 +34696,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -33917,27 +34708,35 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true,
       "skillTabs": [
         {
           "tab": 0,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -33948,27 +34747,35 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true,
       "skillTabs": [
         {
           "tab": 0,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -33979,27 +34786,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34010,27 +34824,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34052,27 +34873,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34082,7 +34910,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -34092,7 +34921,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -34102,7 +34932,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -34112,7 +34943,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -34122,7 +34954,8 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 3,
+      "socketsByLevel": [2, 3, 3],
       "staffClass": "sor",
       "skillTabs": []
     },
@@ -34133,27 +34966,35 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true,
       "skillTabs": [
         {
           "tab": 0,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34164,27 +35005,35 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 5,
+      "socketsByLevel": [3, 4, 5],
+      "noDurability": true,
       "skillTabs": [
         {
           "tab": 0,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 0,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34195,27 +35044,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34226,27 +35082,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34268,27 +35131,34 @@
       "classSpecific": "ama",
       "rare": true,
       "maxSockets": 0,
+      "socketsByLevel": [0, 0, 0],
       "skillTabs": [
         {
           "tab": 2,
           "min": 1,
           "max": 1,
           "level": 1,
-          "requiredLevel": 15
+          "maxLevel": 0,
+          "requiredLevel": 15,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 2,
           "max": 2,
           "level": 40,
-          "requiredLevel": 30
+          "maxLevel": 0,
+          "requiredLevel": 30,
+          "rare": true
         },
         {
           "tab": 2,
           "min": 3,
           "max": 3,
           "level": 60,
-          "requiredLevel": 45
+          "maxLevel": 0,
+          "requiredLevel": 45,
+          "rare": false
         }
       ]
     },
@@ -34298,7 +35168,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 4
+      "maxSockets": 4,
+      "socketsByLevel": [3, 4, 4]
     },
     "p09": {
       "level": 79,
@@ -34306,7 +35177,8 @@
       "types": ["axe", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "p10": {
       "level": 21,
@@ -34314,7 +35186,8 @@
       "types": ["hamm", "blun", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 6
+      "maxSockets": 6,
+      "socketsByLevel": [3, 4, 6]
     },
     "p16": {
       "level": 79,
@@ -34322,7 +35195,8 @@
       "types": ["swor", "blde", "mele", "weap"],
       "classSpecific": "",
       "rare": true,
-      "maxSockets": 3
+      "maxSockets": 3,
+      "socketsByLevel": [3, 3, 3]
     },
     "p28": {
       "level": 17,
@@ -34330,9 +35204,792 @@
       "types": ["orb", "weap", "sorc", "clas"],
       "classSpecific": "sor",
       "rare": true,
-      "maxSockets": 4,
+      "maxSockets": 2,
+      "socketsByLevel": [2, 2, 2],
       "staffClass": "sor",
       "skillTabs": []
+    }
+  },
+  "staffSkills": {
+    "6": {
+      "tier": 1,
+      "itypes": ["miss"]
+    },
+    "7": {
+      "tier": 1,
+      "itypes": ["miss"]
+    },
+    "8": {
+      "tier": 1
+    },
+    "9": {
+      "tier": 1,
+      "itypes": ["spea", "miss"]
+    },
+    "10": {
+      "tier": 1,
+      "itypes": ["spea"]
+    },
+    "11": {
+      "tier": 2,
+      "itypes": ["miss"]
+    },
+    "12": {
+      "tier": 2,
+      "itypes": ["miss"]
+    },
+    "13": {
+      "tier": 2
+    },
+    "14": {
+      "tier": 2,
+      "itypes": ["spea"]
+    },
+    "15": {
+      "tier": 2,
+      "itypes": ["jave"]
+    },
+    "16": {
+      "tier": 3,
+      "itypes": ["miss"]
+    },
+    "17": {
+      "tier": 3
+    },
+    "18": {
+      "tier": 3
+    },
+    "19": {
+      "tier": 3,
+      "itypes": ["spea"]
+    },
+    "20": {
+      "tier": 3,
+      "itypes": ["jave"]
+    },
+    "21": {
+      "tier": 4,
+      "itypes": ["miss"]
+    },
+    "22": {
+      "tier": 4,
+      "itypes": ["miss"]
+    },
+    "23": {
+      "tier": 4,
+      "itypes": ["spea", "miss"]
+    },
+    "24": {
+      "tier": 4,
+      "itypes": ["spea"]
+    },
+    "25": {
+      "tier": 4,
+      "itypes": ["jave"]
+    },
+    "26": {
+      "tier": 5,
+      "itypes": ["miss"]
+    },
+    "27": {
+      "tier": 5,
+      "itypes": ["miss"]
+    },
+    "28": {
+      "tier": 5
+    },
+    "29": {
+      "tier": 5
+    },
+    "30": {
+      "tier": 5,
+      "itypes": ["spea"]
+    },
+    "31": {
+      "tier": 6,
+      "itypes": ["miss"]
+    },
+    "32": {
+      "tier": 6
+    },
+    "33": {
+      "tier": 6,
+      "itypes": ["miss"]
+    },
+    "34": {
+      "tier": 6,
+      "itypes": ["spea"]
+    },
+    "35": {
+      "tier": 6,
+      "itypes": ["jave"]
+    },
+    "36": {
+      "tier": 1
+    },
+    "37": {
+      "tier": 1
+    },
+    "38": {
+      "tier": 1
+    },
+    "39": {
+      "tier": 1
+    },
+    "40": {
+      "tier": 1
+    },
+    "41": {
+      "tier": 2
+    },
+    "42": {
+      "tier": 2
+    },
+    "43": {
+      "tier": 2
+    },
+    "44": {
+      "tier": 2
+    },
+    "45": {
+      "tier": 2
+    },
+    "46": {
+      "tier": 3
+    },
+    "47": {
+      "tier": 3
+    },
+    "48": {
+      "tier": 3
+    },
+    "49": {
+      "tier": 3
+    },
+    "50": {
+      "tier": 3
+    },
+    "51": {
+      "tier": 4
+    },
+    "52": {
+      "tier": 4
+    },
+    "53": {
+      "tier": 4
+    },
+    "54": {
+      "tier": 4
+    },
+    "55": {
+      "tier": 4
+    },
+    "56": {
+      "tier": 5
+    },
+    "57": {
+      "tier": 5
+    },
+    "58": {
+      "tier": 5
+    },
+    "59": {
+      "tier": 5
+    },
+    "60": {
+      "tier": 5
+    },
+    "61": {
+      "tier": 6
+    },
+    "62": {
+      "tier": 6
+    },
+    "63": {
+      "tier": 6
+    },
+    "64": {
+      "tier": 6
+    },
+    "65": {
+      "tier": 6
+    },
+    "66": {
+      "tier": 1
+    },
+    "67": {
+      "tier": 1
+    },
+    "68": {
+      "tier": 1
+    },
+    "69": {
+      "tier": 1
+    },
+    "70": {
+      "tier": 1
+    },
+    "71": {
+      "tier": 2
+    },
+    "72": {
+      "tier": 2
+    },
+    "73": {
+      "tier": 2,
+      "itypes": ["knif"]
+    },
+    "74": {
+      "tier": 2
+    },
+    "75": {
+      "tier": 2
+    },
+    "76": {
+      "tier": 3
+    },
+    "77": {
+      "tier": 3
+    },
+    "78": {
+      "tier": 3
+    },
+    "79": {
+      "tier": 3
+    },
+    "80": {
+      "tier": 3
+    },
+    "81": {
+      "tier": 4
+    },
+    "82": {
+      "tier": 4
+    },
+    "83": {
+      "tier": 4
+    },
+    "84": {
+      "tier": 4
+    },
+    "85": {
+      "tier": 4
+    },
+    "86": {
+      "tier": 5
+    },
+    "87": {
+      "tier": 5
+    },
+    "88": {
+      "tier": 5
+    },
+    "89": {
+      "tier": 5
+    },
+    "90": {
+      "tier": 5
+    },
+    "91": {
+      "tier": 6
+    },
+    "92": {
+      "tier": 6
+    },
+    "93": {
+      "tier": 6
+    },
+    "94": {
+      "tier": 6
+    },
+    "95": {
+      "tier": 6
+    },
+    "96": {
+      "tier": 1,
+      "itypes": ["mele"]
+    },
+    "97": {
+      "tier": 1,
+      "itypes": ["shld"]
+    },
+    "98": {
+      "tier": 1
+    },
+    "99": {
+      "tier": 1
+    },
+    "100": {
+      "tier": 1
+    },
+    "101": {
+      "tier": 2
+    },
+    "102": {
+      "tier": 2
+    },
+    "103": {
+      "tier": 2
+    },
+    "104": {
+      "tier": 2
+    },
+    "105": {
+      "tier": 2
+    },
+    "106": {
+      "tier": 3,
+      "itypes": ["mele"]
+    },
+    "107": {
+      "tier": 3,
+      "itypes": ["mele"]
+    },
+    "108": {
+      "tier": 3
+    },
+    "109": {
+      "tier": 3
+    },
+    "110": {
+      "tier": 3
+    },
+    "111": {
+      "tier": 4,
+      "itypes": ["mele"]
+    },
+    "112": {
+      "tier": 4
+    },
+    "113": {
+      "tier": 4
+    },
+    "114": {
+      "tier": 4
+    },
+    "115": {
+      "tier": 4
+    },
+    "116": {
+      "tier": 5
+    },
+    "117": {
+      "tier": 5,
+      "itypes": ["shld"]
+    },
+    "118": {
+      "tier": 5
+    },
+    "119": {
+      "tier": 5
+    },
+    "120": {
+      "tier": 5
+    },
+    "121": {
+      "tier": 6
+    },
+    "122": {
+      "tier": 6
+    },
+    "123": {
+      "tier": 6
+    },
+    "124": {
+      "tier": 6
+    },
+    "125": {
+      "tier": 6
+    },
+    "126": {
+      "tier": 1,
+      "itypes": ["mele"]
+    },
+    "127": {
+      "tier": 1
+    },
+    "128": {
+      "tier": 1
+    },
+    "129": {
+      "tier": 1
+    },
+    "130": {
+      "tier": 1
+    },
+    "131": {
+      "tier": 2
+    },
+    "132": {
+      "tier": 2
+    },
+    "133": {
+      "tier": 2,
+      "itypes": ["mele"]
+    },
+    "134": {
+      "tier": 2
+    },
+    "135": {
+      "tier": 2
+    },
+    "136": {
+      "tier": 3
+    },
+    "137": {
+      "tier": 3
+    },
+    "138": {
+      "tier": 3
+    },
+    "139": {
+      "tier": 3,
+      "itypes": ["mele"]
+    },
+    "140": {
+      "tier": 3,
+      "itypes": ["thro"]
+    },
+    "141": {
+      "tier": 4
+    },
+    "142": {
+      "tier": 4
+    },
+    "143": {
+      "tier": 4,
+      "itypes": ["mele"]
+    },
+    "144": {
+      "tier": 4,
+      "itypes": ["mele"]
+    },
+    "145": {
+      "tier": 4
+    },
+    "146": {
+      "tier": 5
+    },
+    "147": {
+      "tier": 5,
+      "itypes": ["mele"]
+    },
+    "148": {
+      "tier": 5
+    },
+    "149": {
+      "tier": 5
+    },
+    "150": {
+      "tier": 5
+    },
+    "151": {
+      "tier": 6,
+      "itypes": ["mele"]
+    },
+    "152": {
+      "tier": 6,
+      "itypes": ["mele"]
+    },
+    "153": {
+      "tier": 6
+    },
+    "154": {
+      "tier": 6
+    },
+    "155": {
+      "tier": 6
+    },
+    "221": {
+      "tier": 1
+    },
+    "222": {
+      "tier": 1
+    },
+    "223": {
+      "tier": 1
+    },
+    "224": {
+      "tier": 1
+    },
+    "225": {
+      "tier": 1
+    },
+    "226": {
+      "tier": 2
+    },
+    "227": {
+      "tier": 2
+    },
+    "228": {
+      "tier": 2
+    },
+    "229": {
+      "tier": 2
+    },
+    "230": {
+      "tier": 2
+    },
+    "231": {
+      "tier": 3
+    },
+    "232": {
+      "tier": 3
+    },
+    "233": {
+      "tier": 3
+    },
+    "234": {
+      "tier": 3
+    },
+    "235": {
+      "tier": 3
+    },
+    "236": {
+      "tier": 4
+    },
+    "237": {
+      "tier": 4
+    },
+    "238": {
+      "tier": 4
+    },
+    "239": {
+      "tier": 4
+    },
+    "240": {
+      "tier": 4
+    },
+    "241": {
+      "tier": 5
+    },
+    "242": {
+      "tier": 5
+    },
+    "243": {
+      "tier": 5
+    },
+    "244": {
+      "tier": 5
+    },
+    "245": {
+      "tier": 5
+    },
+    "246": {
+      "tier": 6
+    },
+    "247": {
+      "tier": 6
+    },
+    "248": {
+      "tier": 6
+    },
+    "249": {
+      "tier": 6
+    },
+    "250": {
+      "tier": 6
+    },
+    "251": {
+      "tier": 1
+    },
+    "252": {
+      "tier": 1,
+      "itypes": ["h2h"]
+    },
+    "253": {
+      "tier": 1
+    },
+    "254": {
+      "tier": 1,
+      "itypes": ["mele"]
+    },
+    "255": {
+      "tier": 1
+    },
+    "256": {
+      "tier": 2
+    },
+    "257": {
+      "tier": 2
+    },
+    "258": {
+      "tier": 2
+    },
+    "259": {
+      "tier": 2,
+      "itypes": ["h2h"]
+    },
+    "260": {
+      "tier": 2,
+      "itypes": ["h2h"]
+    },
+    "261": {
+      "tier": 3
+    },
+    "262": {
+      "tier": 3
+    },
+    "263": {
+      "tier": 3,
+      "itypes": ["h2h"]
+    },
+    "264": {
+      "tier": 3
+    },
+    "265": {
+      "tier": 3,
+      "itypes": ["mele"]
+    },
+    "266": {
+      "tier": 4,
+      "etypes": ["tpot"]
+    },
+    "267": {
+      "tier": 4
+    },
+    "268": {
+      "tier": 4
+    },
+    "269": {
+      "tier": 4,
+      "itypes": ["h2h"]
+    },
+    "270": {
+      "tier": 4
+    },
+    "271": {
+      "tier": 5
+    },
+    "272": {
+      "tier": 5
+    },
+    "273": {
+      "tier": 5
+    },
+    "274": {
+      "tier": 5,
+      "itypes": ["h2h"]
+    },
+    "275": {
+      "tier": 5
+    },
+    "276": {
+      "tier": 6
+    },
+    "277": {
+      "tier": 6
+    },
+    "278": {
+      "tier": 6
+    },
+    "279": {
+      "tier": 6
+    },
+    "280": {
+      "tier": 6,
+      "itypes": ["mele"]
+    },
+    "373": {
+      "tier": 1
+    },
+    "374": {
+      "tier": 1
+    },
+    "375": {
+      "tier": 2
+    },
+    "376": {
+      "tier": 3
+    },
+    "377": {
+      "tier": 4
+    },
+    "378": {
+      "tier": 6
+    },
+    "379": {
+      "tier": 5
+    },
+    "380": {
+      "tier": 4
+    },
+    "381": {
+      "tier": 2
+    },
+    "382": {
+      "tier": 6
+    },
+    "383": {
+      "tier": 1
+    },
+    "384": {
+      "tier": 5
+    },
+    "385": {
+      "tier": 1,
+      "itypes": ["weap"],
+      "etypes": ["h2h"]
+    },
+    "386": {
+      "tier": 5,
+      "itypes": ["weap"],
+      "etypes": ["h2h"]
+    },
+    "387": {
+      "tier": 4
+    },
+    "388": {
+      "tier": 3,
+      "itypes": ["mele"]
+    },
+    "389": {
+      "tier": 3,
+      "itypes": ["weap"],
+      "etypes": ["h2h"]
+    },
+    "390": {
+      "tier": 4,
+      "itypes": ["mele"]
+    },
+    "391": {
+      "tier": 2,
+      "itypes": ["mele"]
+    },
+    "392": {
+      "tier": 6,
+      "itypes": ["weap"],
+      "etypes": ["tpot"]
+    },
+    "393": {
+      "tier": 2
+    },
+    "394": {
+      "tier": 2
+    },
+    "395": {
+      "tier": 1
+    },
+    "396": {
+      "tier": 3
+    },
+    "397": {
+      "tier": 5
+    },
+    "398": {
+      "tier": 4
+    },
+    "399": {
+      "tier": 3
+    },
+    "400": {
+      "tier": 5
+    },
+    "401": {
+      "tier": 6
+    },
+    "402": {
+      "tier": 6
     }
   }
 }

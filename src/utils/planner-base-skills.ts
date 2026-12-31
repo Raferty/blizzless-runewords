@@ -1,18 +1,30 @@
 import data from "@/shared/planner-affixes.json";
 import { plannerSkills } from "@/shared/planner";
 import type { ClassId, PlannerItem } from "@/types/planner";
+import { affixLevel } from "./planner-affixes";
+
 interface SkillTabMod {
   tab: number;
   min: number;
   max: number;
   level: number;
+  maxLevel?: number;
   requiredLevel: number;
+  rare?: boolean;
 }
 interface BaseProfile {
+  types: string[];
   staffClass?: string;
   skillTabs?: SkillTabMod[];
 }
+interface StaffSkillMeta {
+  tier: number;
+  itypes?: string[];
+  etypes?: string[];
+}
 const bases = data.bases as unknown as Record<string, BaseProfile>;
+const staffSkills =
+  (data as unknown as { staffSkills?: Record<string, StaffSkillMeta> }).staffSkills ?? {};
 const classes: Record<string, ClassId> = {
   ama: "amazon",
   sor: "sorceress",
@@ -23,6 +35,11 @@ const classes: Record<string, ClassId> = {
   ass: "assassin",
   war: "warlock",
 };
+export function staffModTierRange(itemLevel = 99): [number, number] {
+  const ilvl = Math.max(1, Math.min(99, itemLevel));
+  const base = ilvl > 36 ? 5 : ilvl > 24 ? 4 : ilvl > 18 ? 3 : ilvl > 11 ? 2 : 1;
+  return [Math.max(1, base - 2), Math.min(6, base + 1)];
+}
 export function baseSkillProfile(item: PlannerItem) {
   if (
     !["normal", "superior", "magic", "rare", "crafted", "runeword"].includes(item.quality)
@@ -30,17 +47,34 @@ export function baseSkillProfile(item: PlannerItem) {
     return;
   const base = bases[item.baseCode || ""];
   if (!base || (!base.staffClass && !base.skillTabs?.length)) return;
+  const alvl = affixLevel(item);
+  const rareOrCrafted = item.quality === "rare" || item.quality === "crafted";
   return {
     ...base,
     classId: classes[base.staffClass || ""],
     skillTabs: (base.skillTabs || []).filter(
-      (mod) => mod.level <= (item.itemLevel ?? 99)
+      (mod) =>
+        mod.level <= alvl &&
+        (!mod.maxLevel || alvl <= mod.maxLevel) &&
+        (!rareOrCrafted || mod.rare !== false)
     ),
   };
 }
 export function baseSkillOptions(item: PlannerItem) {
   const profile = baseSkillProfile(item);
-  return plannerSkills.filter((skill) => skill.classId === profile?.classId);
+  if (!profile?.classId) return [];
+  const [minTier, maxTier] = staffModTierRange(item.itemLevel ?? 99);
+  return plannerSkills.filter((skill) => {
+    if (skill.classId !== profile.classId) return false;
+    const meta = staffSkills[String(skill.id)];
+    if (!meta) return true;
+    if (meta.tier < minTier || meta.tier > maxTier) return false;
+    if (meta.itypes?.length && !meta.itypes.some((type) => profile.types.includes(type)))
+      return false;
+    if (meta.etypes?.length && meta.etypes.some((type) => profile.types.includes(type)))
+      return false;
+    return true;
+  });
 }
 export function parseBaseSkills(
   value: unknown,

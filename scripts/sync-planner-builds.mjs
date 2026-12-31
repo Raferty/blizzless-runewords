@@ -690,20 +690,9 @@ try {
       });
     }
 
-    // Validate baseSkills against planner's baseSkillProfile (drop any invalid ones)
-    if (item.baseSkills) {
-      try {
-        baseSkillsMod.parseBaseSkills(item.baseSkills, item);
-      } catch {
-        delete item.baseSkills;
-      }
-    }
-    if (item.baseSkillTab) {
-      try {
-        baseSkillsMod.parseBaseSkillTab(item.baseSkillTab, item);
-      } catch {
-        delete item.baseSkillTab;
-      }
+    // Validate baseSkills against planner's baseSkillProfile (retain only legal skills)
+    if (item.baseSkills || item.baseSkillTab) {
+      baseSkillsMod.retainBaseSkills(item);
     }
 
     // Ensure sockets don't exceed editable quality limit

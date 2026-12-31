@@ -33,13 +33,27 @@ interface AffixBase {
   classSpecific: string;
   rare: boolean;
   maxSockets: number;
+  socketsByLevel?: [number, number, number];
+  noDurability?: boolean;
+  canUpgradeEthereal?: boolean;
 }
 export const itemAffixes = data.affixes as ItemAffix[];
 export const affixById = new Map(itemAffixes.map((affix) => [affix.id, affix]));
-const bases = data.bases as Record<string, AffixBase>;
+const bases = data.bases as unknown as Record<string, AffixBase>;
 export const isKnownItemBase = (code: string) =>
   Object.prototype.hasOwnProperty.call(bases, code);
 export const canBeRare = (code: string) => !!bases[code]?.rare;
+export const baseNoDurability = (code?: string) => !!bases[code ?? ""]?.noDurability;
+export const baseCanUpgradeEthereal = (code?: string) =>
+  !!bases[code ?? ""]?.canUpgradeEthereal;
+export function baseMaxSocketsForLevel(code?: string, itemLevel = 99) {
+  const base = bases[code ?? ""];
+  if (!base) return 0;
+  const levels = base.socketsByLevel;
+  if (!levels) return base.maxSockets ?? 0;
+  const ilvl = Math.max(1, Math.min(99, itemLevel));
+  return ilvl > 40 ? levels[2] : ilvl > 25 ? levels[1] : levels[0];
+}
 export const editableQuality = (quality: PlannerItem["quality"]) =>
   quality === "magic" || quality === "rare" || quality === "crafted";
 export function affixCountLimit(item: PlannerItem) {
@@ -190,7 +204,7 @@ export function restoreMagicAffixes(
           [
             stat,
             stat === "item_numsockets"
-              ? Math.min(value, bases[item.baseCode ?? ""]?.maxSockets ?? 0)
+              ? Math.min(value, baseMaxSocketsForLevel(item.baseCode, item.itemLevel))
               : value,
           ] as const
       );
@@ -279,15 +293,15 @@ export function affixRequiredLevel(item: PlannerItem) {
 }
 export function affixSockets(item: PlannerItem) {
   return Math.min(
-    bases[item.baseCode ?? ""]?.maxSockets ?? 0,
+    baseMaxSocketsForLevel(item.baseCode, item.itemLevel),
     affixStats(item).item_numsockets ?? 0
   );
 }
 // Socket quests/recipes allow two on Magic and one on Rare/Crafted.
-// A socket affix can raise this limit, subject to the physical base capacity.
+// A socket affix can raise this limit, subject to the physical base capacity and ilvl.
 export function affixSocketLimit(item: PlannerItem) {
   return Math.min(
-    bases[item.baseCode ?? ""]?.maxSockets ?? 0,
+    baseMaxSocketsForLevel(item.baseCode, item.itemLevel),
     Math.max(item.quality === "magic" ? 2 : 1, affixSockets(item))
   );
 }

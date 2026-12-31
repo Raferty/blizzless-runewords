@@ -51,6 +51,7 @@ import type {
 
 import {
   affixById,
+  affixLevel,
   affixStats,
   affixSockets,
   affixSocketLimit,
@@ -1235,7 +1236,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       )[category ?? ""] ?? (t.has("weap") ? "weapon" : "armor");
     if (superior && (!(t.has("weap") || t.has("armo")) || base.compactsave)) return [];
     if (!superior && (!base.autoprefix || item.baseSkillTab)) return [];
-    const level = item.itemLevel ?? 99;
+    const level = superior ? (item.itemLevel ?? 99) : affixLevel(item);
     return Object.entries(superior ? gd.qualityItems : gd.autoMagic).flatMap(
       ([id, def]) => {
         const row = def as unknown as Definition;
@@ -1559,11 +1560,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
       const rw = word(entry)?.[1] as unknown as Definition | undefined;
       if (!rw) return false;
       const count = [1, 2, 3, 4, 5, 6].filter((i) => rw[`rune${i}`]).length;
-      const maxSockets = Math.min(
-        base.gemsockets ?? 0,
-        ...[...t].map((type) => gd.itemTypes[type]?.maxsock40 || 99)
-      );
-      if (maxSockets < count) return false;
+      if (baseMaxSockets(code, entry.item.itemLevel ?? 99) < count) return false;
       if (
         ![1, 2, 3, 4, 5, 6].some((i) => rw[`itype${i}`] && t.has(String(rw[`itype${i}`])))
       )
@@ -1782,13 +1779,15 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
     void base;
     return stats;
   }
-  function baseMaxSockets(code: string) {
+  function baseMaxSockets(code: string, itemLevel = 99) {
     if (!code || !baseSupportsSockets(code)) return 0;
     const base = gd.items[code] as unknown as Definition | undefined;
     if (!base) return 0;
+    const ilvl = Math.max(1, Math.min(99, itemLevel));
+    const field = ilvl > 40 ? "maxsock40" : ilvl > 25 ? "maxsock25" : "maxsock1";
     const typeCap = Math.min(
       6,
-      ...[...types(code)].map((type) => gd.itemTypes[type]?.maxsock40 || 6)
+      Number(gd.itemTypes[String(base.type ?? "")]?.[field] ?? 0)
     );
     const gridCap = Number(base.invwidth || 0) * Number(base.invheight || 0);
     return Math.min(Number(base.gemsockets || 0), gridCap || 99, typeCap);
@@ -2396,7 +2395,7 @@ export function createGameSaveExporter(data: RawData, locale: Locale) {
             stats[stat] = value;
       };
       const roll = mode === "planned" ? (entry.item.propertyRoll ?? 1) : mode;
-      let maxSockets = baseMaxSockets(choice.base);
+      let maxSockets = baseMaxSockets(choice.base, entry.item.itemLevel ?? 99);
       if (choice.unique || entry.item.craftId) {
         if (choice.unique) item.unique = choice.unique;
         const definition = itemDefinition({

@@ -46,7 +46,7 @@ try {
     ["druid", "Metamorphosis", "pelt", null, ["Fury"]],
     ["assassin", "Chaos", "h2h2", "7ar", ["Lightning Sentry"]],
     ["amazon", "Faith", "abow", "amc", [], 0],
-    ["warlock", "Rhyme", "grim", null, ["Hex: Bane"]],
+    ["warlock", "Rhyme", "grim", null, ["Abyss"]],
   ]) {
     const word = words.find((w) => w.name.en === wordName);
     assert(word, wordName);
@@ -196,10 +196,10 @@ try {
   magicBuild.level = 99;
   magicBuild.charms = [];
   magicBuild.attributes.strength = 100;
-  magicBuild.skills = { 132: 1, 143: 20 };
+  magicBuild.skills = { 130: 1, 137: 1, 138: 1, 146: 1, 149: 1, 154: 20 };
   magicBuild.equipment = {
     head: {
-      name: "Master's Savage Helmet of the Whale",
+      name: "Echoing Savage Helmet of the Whale",
       quality: "magic",
       baseCode: "ba9",
       itemLevel: 99,
@@ -207,10 +207,10 @@ try {
       bonuses: {},
       notes: "",
       affixes: [
-        { id: "mp482", values: [0] },
+        { id: "mp488", values: [0] },
         { id: "ms319", values: [100] },
       ],
-      baseSkills: { 143: 3, 149: 3, 154: 3 },
+      baseSkills: { 138: 3, 149: 3, 154: 3 },
       sockets: 2,
       socketedItems: ["r32", "r13"],
     },
@@ -234,25 +234,128 @@ try {
       helm.magic_attributes.some(
         (stat) =>
           stat.id === data.itemStatCost.item_addskill_tab.id &&
-          stat.values[0] === 0 &&
+          stat.values[0] === 2 &&
           stat.values[1] === 4 &&
           stat.values.at(-1) === 3
       )
     );
     magicBuild = codec.importCharacter(bytes);
     assert.deepEqual(magicBuild.equipment.head.affixes, [
-      { id: "mp482", values: [0] },
+      { id: "mp488", values: [0] },
       { id: "ms319", values: [100] },
     ]);
-    assert.deepEqual(magicBuild.equipment.head.baseSkills, { 143: 3, 149: 3, 154: 3 });
+    assert.deepEqual(magicBuild.equipment.head.baseSkills, { 138: 3, 149: 3, 154: 3 });
     assert.deepEqual(magicBuild.equipment.head.socketedItems, ["r32", "r13"]);
     assert.equal(p.buildStats(magicBuild, codec).bonuses.life, 100);
     assert.equal(p.buildStats(magicBuild, codec).bonuses.fhr, 20);
-    assert.equal(damage.skillCalculationContext(codec, magicBuild).rank(143), 26);
+    assert.equal(damage.skillCalculationContext(codec, magicBuild).rank(154), 26);
     cases++;
   }
+  // Staffmod tier/ilvl, item-type (itypea1), and auto-skilltab alvl/rare incompatibilities.
+  const basePelt = {
+    name: "Communal Alpha Helm",
+    quality: "magic",
+    baseCode: "dr6",
+    itemLevel: 99,
+    requiredLevel: 45,
+    bonuses: {},
+    notes: "",
+    sockets: 2,
+    affixes: [{ id: "mp495", values: [0] }],
+  };
+  assert.deepEqual(
+    p.parsePlannerItem({ ...basePelt, baseSkills: { 233: 3, 243: 3 } }).baseSkills,
+    { 233: 3, 243: 3 }
+  );
+  // Tier 2 Werebear (228) cannot spawn at ilvl 37+ (so never alongside Communal on Alpha Helm).
+  assert.throws(() =>
+    p.parsePlannerItem({ ...basePelt, baseSkills: { 228: 3, 233: 3, 243: 3 } })
+  );
+  // At ilvl 36, Werebear + Maul + Shock Wave can coexist, but Communal (alvl 60) and T6 Armageddon cannot.
+  const lowPelt = { ...basePelt, itemLevel: 36, affixes: [] };
+  assert.deepEqual(
+    p.parsePlannerItem({ ...lowPelt, baseSkills: { 228: 3, 233: 3, 243: 3 } }).baseSkills,
+    { 228: 3, 233: 3, 243: 3 }
+  );
+  assert.throws(() =>
+    p.parsePlannerItem({ ...lowPelt, baseSkills: { 249: 3 } })
+  );
+  assert.throws(() =>
+    p.parsePlannerItem({ ...lowPelt, affixes: [{ id: "mp495", values: [0] }] })
+  );
+  // Item-type restrictions (skills.txt itypea1): Smite/Holy Shield on scepters,
+  // Poison Dagger on wands/heads, weapon combat skills on barb helms, weapon skills on grimoires.
+  for (const [baseCode, badSkill, goodSkill, itemLevel] of [
+    ["wsp", 97, 106, 20],
+    ["wsp", 117, 118, 99],
+    ["bwn", 73, 74, 20],
+    ["ne1", 73, 74, 20],
+    ["ba9", 147, 149, 99],
+    ["ba9", 151, 154, 99],
+    ["wa1", 385, 373, 10],
+    ["wa1", 389, 387, 99],
+    ["wa1", 392, 402, 99],
+  ]) {
+    const sample = {
+      name: "Test",
+      quality: "normal",
+      baseCode,
+      itemLevel,
+      requiredLevel: 1,
+      bonuses: {},
+      notes: "",
+    };
+    assert.throws(
+      () => p.parsePlannerItem({ ...sample, baseSkills: { [badSkill]: 3 } }),
+      `${baseCode} must reject skill ${badSkill}`
+    );
+    assert.deepEqual(
+      p.parsePlannerItem({ ...sample, baseSkills: { [goodSkill]: 3 } }).baseSkills,
+      { [goodSkill]: 3 }
+    );
+  }
+  // Warlock daggers (knif) DO match weap/mele, so weapon skills like Hex: Purge are allowed.
+  assert.deepEqual(
+    p.parsePlannerItem({
+      name: "Kris",
+      quality: "normal",
+      baseCode: "7kr",
+      itemLevel: 41,
+      requiredLevel: 1,
+      bonuses: {},
+      notes: "",
+      baseSkills: { 389: 3 },
+    }).baseSkills,
+    { 389: 3 }
+  );
+  // Auto-skilltab: Amazon +3 Bow (alvl 60) is magic/normal-only (forbidden on rare/crafted) and uses alvl.
+  const amaBow = {
+    name: "Stag Bow",
+    quality: "normal",
+    baseCode: "am1",
+    itemLevel: 69,
+    requiredLevel: 1,
+    bonuses: {},
+    notes: "",
+  };
+  assert.deepEqual(
+    p.parsePlannerItem({ ...amaBow, baseSkillTab: { tab: 0, value: 3 } }).baseSkillTab,
+    { tab: 0, value: 3 }
+  );
+  // Stag Bow qlvl 18 -> alvl = ilvl - 9; ilvl 68 gives alvl 59 < 60.
+  assert.throws(() =>
+    p.parsePlannerItem({ ...amaBow, itemLevel: 68, baseSkillTab: { tab: 0, value: 3 } })
+  );
+  assert.throws(() =>
+    p.parsePlannerItem({ ...amaBow, quality: "rare", baseSkillTab: { tab: 0, value: 3 } })
+  );
+  assert.deepEqual(
+    p.parsePlannerItem({ ...amaBow, quality: "rare", baseSkillTab: { tab: 0, value: 2 } })
+      .baseSkillTab,
+    { tab: 0, value: 2 }
+  );
   console.log(
-    `Base skill mods: 8 classes / ${cases} independent native roundtrips, separate runeword/base blocks and validation passed.`
+    `Base skill mods: 8 classes / ${cases} independent native roundtrips, separate runeword/base blocks, tier/ilvl, itypea1 and skilltab validation passed.`
   );
 } finally {
   await server.close();

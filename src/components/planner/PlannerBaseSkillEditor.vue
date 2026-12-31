@@ -5,9 +5,18 @@
       {{
         t("Сохраняются при создании рунного слова.", "Retained when creating a runeword.")
       }}
+      <template v-if="profile.classId">
+        {{
+          t(
+            `Для ilvl ${item.itemLevel ?? 99} доступны тиры навыков ${tierRange[0]}–${tierRange[1]}.`,
+            `Skill tiers ${tierRange[0]}–${tierRange[1]} are available at ilvl ${item.itemLevel ?? 99}.`
+          )
+        }}
+      </template>
     </p>
     <div v-for="(row, index) in rows" :key="index" class="planner-base-skills__row">
       <UiSelect
+        dropdown-class="planner-select-dropdown"
         :model-value="row.id"
         :options="options(row.id)"
         :aria-label="`${t('Навык основы', 'Base skill')} ${index + 1}`"
@@ -26,6 +35,7 @@
     <label v-if="tabOptions.length" class="planner-label">
       {{ t("Бонус к ветке навыков", "Skill tree bonus") }}
       <UiSelect
+        dropdown-class="planner-select-dropdown"
         :model-value="
           item.baseSkillTab ? `${item.baseSkillTab.tab}:${item.baseSkillTab.value}` : ''
         "
@@ -42,7 +52,11 @@ import UiSelect from "@/components/ui/UiSelect.vue";
 import { useText } from "@/composables/useText";
 import { useInfoStore } from "@/store";
 import { plannerClasses } from "@/shared/planner";
-import { baseSkillOptions, baseSkillProfile } from "@/utils/planner-base-skills";
+import {
+  baseSkillOptions,
+  baseSkillProfile,
+  staffModTierRange,
+} from "@/utils/planner-base-skills";
 import type { PlannerItem } from "@/types/planner";
 const props = defineProps<{ item: PlannerItem }>();
 const emit = defineEmits<{
@@ -52,6 +66,7 @@ const emit = defineEmits<{
 const t = useText(),
   info = useInfoStore();
 const profile = computed(() => baseSkillProfile(props.item));
+const tierRange = computed(() => staffModTierRange(props.item.itemLevel ?? 99));
 const skills = computed(() => baseSkillOptions(props.item));
 const rows = computed(() => {
   const selected = Object.entries(props.item.baseSkills || {}).map(([id, value]) => ({
@@ -125,6 +140,7 @@ function selectTab(value: string) {
 .planner-base-skills__row {
   display: flex;
   gap: 8px;
+  align-items: center;
   margin-top: 6px;
 }
 .planner-base-skills__row > :first-child {
@@ -132,6 +148,20 @@ function selectTab(value: string) {
   min-width: 0;
 }
 .planner-base-skills__row input {
+  box-sizing: border-box;
   width: 64px;
+  height: var(--planner-control-height, 36px);
+  padding: 7px 10px;
+  font-size: var(--planner-control-font-size, 13px);
+  line-height: var(--planner-control-line-height, 20px);
+  color: var(--color-text);
+  text-align: center;
+  background: #0d0d0d;
+  border: 1px solid #3a3a3a;
+  border-radius: var(--planner-control-radius, 5px);
+}
+.planner-base-skills__row input:focus-visible {
+  outline: 2px solid #008cff;
+  outline-offset: -1px;
 }
 </style>

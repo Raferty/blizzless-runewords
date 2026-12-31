@@ -144,13 +144,37 @@ try {
     ["unique707", 0, "+2 Additional Mirrored Arrows"],
     ["unique707", 1, "+3 Additional Mirrored Arrows"],
     ["unique711", 1, "Drain Mana -20"],
-    ["unique711", 0, "+10% Magic Absorb"],
-    ["unique711", 1, "+20% Magic Absorb"],
+    ["unique711", 0, "Magic Absorb +10%"],
+    ["unique711", 1, "Magic Absorb +20%"],
   ])
     assert(
       definitionPropertyLines(native, data.uniqueItems[id], roll, 99).includes(expected),
       expected
     );
+  for (const [definition, expected] of [
+    [{ prop1: "skilltab", par1: 16, min1: 3, max1: 3 }, "+3 to Shape Shifting Skills (Druid Only)"],
+    [{ prop1: "skill", par1: 228, min1: 3, max1: 3 }, "+3 to Werebear (Druid Only)"],
+    [{ prop1: "skill", par1: 251, min1: 3, max1: 3 }, "+3 to Fire Blast (Assassin Only)"],
+    [{ prop1: "skill", par1: 280, min1: 3, max1: 3 }, "+3 to Phoenix Strike (Assassin Only)"],
+    [{ prop1: "skill", par1: 385, min1: 3, max1: 3 }, "+3 to Hex: Bane (Warlock Only)"],
+    [{ prop1: "abs-fire%", min1: 15, max1: 15 }, "Fire Absorb +15%"],
+    [{ prop1: "abs-fire", min1: 15, max1: 15 }, "+15 Fire Absorb"],
+    [{ prop1: "abs-ltng%", min1: 10, max1: 10 }, "Lightning Absorb +10%"],
+    [{ prop1: "abs-ltng", min1: 20, max1: 20 }, "+20 Lightning Absorb"],
+    [{ prop1: "abs-cold%", min1: 20, max1: 20 }, "Cold Absorb +20%"],
+    [{ prop1: "abs-cold", min1: 10, max1: 10 }, "+10 Cold Absorb"],
+    [{ prop1: "abs-mag", min1: 12, max1: 12 }, "+12 Magic Absorb"],
+    [{ prop1: "bar", min1: 2, max1: 2 }, "+2 to Barbarian Skill Levels"],
+    [
+      { prop1: "dmg-mag/lvl", par1: 8, min1: 1, max1: 1 },
+      "+99 to Maximum Magic Damage (Based on Character Level)",
+    ],
+    [
+      { prop1: "abs-cold/lvl", par1: 5, min1: 1, max1: 1 },
+      "+61 Absorbs Cold Damage (Based on Character Level)",
+    ],
+  ])
+    assert.deepEqual(definitionPropertyLines(native, definition, 1, 99), [expected]);
   assert.equal(data.runes.runeword042.t1code6, "gethit-skill");
   const { socketInserts, socketCategory } = await server.ssrLoadModule(
     "/src/utils/planner-sockets.ts"
@@ -262,7 +286,11 @@ try {
   assert(catalog.items.some((i) => i.quality === "set"));
   assert(catalog.items.some((i) => i.quality === "unique"));
   const herald = catalog.items.find((item) => item.name === "Herald of Zakarum");
-  assert(catalogPropertyLines(native, herald, 0).includes("+2 to Combat skills"));
+  assert(
+    catalogPropertyLines(native, herald, 0).includes(
+      "+2 to Combat Skills (Paladin Only)"
+    )
+  );
   assert(
     !catalog.items.some((i) => i.bases.includes("hax")),
     "Paladin off-hand excludes weapons"

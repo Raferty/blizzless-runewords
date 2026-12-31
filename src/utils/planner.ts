@@ -29,6 +29,7 @@ import type {
 import {
   affixBonuses,
   affixById,
+  baseMaxSocketsForLevel,
   newAffix,
   parseAffixes,
   affixSockets,
@@ -957,6 +958,18 @@ function parseItemValue(value: unknown): PlannerItem {
     }
     if ((result.sockets ?? 0) > limit) throw new Error("affix sockets");
   }
+  if (
+    result.baseCode &&
+    (result.quality === "normal" ||
+      result.quality === "superior" ||
+      result.quality === "runeword") &&
+    (result.sockets ?? 0) > baseMaxSocketsForLevel(result.baseCode, result.itemLevel)
+  )
+    throw new BuildValidationError("sockets", {
+      path: "sockets",
+      value: result.sockets,
+      max: baseMaxSocketsForLevel(result.baseCode, result.itemLevel),
+    });
   if (result.runewordRunes) {
     const word = findPlannerRuneword(result);
     const normal = word?.runes.map((id) => "r" + String(id).padStart(2, "0")) ?? [];

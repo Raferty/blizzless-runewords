@@ -1,6 +1,6 @@
 import type { GameSaveExporter } from "./planner-game-save";
 import { RUNES } from "@/shared/constants";
-import { bonusFields, plannerClasses } from "@/shared/planner";
+import { bonusFields, plannerClasses, plannerSkills } from "@/shared/planner";
 import type { PlannerItem } from "@/types/planner";
 import type { RunewordTableItem } from "@/types";
 import type { Lang } from "@/types/lang";
@@ -9,6 +9,105 @@ import { nativeStatsSignature } from "./planner-properties";
 import { socketInsertVisual } from "./planner-sockets";
 
 import { isWorldstoneShard, type worldstoneShardCodes } from "./planner-item-art";
+
+export const skillTabDisplayNames: Record<number, { en: string; ru: string }> = {
+  0: {
+    en: "Bow and Crossbow Skills (Amazon Only)",
+    ru: "к навыкам лука и арбалета (только амазонка)",
+  },
+  1: {
+    en: "Passive and Magic Skills (Amazon Only)",
+    ru: "к пассивным и магическим навыкам (только амазонка)",
+  },
+  2: {
+    en: "Javelin and Spear Skills (Amazon Only)",
+    ru: "к навыкам дротиков и копий (только амазонка)",
+  },
+  3: {
+    en: "Fire Skills (Sorceress Only)",
+    ru: "к навыкам огня (только волшебница)",
+  },
+  4: {
+    en: "Lightning Skills (Sorceress Only)",
+    ru: "к навыкам молнии (только волшебница)",
+  },
+  5: {
+    en: "Cold Skills (Sorceress Only)",
+    ru: "к навыкам холода (только волшебница)",
+  },
+  6: {
+    en: "Curses (Necromancer Only)",
+    ru: "к проклятиям (только некромант)",
+  },
+  7: {
+    en: "Poison and Bone Skills (Necromancer Only)",
+    ru: "к навыкам яда и костей (только некромант)",
+  },
+  8: {
+    en: "Summoning Skills (Necromancer Only)",
+    ru: "к навыкам призыва (только некромант)",
+  },
+  9: {
+    en: "Combat Skills (Paladin Only)",
+    ru: "к боевым навыкам (только паладин)",
+  },
+  10: {
+    en: "Offensive Auras (Paladin Only)",
+    ru: "к атакующим аурам (только паладин)",
+  },
+  11: {
+    en: "Defensive Auras (Paladin Only)",
+    ru: "к защитным аурам (только паладин)",
+  },
+  12: {
+    en: "Combat Skills (Barbarian Only)",
+    ru: "к боевым навыкам (только варвар)",
+  },
+  13: {
+    en: "Masteries (Barbarian Only)",
+    ru: "к мастерству (только варвар)",
+  },
+  14: {
+    en: "Warcries (Barbarian Only)",
+    ru: "к боевым кличам (только варвар)",
+  },
+  15: {
+    en: "Summoning Skills (Druid Only)",
+    ru: "к навыкам призыва (только друид)",
+  },
+  16: {
+    en: "Shape Shifting Skills (Druid Only)",
+    ru: "к навыкам смены облика (только друид)",
+  },
+  17: {
+    en: "Elemental Skills (Druid Only)",
+    ru: "к навыкам стихий (только друид)",
+  },
+  18: {
+    en: "Traps (Assassin Only)",
+    ru: "к ловушкам (только убийца)",
+  },
+  19: {
+    en: "Shadow Disciplines (Assassin Only)",
+    ru: "к теневым дисциплинам (только убийца)",
+  },
+  20: {
+    en: "Martial Arts (Assassin Only)",
+    ru: "к боевым искусствам (только убийца)",
+  },
+  21: {
+    en: "Demon Skills (Warlock Only)",
+    ru: "к навыкам демонов (только чернокнижник)",
+  },
+  22: {
+    en: "Eldritch Skills (Warlock Only)",
+    ru: "к потусторонним навыкам (только чернокнижник)",
+  },
+  23: {
+    en: "Chaos Skills (Warlock Only)",
+    ru: "к навыкам хаоса (только чернокнижник)",
+  },
+};
 
 export function itemBaseSubtitle(itemName: string, baseName: string) {
   const normalize = (name: string) =>
@@ -128,6 +227,9 @@ function importedStatLine(
   if (!definition || !amount) return [];
   if (stat === "item_addskill_tab") {
     const tab = Number(parameter);
+    const label = skillTabDisplayNames[tab];
+    if (label)
+      return [lang === "ru" ? `+${amount} ${label.ru}` : `+${amount} to ${label.en}`];
     const tree = plannerClasses[Math.floor(tab / 3)]?.trees[tab % 3];
     if (tree) return [`+${amount} ${lang === "ru" ? "к навыкам" : "to"} ${tree[lang]}`];
   }
@@ -144,7 +246,10 @@ function importedStatLine(
     strings[(amount < 0 ? definition.descstrneg : definition.descstrpos) ?? ""];
   if (!template) return [];
   const args = [value, Number(skillLevel)];
-  const skill = strings[`skillname${parameter}`] || game.gd.skills[parameter]?.skill;
+  const skill =
+    plannerSkills.find((row) => row.id === Number(parameter))?.name[lang] ||
+    strings[`skillname${parameter}`] ||
+    game.gd.skills[parameter]?.skill;
   const line = template.replace(/%%|%\+?d|%s/g, (token) => {
     if (token === "%%") return "%";
     if (token === "%s") return skill || parameter || "";

@@ -13,7 +13,7 @@ import { socketCategory } from "./planner-sockets";
 import type { RunewordTableItem } from "@/types";
 import { baseItemImage, isContainerBase } from "./planner-item-art";
 import { runewordTemplates } from "./planner-runewords";
-import { plannerClasses } from "@/shared/planner";
+import { plannerClasses, plannerSkills } from "@/shared/planner";
 import { plannerCrafts } from "./planner-crafts";
 import { stashSupplies } from "./planner-supplies";
 import {
@@ -23,7 +23,7 @@ import {
   affixById,
   affixDefinition,
 } from "./planner-affixes";
-import { itemBonusLines } from "./planner-item-presentation";
+import { itemBonusLines, skillTabDisplayNames } from "./planner-item-presentation";
 import type { Lang } from "@/types/lang";
 
 function itemRollFields(native: GameSaveExporter, item: PlannerItem) {
@@ -628,13 +628,31 @@ export function socketSummaryLines(
   ];
 }
 
+const plannerSkillById = new Map(plannerSkills.map((skill) => [skill.id, skill]));
+
 const propertyFormatters: Record<string, (amount: number) => string> = {
   "mana-regen": (n) => (n < 0 ? `Drain Mana ${n}` : `Regenerate Mana +${n}`),
-  "abs-mag%": (n) => `+${n}% Magic Absorb`,
+  "abs-fire%": (n) => `Fire Absorb +${n}%`,
+  "abs-fire": (n) => `+${n} Fire Absorb`,
+  "abs-ltng%": (n) => `Lightning Absorb +${n}%`,
+  "abs-ltng": (n) => `+${n} Lightning Absorb`,
+  "abs-cold%": (n) => `Cold Absorb +${n}%`,
+  "abs-cold": (n) => `+${n} Cold Absorb`,
+  "abs-mag%": (n) => `Magic Absorb +${n}%`,
+  "abs-mag": (n) => `+${n} Magic Absorb`,
+  dur: (n) => `+${n} Maximum Durability`,
+  noconsume: (n) => `+${n}% Chance to not consume Quantity`,
   stack: (n) => `Increased Stack Size (+${n})`,
   howl: (n) => `Hit Causes Monster to Flee ${Math.round((n * 100) / 128)}%`,
   pierce: (n) => `${n}% Piercing Attack`,
   plusmirror: (n) => `+${n} Additional Mirrored Arrow${n === 1 ? "" : "s"}`,
+};
+const perLevelTooltipOverrides: Record<string, string> = {
+  "abs-fire/lvl": "+# Absorbs Fire Damage (Based on Character Level)",
+  "abs-cold/lvl": "+# Absorbs Cold Damage (Based on Character Level)",
+  "abs-ltng/lvl": "+# Absorbs Lightning Damage (Based on Character Level)",
+  "abs-pois/lvl": "+# Absorbs Poison Damage (Based on Character Level)",
+  "dmg-mag/lvl": "+# to Maximum Magic Damage (Based on Character Level)",
 };
 
 export function definitionPropertyLines(
@@ -742,7 +760,8 @@ export function definitionPropertyLines(
         lines.push(`Cold Duration: ${(roll ? max : min) / 25} seconds`);
       continue;
     }
-    let text = String(property.tooltip);
+    let text = perLevelTooltipOverrides[code] ?? String(property.tooltip);
+    text = text.replace(/ {2,}/g, " ");
     if (text.includes("#-#")) text = text.replace("#-#", `${min}–${max}`);
     if (code.endsWith("-skill"))
       text = text.replace("#", String(min)).replace("#", String(max));
@@ -775,14 +794,23 @@ export function definitionPropertyLines(
       value < 0 ? String(value) : `${sign}${value}`
     );
     const skill = native.gd.skills[par];
-    const tree = plannerClasses[Math.floor(Number(par) / 3)]?.trees[Number(par) % 3];
-    text = text.replace(/\[Class Skill Tab\] Skills/g, tree?.en ?? "Skill Tree");
+    const tabId = Number(par);
+    const tree = plannerClasses[Math.floor(tabId / 3)]?.trees[tabId % 3];
+    text = text.replace(
+      /\[Class Skill Tab\] Skills/g,
+      skillTabDisplayNames[tabId]?.en ?? tree?.en ?? "Skill Tree"
+    );
     text = text.replace(
       /\[Skill\]/g,
-      skill ? native.gd.locale.strings[`skillname${par}`] || skill.skill : par
+      plannerSkillById.get(Number(par))?.name.en ||
+        (skill ? native.gd.locale.strings[`skillname${par}`] || skill.skill : par)
     );
     const classIndex = ["ama", "sor", "nec", "pal", "bar", "dru", "ass", "war"].indexOf(
       String(skill?.charclass ?? "")
+    );
+    text = text.replace(
+      /\(\[Class\] only\)/gi,
+      `(${plannerClasses[classIndex]?.name.en ?? "Class"} Only)`
     );
     text = text.replace(/\[Class\]/g, plannerClasses[classIndex]?.name.en ?? "Class");
     text = text.replace(

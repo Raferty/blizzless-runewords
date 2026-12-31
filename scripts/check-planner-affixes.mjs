@@ -415,8 +415,62 @@ try {
     p.parsePlannerItem({ ...base, sockets: 3, affixes: [a.newAffix(sockets)] }).sockets,
     3
   );
+  // Socket limits depend on itemLevel (maxsock1 / maxsock25 / maxsock40).
+  assert.equal(a.baseMaxSocketsForLevel("crs", 25), 3);
+  assert.equal(a.baseMaxSocketsForLevel("crs", 26), 4);
+  assert.equal(a.baseMaxSocketsForLevel("crs", 40), 4);
+  assert.equal(a.baseMaxSocketsForLevel("crs", 41), 6);
+  assert.equal(a.baseMaxSocketsForLevel("dr6", 25), 2);
+  assert.equal(a.baseMaxSocketsForLevel("dr6", 26), 3);
+  assert.equal(a.baseMaxSocketsForLevel("rin", 99), 0);
+  assert.equal(a.baseMaxSocketsForLevel("amu", 99), 0);
+  assert.throws(() =>
+    p.parsePlannerItem({
+      name: "Crystal Sword",
+      quality: "normal",
+      baseCode: "crs",
+      itemLevel: 25,
+      requiredLevel: 1,
+      sockets: 4,
+      bonuses: {},
+      notes: "",
+    })
+  );
+  assert.equal(
+    p.parsePlannerItem({
+      name: "Crystal Sword",
+      quality: "normal",
+      baseCode: "crs",
+      itemLevel: 26,
+      requiredLevel: 1,
+      sockets: 4,
+      bonuses: {},
+      notes: "",
+    }).sockets,
+    4
+  );
+  // Automod level uses affixLevel(item), not raw itemLevel (Sacred Targe qlvl 63:
+  // ilvl 74 -> alvl 49 < 50; ilvl 75 -> alvl 51 >= 50 for +35-45 All Res).
+  const sacredTarge = {
+    name: "Sacred Targe",
+    quality: "normal",
+    baseCode: "pab",
+    requiredLevel: 47,
+    bonuses: {},
+    notes: "",
+  };
+  assert(
+    !native
+      .baseModifierOptions({ ...sacredTarge, itemLevel: 74 }, "automod")
+      .some((row) => row.definition.prop1 === "res-all" && row.ranges[0].max === 45)
+  );
+  assert(
+    native
+      .baseModifierOptions({ ...sacredTarge, itemLevel: 75 }, "automod")
+      .some((row) => row.definition.prop1 === "res-all" && row.ranges[0].max === 45)
+  );
   console.log(
-    `Affixes: ${a.itemAffixes.length} definitions, ${cases} property rolls; quality/type/group/count, level, sockets, JSON, summary, skill-tree bonuses and Grand Charm import passed.`
+    `Affixes: ${a.itemAffixes.length} definitions, ${cases} property rolls; quality/type/group/count, level, sockets, automod alvl, JSON, summary, skill-tree bonuses and Grand Charm import passed.`
   );
 } finally {
   await server.close();
